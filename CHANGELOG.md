@@ -77,3 +77,9 @@ See [PHASE-08.1-NOTES.md](PHASE-08.1-NOTES.md) for implemented changes, source r
 ## v0.8.4 — Intelligent Calendar Procurement & Budget
 - Added inclusive date-range consolidation, optional user-entered BDT/kg prices and quote metadata, stock/reserve planning deduction, per-period gross food budget comparisons, reviewed alternative dish recalculation and three CSV exports.
 - Calendar/food/price changes invalidate dependent results; original data files preserved. See PHASE-08.4-NOTES.md for limitations and workflow.
+
+## 0.8.5 — Calendar Operations & Reporting
+- Immutable day-level calendar plan snapshots, programme-specific actual purchase/issue/raw waste ledger and chronological balance checks.
+- Kitchen production/serving, unserved and plate waste separation; no automatic raw stock deduction or actual-intake inference.
+- Confirmed opening stock transfer into date-range procurement, stale ledger import invalidation, history, validated JSON backup and four CSV reports.
+- 14 regression suites passed; browser smoke blocked. No bundled data changed. See PHASE-08.5-NOTES.md.

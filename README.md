@@ -103,3 +103,6 @@ Open **Programme calendar** for single-meal, partial-day or full-day plans, save
 
 ## Phase 08.4 (v0.8.4)
 Calculate Programme calendar, then open Calendar procurement & budget. Choose dates, enter optional own prices, stock and budgets; review complete vs partial quantities/costs. Stock deduction is a recommendation, not a transaction. Alternatives are manually selected recipes and compared across every group on the affected day. See [Phase 08.4 notes](PHASE-08.4-NOTES.md). Run `node --experimental-default-type=module procurement-calendar-tests.mjs` plus all previous test suites.
+
+## Phase 08.5 — Calendar Operations
+Open Calendar operations after calculating Programme calendar. Capture a date, establish actual opening stock for each food, then post confirmed purchases, kitchen issues and raw storage waste. Record each scheduled dish's measured cooked/served/unserved waste/plate waste separately. Use confirmed opening stock in Calendar procurement for date-specific purchasing, with explicit reserve. Historical plan snapshots are not changed by future edits. History, four CSV reports and JSON backup/restore are available. Legacy tools remain separate; do not double-post. No market prices or actual nutrient intake inferred. See [Phase 08.5 notes](PHASE-08.5-NOTES.md) for workflow and limitations.

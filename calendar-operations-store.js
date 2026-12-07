@@ -1,0 +1,5 @@
+import {validateOperationsBook,stockBefore} from './calendar-operations-core.js';
+export const OPS_KEY='nutriplan-calendar-operations-v085';
+export function listOperationsBooks(storage=localStorage){const x=JSON.parse(storage.getItem(OPS_KEY)||'[]');if(!Array.isArray(x)||x.length>20)throw Error('Invalid operations library');const ids=new Set();for(const b of x){validateOperationsBook(b);if(ids.has(b.programmeId))throw Error('Duplicate programme ledger');ids.add(b.programmeId);}return x;}
+export function storeOperationsBook(book,storage=localStorage){validateOperationsBook(book);const list=listOperationsBooks(storage).filter(x=>x.programmeId!==book.programmeId);if(list.length>=20)throw Error('Maximum 20 programme ledgers');storage.setItem(OPS_KEY,JSON.stringify([...list,book]));return book;}
+export function ledgerStockFor(programmeId,date,codes,storage=localStorage){const b=listOperationsBooks(storage).find(x=>x.programmeId===programmeId);if(!b)throw Error('No operations ledger for this programme');return stockBefore(b,date,codes);}
