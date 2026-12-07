@@ -15,3 +15,23 @@ Local-first dashboard, food browser, registry, import/export, validation and off
 - Added population calculator with source-linked bounds, group-level iron/zinc and maternal controls, explicit energy, meal coverage, CSV and local save.
 - Preserved Phase 01.1 FCT data files byte-for-byte; updated cache and navigation.
 - Existing and new deterministic tests passed. Browser navigation blocked by environment; live verification pending.
+
+## 0.3.0 — Phase 03 (2026-12-07)
+- Added Recipe Studio using the active IndexedDB food dataset and registry, ingredient weight conversions, explicit cooking retention, measured or reference yield, per-serving and gram portions.
+- Added complete 94+ field output, source-linked ingredient contributions, partial/missing/trace and reference-only handling, local recipe library and CSV/JSON export.
+- Added FCT standard recipe drafts and selectable cooking references, requiring explicit food mappings and factor applicability.
+- Phase 01–02 regressions and new recipe calculation tests passed. Live/browser verification pending (administrator blocks local navigation).
+
+## v0.4.0 — Phase 04
+- Integrated current recipe and population editors with manual or energy-target cooked portion sizing.
+- Added programme feeding days, preparation buffer, ingredient aggregation, edible/purchase weight estimates, documented procurement-only EP overrides and local plan save/restore.
+- Added group target screening, all active nutrient fields for programme and groups, four CSV reports, and editable DDP reference food basket planner.
+- Preserve all existing data and calculation modules; update offline cache. Combined Phase 03/04 update package for repository observed at Phase 02.
+- All four calculation suites and syntax/static checks pass; browser navigation blocked, live testing pending.
+
+
+## v0.5.0 — Shared recipe optimizer
+- Confirmed Phase 04 uses a single homogeneous recipe and group-specific cooked portions.
+- Added per-group energy and selected nutrient constraint screening, explicit portion bounds, requirement-range policy, locked ingredient weights, bounded deterministic common recipe adjustment, food-group input allocations and daily guideline reference observations.
+- Added explicit transfer to procurement only for selected-target feasible model; full dynamic nutrient report retained.
+- Five automated suites and syntax/navigation checks passed; independent scientific and live browser validation pending.
