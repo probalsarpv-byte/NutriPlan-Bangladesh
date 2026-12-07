@@ -9,3 +9,9 @@
 
 ## v0.1.0 — Phase 01
 Local-first dashboard, food browser, registry, import/export, validation and offline shell.
+
+## 0.2.0 — Phase 02 (2026-12-07)
+- Added National Dietary Guidelines 2025 Annex 8 source registry, general dietary targets, DDP and age-specific guidance.
+- Added population calculator with source-linked bounds, group-level iron/zinc and maternal controls, explicit energy, meal coverage, CSV and local save.
+- Preserved Phase 01.1 FCT data files byte-for-byte; updated cache and navigation.
+- Existing and new deterministic tests passed. Browser navigation blocked by environment; live verification pending.

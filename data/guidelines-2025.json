@@ -1,0 +1,4445 @@
+{
+  "title": "National Dietary Guidelines for Bangladesh 2025",
+  "version": "2025-annex8-v1",
+  "source_sha256": "c5aaf2faf0ea82cae2e29d733adccdefca6a2faf4acee040e2e8b020bbb8b98e",
+  "rows": [
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 10.2
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "40-60"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": null
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 9.4
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "40-60"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": null
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "1",
+      "sex": "M",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 11.6
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "1",
+      "sex": "M",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": 35
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "1",
+      "sex": "M",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 14
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "1",
+      "sex": "F",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 10.8
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "1",
+      "sex": "F",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": 35
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "1",
+      "sex": "F",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 14
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "2",
+      "sex": "M",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 11.9
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "2",
+      "sex": "M",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": 35
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "2",
+      "sex": "M",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 14
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "2",
+      "sex": "F",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 11.4
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "2",
+      "sex": "F",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": 35
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "2",
+      "sex": "F",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 14
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "3",
+      "sex": "M",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 13.1
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "3",
+      "sex": "M",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "25-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "3",
+      "sex": "M",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 14
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "3",
+      "sex": "F",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 12.7
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "3",
+      "sex": "F",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "25-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "3",
+      "sex": "F",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 14
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 17.1
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "25-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 18
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 16.2
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "25-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 18
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "7-8",
+      "sex": "M",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 25.9
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "7-8",
+      "sex": "M",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "25-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "7-8",
+      "sex": "M",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 18
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "7-8",
+      "sex": "F",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 26.2
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "7-8",
+      "sex": "F",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "25-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "7-8",
+      "sex": "F",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 18
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "9-10",
+      "sex": "M",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 25.9
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "9-10",
+      "sex": "M",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "25-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "9-10",
+      "sex": "M",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 24
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "9-10",
+      "sex": "F",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 26.2
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "9-10",
+      "sex": "F",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "25-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "9-10",
+      "sex": "F",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 20
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "11-14",
+      "sex": "M",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 40.5
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "11-14",
+      "sex": "M",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "25-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "11-14",
+      "sex": "M",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 24
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 41
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "25-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 20
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "15-18",
+      "sex": "M",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 57.9
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "15-18",
+      "sex": "M",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "25-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "15-18",
+      "sex": "M",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 28
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "15-18",
+      "sex": "F",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": 47.4
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "15-18",
+      "sex": "F",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "25-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "15-18",
+      "sex": "F",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 22
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "19-50",
+      "sex": "M",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": "33-66"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "19-50",
+      "sex": "M",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "20-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "19-50",
+      "sex": "M",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 30
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "19-50",
+      "sex": "F",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": "33-66"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "19-50",
+      "sex": "F",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "20-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "19-50",
+      "sex": "F",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 25
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "51-65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": "33-66"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "51-65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "20-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "51-65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 30
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "51-65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "protein_g",
+      "raw": "33-66"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "51-65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "fat_pct",
+      "raw": "20-35"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "51-65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "fibre_g",
+      "raw": 25
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_a_req_mcg",
+      "raw": "375-400"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "thiamin_mg",
+      "raw": "0.2-0.3"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "riboflavin_mg",
+      "raw": "0.3-0.4"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "niacin_ne_mg",
+      "raw": "2-4"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_b12_mcg",
+      "raw": "0.4-0.7"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "folate_dfe_mcg",
+      "raw": 80
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_c_mg",
+      "raw": "25-30",
+      "note": "Source footnote b: arbitrary values"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_a_req_mcg",
+      "raw": "375-400"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "thiamin_mg",
+      "raw": "0.2-0.3"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "riboflavin_mg",
+      "raw": "0.3-0.4"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "niacin_ne_mg",
+      "raw": "2-4"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_b12_mcg",
+      "raw": "0.4-0.7"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "folate_dfe_mcg",
+      "raw": 80
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_c_mg",
+      "raw": "25-30",
+      "note": "Source footnote b: arbitrary values"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_a_req_mcg",
+      "raw": 400
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "thiamin_mg",
+      "raw": 0.5
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "riboflavin_mg",
+      "raw": 0.5
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "niacin_ne_mg",
+      "raw": 6
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_b12_mcg",
+      "raw": 0.9
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "folate_dfe_mcg",
+      "raw": 150
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_c_mg",
+      "raw": 30,
+      "note": "Source footnote b: arbitrary values"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_a_req_mcg",
+      "raw": 400
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "thiamin_mg",
+      "raw": 0.5
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "riboflavin_mg",
+      "raw": 0.5
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "niacin_ne_mg",
+      "raw": 6
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_b12_mcg",
+      "raw": 0.9
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "folate_dfe_mcg",
+      "raw": 150
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_c_mg",
+      "raw": 30,
+      "note": "Source footnote b: arbitrary values"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_a_req_mcg",
+      "raw": 450
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "thiamin_mg",
+      "raw": 0.6
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "riboflavin_mg",
+      "raw": 0.6
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "niacin_ne_mg",
+      "raw": 8
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_b12_mcg",
+      "raw": 1.2
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "folate_dfe_mcg",
+      "raw": 200
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_c_mg",
+      "raw": 30,
+      "note": "Source footnote b: arbitrary values"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_a_req_mcg",
+      "raw": 450
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "thiamin_mg",
+      "raw": 0.6
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "riboflavin_mg",
+      "raw": 0.6
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "niacin_ne_mg",
+      "raw": 8
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_b12_mcg",
+      "raw": 1.2
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "folate_dfe_mcg",
+      "raw": 200
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_c_mg",
+      "raw": 30,
+      "note": "Source footnote b: arbitrary values"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_a_req_mcg",
+      "raw": 500
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "thiamin_mg",
+      "raw": 0.9
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "riboflavin_mg",
+      "raw": 0.9
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "niacin_ne_mg",
+      "raw": 12
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_b12_mcg",
+      "raw": 1.8
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "folate_dfe_mcg",
+      "raw": 300
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_c_mg",
+      "raw": 35,
+      "note": "Source footnote b: arbitrary values"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_a_req_mcg",
+      "raw": 500
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "thiamin_mg",
+      "raw": 0.9
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "riboflavin_mg",
+      "raw": 0.9
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "niacin_ne_mg",
+      "raw": 12
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_b12_mcg",
+      "raw": 1.8
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "folate_dfe_mcg",
+      "raw": 300
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_c_mg",
+      "raw": 35,
+      "note": "Source footnote b: arbitrary values"
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "10-18",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_a_req_mcg",
+      "raw": 600
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "10-18",
+      "sex": "M",
+      "stage": "base",
+      "key": "thiamin_mg",
+      "raw": 1.2
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "10-18",
+      "sex": "M",
+      "stage": "base",
+      "key": "riboflavin_mg",
+      "raw": 1.3
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "10-18",
+      "sex": "M",
+      "stage": "base",
+      "key": "niacin_ne_mg",
+      "raw": 16
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "10-18",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_b12_mcg",
+      "raw": 2.4
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "10-18",
+      "sex": "M",
+      "stage": "base",
+      "key": "folate_dfe_mcg",
+      "raw": 400
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "10-18",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_c_mg",
+      "raw": 40
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "10-18",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_a_req_mcg",
+      "raw": 600
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "10-18",
+      "sex": "F",
+      "stage": "base",
+      "key": "thiamin_mg",
+      "raw": 1.1
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "10-18",
+      "sex": "F",
+      "stage": "base",
+      "key": "riboflavin_mg",
+      "raw": 1
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "10-18",
+      "sex": "F",
+      "stage": "base",
+      "key": "niacin_ne_mg",
+      "raw": 16
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "10-18",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_b12_mcg",
+      "raw": 2.4
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "10-18",
+      "sex": "F",
+      "stage": "base",
+      "key": "folate_dfe_mcg",
+      "raw": 400
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "10-18",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_c_mg",
+      "raw": 40
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "19-65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_a_req_mcg",
+      "raw": 600
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "19-65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "thiamin_mg",
+      "raw": 1.2
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "19-65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "riboflavin_mg",
+      "raw": null
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "19-65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "niacin_ne_mg",
+      "raw": 16
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "19-65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_b12_mcg",
+      "raw": 2.4
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "19-65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "folate_dfe_mcg",
+      "raw": 400
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "19-65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "vitamin_c_mg",
+      "raw": 45
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "19-65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_a_req_mcg",
+      "raw": 600
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "19-65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "thiamin_mg",
+      "raw": 1.1
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "19-65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "riboflavin_mg",
+      "raw": 1
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "19-65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "niacin_ne_mg",
+      "raw": 14
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "19-65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_b12_mcg",
+      "raw": 2.4
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "19-65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "folate_dfe_mcg",
+      "raw": 400
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "19-65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "vitamin_c_mg",
+      "raw": 45
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": "300-400",
+      "note": "300 breastfed; 400 cow milk fed"
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": "90-275"
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 6.2
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 7.7
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 9.3
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 18.6
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": 407
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": 628
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": "26-54",
+      "note": "26 breastfed; 54 formula fed"
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": "300-400",
+      "note": "300 breastfed; 400 cow milk fed"
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": "90-275"
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 6.2
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 7.7
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 9.3
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 18.6
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": 407
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": 628
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": "26-54",
+      "note": "26 breastfed; 54 formula fed"
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 500
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 460
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 3.9
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 4.8
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 5.8
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 11.6
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": 589
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": 1100
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 60
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 500
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 460
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 3.9
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 4.8
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 5.8
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 11.6
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": 589
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": 1100
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 60
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 600
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 500
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 4.2
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 5.3
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 6.3
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 12.6
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": 1005
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": 1550
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 76
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 600
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 500
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 4.2
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 5.3
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 6.3
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 12.6
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": 1005
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": 1550
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 76
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 700
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 500
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 5.9
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 7.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 8.9
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 17.8
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 100
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 700
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 500
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 5.9
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 7.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 8.9
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 17.8
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 100
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "M",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 1300
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "M",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 1250
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 5.9
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 7.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 8.9
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 17.8
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "M",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "M",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "M",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 230
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "F",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 1300
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "F",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 1250
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 5.9
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 7.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 8.9
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 17.8
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "F",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "F",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "10",
+      "sex": "F",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 220
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "M",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 1300
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "M",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 1250
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 9.7
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 12.2
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 14.6
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 29.2
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "M",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "M",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "M",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 230
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 1300
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 1250
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 21.8
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 27.7
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 32.7
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 65.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 220
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "M",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 1300
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "M",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 1250
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 12.5
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 15.7
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 18.8
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 37.6
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "M",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "M",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "M",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 230
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "F",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 1300
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "F",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 1250
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 20.7
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 25.8
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 31
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 62
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "F",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "F",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "15-17",
+      "sex": "F",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 220
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "M",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 1300
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "M",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 1250
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 9.1
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 11.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 13.7
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 27.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "M",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "M",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "M",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 230
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "F",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 1300
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "F",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 1250
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 19.6
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 24.5
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 29.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 58.8
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "F",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "F",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "18",
+      "sex": "F",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 220
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "M",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 1000
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "M",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 700
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 9.1
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 11.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 13.7
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 27.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "M",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": 2092
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "M",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": 3750
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "M",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 260
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "F",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 1000
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "F",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 700
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 19.6
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 24.5
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 29.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 58.8
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "F",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": 1902
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "F",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": 3225
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "19-50",
+      "sex": "F",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 220
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "M",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 1000
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "M",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 700
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 9.1
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 11.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 13.7
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 27.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "M",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": 2092
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "M",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": 3750
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "M",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 260
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "F",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 1300
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "F",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 700
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 19.6
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 24.5
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 29.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 58.8
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "F",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": 1902
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "F",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": 3225
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "51-65",
+      "sex": "F",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 220
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 1300
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 700
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 9.1
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 11.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 13.7
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 27.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": 2092
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": 3750
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 224
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "calcium_mg",
+      "raw": 1300
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "phosphorus_mg",
+      "raw": 700
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_15_mg",
+      "raw": 19.6
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_12_mg",
+      "raw": 24.5
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_10_mg",
+      "raw": 29.4
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "iron_5_mg",
+      "raw": 58.8
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "sodium_mg",
+      "raw": 1902
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "potassium_mg",
+      "raw": 3225
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "magnesium_mg",
+      "raw": 190
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "pre-menarche",
+      "key": "iron_15_mg",
+      "raw": 9.3
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "pre-menarche",
+      "key": "iron_12_mg",
+      "raw": 11.7
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "pre-menarche",
+      "key": "iron_10_mg",
+      "raw": 14
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "11-14",
+      "sex": "F",
+      "stage": "pre-menarche",
+      "key": "iron_5_mg",
+      "raw": 28
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "iodine_mcg",
+      "raw": 90
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_high_mg",
+      "raw": "1.1-2.5",
+      "note": "1.1 breastfed"
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_moderate_mg",
+      "raw": "2.8-4.1"
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "<1",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_low_mg",
+      "raw": "6.6-8.4"
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "iodine_mcg",
+      "raw": 90
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_high_mg",
+      "raw": "1.1-2.5",
+      "note": "1.1 breastfed"
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_moderate_mg",
+      "raw": "2.8-4.1"
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "<1",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_low_mg",
+      "raw": "6.6-8.4"
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "iodine_mcg",
+      "raw": 90
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_high_mg",
+      "raw": 2.4
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_moderate_mg",
+      "raw": 4.1
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "1-3",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_low_mg",
+      "raw": 8.3
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "iodine_mcg",
+      "raw": 90
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_high_mg",
+      "raw": 2.4
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_moderate_mg",
+      "raw": 4.1
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "1-3",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_low_mg",
+      "raw": 8.3
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "iodine_mcg",
+      "raw": 90
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_high_mg",
+      "raw": 2.9
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_moderate_mg",
+      "raw": 4.8
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "4-6",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_low_mg",
+      "raw": 9.6
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "iodine_mcg",
+      "raw": 90
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_high_mg",
+      "raw": 2.9
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_moderate_mg",
+      "raw": 4.8
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "4-6",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_low_mg",
+      "raw": 9.6
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "iodine_mcg",
+      "raw": 120
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_high_mg",
+      "raw": 3.3
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_moderate_mg",
+      "raw": 5.6
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "7-9",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_low_mg",
+      "raw": 11.2
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "iodine_mcg",
+      "raw": 120
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_high_mg",
+      "raw": 3.3
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_moderate_mg",
+      "raw": 5.6
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "7-9",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_low_mg",
+      "raw": 11.2
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "10-12",
+      "sex": "M",
+      "stage": "base",
+      "key": "iodine_mcg",
+      "raw": 120
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "10-12",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_high_mg",
+      "raw": 5.1
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "10-12",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_moderate_mg",
+      "raw": 8.6
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "10-12",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_low_mg",
+      "raw": 17.1
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "10-12",
+      "sex": "F",
+      "stage": "base",
+      "key": "iodine_mcg",
+      "raw": 120
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "10-12",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_high_mg",
+      "raw": 4.3
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "10-12",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_moderate_mg",
+      "raw": 7.2
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "10-12",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_low_mg",
+      "raw": 14.4
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "13-18",
+      "sex": "M",
+      "stage": "base",
+      "key": "iodine_mcg",
+      "raw": 50,
+      "note": "Printed 50 µg; suspected inconsistency; withheld from calculation",
+      "blocked": true
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "13-18",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_high_mg",
+      "raw": 5.1
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "13-18",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_moderate_mg",
+      "raw": 8.6
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "13-18",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_low_mg",
+      "raw": 17.1
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "13-18",
+      "sex": "F",
+      "stage": "base",
+      "key": "iodine_mcg",
+      "raw": 150
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "13-18",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_high_mg",
+      "raw": 4.3
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "13-18",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_moderate_mg",
+      "raw": 7.2
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "13-18",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_low_mg",
+      "raw": 14.4
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "19-65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "iodine_mcg",
+      "raw": 150
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "19-65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_high_mg",
+      "raw": 4.2
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "19-65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_moderate_mg",
+      "raw": 7
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "19-65+",
+      "sex": "M",
+      "stage": "base",
+      "key": "zinc_low_mg",
+      "raw": 14
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "19-65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "iodine_mcg",
+      "raw": 150
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "19-65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_high_mg",
+      "raw": 3
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "19-65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_moderate_mg",
+      "raw": 4.9
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "19-65+",
+      "sex": "F",
+      "stage": "base",
+      "key": "zinc_low_mg",
+      "raw": 9.8
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg1",
+      "key": "protein_g",
+      "raw": "+1"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg1",
+      "key": "fat_pct",
+      "raw": null
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg1",
+      "key": "fibre_g",
+      "raw": "25-28"
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg1",
+      "key": "iodine_mcg",
+      "raw": 200,
+      "note": "Annex 8.4: 200; pregnancy narrative differs. Review before use.",
+      "blocked": true
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg1",
+      "key": "zinc_high_mg",
+      "raw": 3.4
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg1",
+      "key": "zinc_moderate_mg",
+      "raw": 5.5
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg1",
+      "key": "zinc_low_mg",
+      "raw": 11
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg2",
+      "key": "protein_g",
+      "raw": "+10"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg2",
+      "key": "fat_pct",
+      "raw": null
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg2",
+      "key": "fibre_g",
+      "raw": "25-28"
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg2",
+      "key": "iodine_mcg",
+      "raw": 200,
+      "note": "Annex 8.4: 200; pregnancy narrative differs. Review before use.",
+      "blocked": true
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg2",
+      "key": "zinc_high_mg",
+      "raw": 4.2
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg2",
+      "key": "zinc_moderate_mg",
+      "raw": 7
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg2",
+      "key": "zinc_low_mg",
+      "raw": 14
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg3",
+      "key": "protein_g",
+      "raw": "+31"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg3",
+      "key": "fat_pct",
+      "raw": null
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg3",
+      "key": "fibre_g",
+      "raw": "25-28"
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg3",
+      "key": "iodine_mcg",
+      "raw": 200,
+      "note": "Annex 8.4: 200; pregnancy narrative differs. Review before use.",
+      "blocked": true
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg3",
+      "key": "zinc_high_mg",
+      "raw": 6
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg3",
+      "key": "zinc_moderate_mg",
+      "raw": 10
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "preg3",
+      "key": "zinc_low_mg",
+      "raw": 20
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lac1",
+      "key": "protein_g",
+      "raw": "+19"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lac1",
+      "key": "fat_pct",
+      "raw": null
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lac1",
+      "key": "fibre_g",
+      "raw": "27-30"
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lac1",
+      "key": "iodine_mcg",
+      "raw": 200
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lac1",
+      "key": "zinc_high_mg",
+      "raw": "5.8-5.3"
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lac1",
+      "key": "zinc_moderate_mg",
+      "raw": "9.5-8.8"
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lac1",
+      "key": "zinc_low_mg",
+      "raw": "19-17.5"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lac2",
+      "key": "protein_g",
+      "raw": "+13"
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lac2",
+      "key": "fat_pct",
+      "raw": null
+    },
+    {
+      "page": 107,
+      "pdf_page": 129,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lac2",
+      "key": "fibre_g",
+      "raw": "27-30"
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lac2",
+      "key": "iodine_mcg",
+      "raw": 200
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lac2",
+      "key": "zinc_high_mg",
+      "raw": 4.3
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lac2",
+      "key": "zinc_moderate_mg",
+      "raw": 7.2
+    },
+    {
+      "page": 110,
+      "pdf_page": 132,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lac2",
+      "key": "zinc_low_mg",
+      "raw": 14.4
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "vitamin_a_req_mcg",
+      "raw": 800
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "thiamin_mg",
+      "raw": 1.4
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "riboflavin_mg",
+      "raw": 1.4
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "niacin_ne_mg",
+      "raw": 18
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "vitamin_b12_mcg",
+      "raw": 2.6
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "folate_dfe_mcg",
+      "raw": 600
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "vitamin_c_mg",
+      "raw": 55
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "calcium_mg",
+      "raw": 1200
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "phosphorus_mg",
+      "raw": 700
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "iron_15_mg",
+      "raw": "+7.5"
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "iron_12_mg",
+      "raw": "+9.4"
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "iron_10_mg",
+      "raw": "+11.3"
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "iron_5_mg",
+      "raw": "+22.6"
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "sodium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "potassium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "pregnancy",
+      "key": "magnesium_mg",
+      "raw": 220
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "vitamin_a_req_mcg",
+      "raw": 850
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "thiamin_mg",
+      "raw": 1.5
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "riboflavin_mg",
+      "raw": 1.6
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "niacin_ne_mg",
+      "raw": 17
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "vitamin_b12_mcg",
+      "raw": 2.8
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "folate_dfe_mcg",
+      "raw": 500
+    },
+    {
+      "page": 108,
+      "pdf_page": 130,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "vitamin_c_mg",
+      "raw": 70
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "calcium_mg",
+      "raw": 1000
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "phosphorus_mg",
+      "raw": 700
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "iron_15_mg",
+      "raw": "+10.0"
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "iron_12_mg",
+      "raw": "+12.5"
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "iron_10_mg",
+      "raw": "+15.0"
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "iron_5_mg",
+      "raw": "+30.0"
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "sodium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "potassium_mg",
+      "raw": null
+    },
+    {
+      "page": 109,
+      "pdf_page": 131,
+      "age": "not specified",
+      "sex": "F",
+      "stage": "lactation",
+      "key": "magnesium_mg",
+      "raw": 270
+    }
+  ],
+  "population_rules": [
+    [
+      "Total fat",
+      "15–30",
+      "% energy"
+    ],
+    [
+      "SFA",
+      "<10",
+      "% energy"
+    ],
+    [
+      "PUFA",
+      "6–10",
+      "% energy"
+    ],
+    [
+      "n-6 PUFA",
+      "5–8",
+      "% energy"
+    ],
+    [
+      "n-3 PUFA",
+      "1–2",
+      "% energy"
+    ],
+    [
+      "TFA",
+      "<1",
+      "% energy"
+    ],
+    [
+      "Total carbohydrate",
+      "55–75",
+      "% energy"
+    ],
+    [
+      "Free sugars",
+      "<10",
+      "% energy"
+    ],
+    [
+      "Protein",
+      "10–15",
+      "% energy"
+    ],
+    [
+      "Cholesterol",
+      "<300",
+      "mg/day"
+    ],
+    [
+      "Salt",
+      "<5",
+      "g/day"
+    ],
+    [
+      "Sodium",
+      "<2",
+      "g/day"
+    ],
+    [
+      "Fruits and vegetables",
+      "≥400",
+      "g/day"
+    ]
+  ],
+  "ddp_2015_2430_kcal": [
+    [
+      "Cereals",
+      400
+    ],
+    [
+      "Pulses and legumes",
+      50
+    ],
+    [
+      "Fish",
+      60
+    ],
+    [
+      "Poultry and meat",
+      40
+    ],
+    [
+      "Egg",
+      30
+    ],
+    [
+      "Milk and milk products",
+      130
+    ],
+    [
+      "Fruits",
+      100
+    ],
+    [
+      "Leafy vegetables",
+      100
+    ],
+    [
+      "Non-leafy vegetables",
+      200
+    ],
+    [
+      "Potato",
+      100
+    ],
+    [
+      "Cooking oil",
+      30
+    ],
+    [
+      "Sugar/Gur/Molasses",
+      20
+    ],
+    [
+      "Spices",
+      20
+    ]
+  ],
+  "age_food_rules": [
+    {
+      "age": "2-5",
+      "fruit_veg_g": 250,
+      "fibre_g": 15,
+      "page": 42
+    },
+    {
+      "age": "6-9",
+      "fruit_veg_g": 350,
+      "fibre_g": 21,
+      "page": 45
+    },
+    {
+      "age": "10-19",
+      "fruit_veg_g": 400,
+      "fibre_g": 25,
+      "page": 47
+    }
+  ]
+}
