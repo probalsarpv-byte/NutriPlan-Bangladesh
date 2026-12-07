@@ -17,3 +17,17 @@ Next: Phase 02 National Dietary Guidelines for Bangladesh 2025, source traceabil
 
 ## Phase 05 (v0.5.0)
 Central concept: ONE cooked formulation for every group, only serving mass differs; aggregate production = sum(count × cooked grams) × buffer, procurement scales the SAME base formulation. Do not generate separate recipes per group. `optimization-core.js` is pure deterministic selected-target solver with bounded mass-transfer search, explicit ingredient and portion limits and candidate yield rationale; `optimization-ui.js` captures editors and transfers valid model to `loadOptimizationPlan` in `procurement-ui.js`. Missing/incompatible/bracketed selected data blocks model. No global optimization claim. Full reports through Bulk & Procurement. Keep all earlier CSV and source provenance and five test suites. Next phase: institutional menu/program planning and cost/seasonal constraints. Browser verification and independent scientific review remain pending.
+
+
+## Phase 05.1
+Premium workspace, grouped data settings, linked navigation, partial Bengali localization, report shortcuts, theme and version checks. Calculation cores unchanged. Full localization, project draft wizard, ZIP report export and browser validation remain pending. Save editor work before refreshing.
+
+### Phase 05.2
+Added programme.js, zip-core.js, wizard and draft APIs, expanded dictionary and cache version. Scientific cores and data unchanged. Remaining: full translation including CSV, full draft persistence, browser integration and accessibility audit. Test wizard navigation, restore, report ZIP and cache update on deployed site before Phase 06.
+
+## Phase 06 handover
+New menu-core.js, menu-ui.js, menu-tests.mjs. User prices only, BDT/kg as purchased. Missing prices/EP block complete total and budget balance. Menu entries represent feeding occurrences; calendar scheduling, seasonal substitutions, full-day aggregate adequacy, complete bilingual dynamic labels and browser testing remain outstanding. Six automated suites passed. No live deployment performed.
+
+
+## Phase 07 — Operations
+Historical calculated menu snapshot, user-entered actual purchases, opening stock, raw usage and waste, actual price, closing stock and purchase variance. Cooked/served/waste mass balance is separate. Blank is unknown, not zero. One locally saved operational record; no transaction ledger or actual nutrient intake inference. Duplicate menu entries supported. Calendar, seasonal substitution, full translation and daily multi-meal adequacy remain pending. Browser integration not verified.

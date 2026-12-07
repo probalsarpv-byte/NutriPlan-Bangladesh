@@ -35,3 +35,19 @@ Local-first dashboard, food browser, registry, import/export, validation and off
 - Added per-group energy and selected nutrient constraint screening, explicit portion bounds, requirement-range policy, locked ingredient weights, bounded deterministic common recipe adjustment, food-group input allocations and daily guideline reference observations.
 - Added explicit transfer to procurement only for selected-target feasible model; full dynamic nutrient report retained.
 - Five automated suites and syntax/navigation checks passed; independent scientific and live browser validation pending.
+
+
+## Phase 05.1
+Premium workspace, grouped data settings, linked navigation, partial Bengali localization, report shortcuts, theme and version checks. Calculation cores unchanged. Full localization, project draft wizard, ZIP report export and browser validation remain pending. Save editor work before refreshing.
+
+## 0.5.2
+- Guided programme navigation, population/recipe draft save and restore, expanded Bengali UI dictionary, ZIP of available CSV reports. No scientific engine changes.
+- Limitations: draft does not store procurement/optimizer controls; CSV schemas remain English; dynamic translations incomplete; browser integration unverified.
+
+## 0.6.0
+- Menu snapshots, consolidated procurement, optional user pricing and budget comparison; three CSV exports.
+- Expanded Bengali labels, wizard draft autosave, navigation invalidation refinements. No scientific data or existing calculation core changes.
+
+
+## Phase 07 — Operations
+Historical calculated menu snapshot, user-entered actual purchases, opening stock, raw usage and waste, actual price, closing stock and purchase variance. Cooked/served/waste mass balance is separate. Blank is unknown, not zero. One locally saved operational record; no transaction ledger or actual nutrient intake inference. Duplicate menu entries supported. Calendar, seasonal substitution, full translation and daily multi-meal adequacy remain pending. Browser integration not verified.

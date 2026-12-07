@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {planProcurement,planBasket} from './procurement-core.js';
+const read=n=>JSON.parse(fs.readFileSync(new URL('./data/'+n,import.meta.url),'utf8'));
+const state=read('fct-2013.json'),guide=read('guidelines-2025.json'),profiles=read('retention-factors.json');
+const group=(label,count,age,energy)=>({label,count,minAge:age,maxAge:age,sex:'M',stage:'base',iron:'10',zinc:'moderate',menarche:'unknown',energy,energySource:'Test fixture'});
+const config={groups:[group('Children',10,7,1600),group('Adults',5,25,2400)],coverage:25,overrides:{}};
+const line=(code,grams)=>({code,grams,basis:'edible',mode:'as_is',profile:''});
+const recipe={name:'Fixture',ingredients:[line('01_0012',100),line('02_0008',50)],yieldMode:'measured',cookedWeight:300,servings:null,portion:null};
+const options={days:2,buffer:10,portions:[{mode:'manual',grams:200},{mode:'manual',grams:300}],ep:{}};
+import {planMenu} from './menu-core.js';
+const entries=[{label:'Monday',recipe,config,options},{label:'Tuesday',recipe,config,options}];
+let m=planMenu(state,guide,null,profiles,entries);assert.equal(m.total,null);assert.equal(m.missing,2);assert.ok(Math.abs(m.production-15400)<1e-8);assert.equal(m.meals[0].groups[0].grams,200);assert.equal(m.meals[0].groups[1].grams,300);
+m=planMenu(state,guide,null,profiles,entries,{'01_0012':60,'02_0008':100},1000);assert.equal(m.missing,0);assert.ok(Math.abs(m.total-(15400/3/1000*60+15400/6/1000*100))<1e-8);assert.equal(m.balance,1000-m.total);
+m=planMenu(state,guide,null,profiles,entries,{'01_0012':0},1000);assert.equal(m.knownCost,0);assert.equal(m.total,null);assert.equal(m.balance,null);assert.throws(()=>planMenu(state,guide,null,profiles,entries,{'01_0012':-1}));assert.throws(()=>planMenu(state,guide,null,profiles,entries,{},-1));console.log('Menu tests passed');
