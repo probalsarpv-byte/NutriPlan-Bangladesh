@@ -94,3 +94,6 @@ Adds calendar assignment for consecutive menu runs, daily group-specific referen
 
 ## Phase 08.1 — Scientific Engine Reconstruction (v0.8.1)
 See [PHASE-08.1-NOTES.md](PHASE-08.1-NOTES.md) for implemented changes, source references, test instructions and remaining gates.
+
+## Phase 08.2
+Smart Recipe Studio is implemented; see [PHASE-08.2-NOTES.md](PHASE-08.2-NOTES.md) for installation, reference scope and testing. Use the update-only package to preserve migrated food data. Next: Phase 08.3 unified meal and calendar planning.

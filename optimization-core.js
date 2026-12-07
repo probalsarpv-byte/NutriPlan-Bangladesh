@@ -39,7 +39,7 @@ export function optimizeCommonRecipe(state,guide,config,recipe,profiles,opt){
  // Do not replace a measured baseline with an inferior estimate. No search implies exact original recipe.
  if(search&&baseline.score<best.score-1e-10){w=weights.slice();best=baseline;}
  const changed=w.some((x,i)=>Math.abs(x-weights[i])>EPS);
- const revised=changed?{...recipe,name:recipe.name+' — shared recipe proposal',ingredients:recipe.ingredients.map((i,j)=>({...i,basis:'edible',grams:w[j]})),yieldMode:'factor',yieldFactor,yieldSource:opt.yieldSource.trim(),cookedWeight:null,servings:null,portion:null}:structuredClone(recipe);
+ const revised=changed?{...recipe,name:recipe.name+' — shared recipe proposal',ingredients:recipe.ingredients.map((i,j)=>({...i,basis:'edible',grams:w[j],measurement:null})),yieldMode:'factor',yieldFactor,yieldSource:opt.yieldSource.trim(),cookedWeight:null,servings:null,portion:null}:structuredClone(recipe);
  // If no ingredient change, use original yield and verify every result with canonical engine.
  if(!changed)best=baseline;
  const options={days:opt.days,buffer:opt.buffer,portions:best.groups.map(g=>({mode:'manual',grams:g.grams})),ep:{}};

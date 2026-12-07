@@ -66,3 +66,6 @@ Adds calendar assignment for consecutive menu runs, daily group-specific referen
 
 ## Phase 08.1 — Scientific Engine Reconstruction (v0.8.1)
 See [PHASE-08.1-NOTES.md](PHASE-08.1-NOTES.md) for implemented changes, source references, test instructions and remaining gates.
+
+## 0.8.2 — Smart Recipe Studio
+- Source-matched automatic single-food yield, conditional recipe weight controls, ingredient cooking method/RF suggestions, sourced EP overrides carried into procurement, Quick Add, measured household conversions and reviewed standard recipe drafts. See PHASE-08.2-NOTES.md for limitations.

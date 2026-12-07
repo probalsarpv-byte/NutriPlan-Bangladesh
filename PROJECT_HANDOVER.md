@@ -46,3 +46,6 @@ Adds calendar assignment for consecutive menu runs, daily group-specific referen
 
 ## Phase 08.1 — Scientific Engine Reconstruction (v0.8.1)
 See [PHASE-08.1-NOTES.md](PHASE-08.1-NOTES.md) for implemented changes, source references, test instructions and remaining gates.
+
+## Phase 08.2 handover
+Use smart-recipe-core.js and recipe-reference-data.js for method suggestions, EP provenance, automatic yield and template approval. The canonical analyzeRecipe function supports yieldMode auto and returns yieldInfo; procurement uses line EP overrides. Preserve current local data and FCT sync bridge. Next Phase 08.3: canonical meal allocation and multi-dish calendar; see PHASE-08.2-NOTES.md.
