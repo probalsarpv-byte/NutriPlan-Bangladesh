@@ -1,8 +1,11 @@
 # Changelog
+
+## v0.1.1 — Phase 01.1
+- Reconstructed main FCT and annex 1–5 by code and PDF coordinates. Added 67 composition fields, 94 total. Bundled source JSON/CSV and cell-level provenance. Preserved reported zero, trace, bracket and missing values.
+- Recovered EP, minerals and vitamins; audit missing EP and anomalous proximate totals. No silent imputation.
+- Added Tables 5–7 cooking factors and Annex 6 recipes as reference datasets.
+- Updated existing Phase 01 dashboard, CSV studio, registry and PWA shell. No silent replacement of locally saved data. Added old-data backup export.
+- Core/schema and dataset regressions passed. Actual GitHub Pages and real-device validation pending; scientific cell-by-cell review pending.
+
 ## v0.1.0 — Phase 01
-- Static responsive workspace and light/dark theme.
-- Pinned source loader with integrity verification and local IndexedDB.
-- 27 base composition fields, dynamic additive nutrient registry, bilingual food search.
-- CSV mapping/preview and append/update/merge/replace; CSV and JSON backup export, backup restore.
-- Missing/trace/zero distinction, edible-portion and missing-cell audit.
-- Offline shell, manifest and automated core tests.
+Local-first dashboard, food browser, registry, import/export, validation and offline shell.
