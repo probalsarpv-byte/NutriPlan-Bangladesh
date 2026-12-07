@@ -1,0 +1,20 @@
+﻿id,description,vitamin_pdf_pages,mineral_pdf_pages,vitamin_a_mcg,vitamin_d_mcg,vitamin_e_mg,thiamin_mg,riboflavin_mg,niacin_mg,vitamin_b6_mg,folate_mcg,vitamin_c_mg,calcium_mg,iron_mg,magnesium_mg,phosphorus_mg,potassium_mg,sodium_mg,zinc_mg,copper_mg
+RF01,"Rice or other grain, whole, boiled","[19, 20]",[20],0.9,1.0,1.0,0.5,0.75,0.75,0.5,0.7,0.7,1.0,1.0,1.0,0.95,0.8,0.8,0.95,1.0
+RF02,"Rice or other grain, polished, boiled","[19, 20]",[20],0.9,1.0,1.0,0.5,0.5,0.75,0.5,0.7,0.7,1.0,0.95,1.0,0.95,0.55,0.6,0.95,0.95
+RF03,"Flour or starch, baked or roasted",[20],[20],0.9,1.0,1.0,0.75,0.95,0.95,0.9,0.5,0.7,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+RF04,"Pulse dish, boiled",[20],[20],1.0,1.0,0.9,0.65,0.75,0.65,0.7,0.5,0.6,0.85,0.85,0.85,0.9,0.75,0.75,0.9,0.7
+RF05,"Vegetable or vegetable product, boiled",[20],[20],0.96,1.0,0.97,0.7,0.76,0.69,0.7,0.54,0.61,0.92,0.84,0.78,0.91,0.68,0.75,0.85,0.85
+RF06,Vegetable dish cooked with fat or oil (fried),[20],[20],0.93,1.0,0.98,0.9,0.95,0.95,0.9,0.7,0.82,1.0,1.0,1.0,1.0,0.98,1.0,1.0,1.0
+RF07,"Stem, flower, fruit, corn, seed, cooked with fat or oil (fried)",[20],[20],0.9,1.0,1.0,0.9,0.95,0.95,0.9,0.7,0.8,1.0,1.0,1.0,1.0,0.95,1.0,1.0,1.0
+RF08,"Root tuber and bulb vegetables, boiled",[20],[20],0.9,1.0,1.0,0.7,0.7,0.7,0.7,0.5,0.4,0.95,0.75,0.6,0.9,0.45,0.55,0.75,0.95
+RF09,"Root tuber and bulb vegetables, cooked with fat or oil (fried)",[20],"[20, 21]",0.9,1.0,1.0,0.9,0.95,0.95,0.9,0.7,0.85,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+RF10,"Leafy vegetables, boiled",[20],[21],0.9,1.0,1.0,0.65,0.65,0.65,0.65,0.5,0.4,0.95,0.75,0.6,0.9,0.5,0.75,0.75,0.95
+RF11,"Starchy root or potato, boiled",[20],[21],0.95,1.0,1.0,0.78,0.88,0.75,0.75,0.63,0.7,0.95,0.93,0.9,0.93,0.8,0.8,0.9,0.9
+RF12,"Low fat fish, boiled, steamed, stewed",[20],[21],0.9,0.9,1.0,0.75,0.7,0.7,0.7,0.7,0.8,1.0,0.8,0.85,0.85,0.75,0.85,1.0,0.9
+RF13,Low fat fish cooked with fat or oil (fried),[20],[21],0.9,0.9,1.0,0.8,0.9,0.9,0.8,0.8,0.8,1.0,0.85,0.9,0.9,0.85,0.85,1.0,0.95
+RF14,"Beef, boiled or steamed",[20],[21],0.75,0.75,0.75,0.4,0.8,0.5,0.4,0.65,1.0,0.8,1.0,0.6,0.65,0.5,0.45,1.0,1.0
+RF15,"Egg or egg product, boiled",[20],[21],0.95,0.95,1.0,0.8,0.8,0.8,0.8,0.8,0.8,0.95,0.95,0.95,0.95,0.95,0.95,0.95,0.95
+RF16,Egg or egg product cooked with fat or oil (fried),[20],[21],0.95,0.95,0.95,0.83,0.83,0.95,0.9,0.7,0.8,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+RF17,"Milk, milk products or milk substitute, cooked by moist heat",[20],[21],1.0,1.0,1.0,0.85,0.95,0.95,0.85,0.65,0.7,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+RF18,"Fat or oil, baked or roasted",[20],[21],0.85,1.0,0.75,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+RF19,Fat or oil cooked with fat or oil (fried),[20],[21],0.5,1.0,0.2,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0

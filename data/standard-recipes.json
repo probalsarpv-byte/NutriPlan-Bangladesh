@@ -1,0 +1,526 @@
+[
+  {
+    "food_code": "01_0042",
+    "name": "Ruti",
+    "servings_as_printed": "5 servings (10 pieces)",
+    "yield_factor": 0.86,
+    "pdf_pages": [
+      184
+    ],
+    "ingredients": [
+      {
+        "source_name": "Wheat flour",
+        "weight_g": 280,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Water",
+        "weight_g": 159,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Salt",
+        "weight_g": 2,
+        "mapped_food_code": null
+      }
+    ]
+  },
+  {
+    "food_code": "01_0034",
+    "name": "Sweet biscuit",
+    "servings_as_printed": "3 servings (6–7 biscuits)",
+    "yield_factor": 1.03,
+    "pdf_pages": [
+      184
+    ],
+    "ingredients": [
+      {
+        "source_name": "Wheat flour",
+        "weight_g": 84,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Sugar",
+        "weight_g": 28,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Ghee, vegetable/Vanaspati",
+        "weight_g": 14,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Baking powder",
+        "weight_g": 1,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Water",
+        "weight_g": 22,
+        "mapped_food_code": null
+      }
+    ]
+  },
+  {
+    "food_code": "01_0035",
+    "name": "Plain Khichuri",
+    "servings_as_printed": "2 servings",
+    "yield_factor": 0.75,
+    "pdf_pages": [
+      184,
+      185
+    ],
+    "ingredients": [
+      {
+        "source_name": "Rice",
+        "weight_g": 28,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Lentils",
+        "weight_g": 28,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Bay leaf",
+        "weight_g": 0.5,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Ghee or Vanaspati",
+        "weight_g": 14,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Onion",
+        "weight_g": 7,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Cumin",
+        "weight_g": 1,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Salt",
+        "weight_g": 2,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Water",
+        "weight_g": 180,
+        "mapped_food_code": null
+      }
+    ]
+  },
+  {
+    "food_code": "01_0036",
+    "name": "Plain pulao",
+    "servings_as_printed": "3 servings",
+    "yield_factor": 0.93,
+    "pdf_pages": [
+      185
+    ],
+    "ingredients": [
+      {
+        "source_name": "Atap rice",
+        "weight_g": 150,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Onion",
+        "weight_g": 5,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Oil (Soya bean)",
+        "weight_g": 10,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Cardamom, Cinnamon, Bay leaf",
+        "weight_g": 2,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Ginger and Garlic paste",
+        "weight_g": 1,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Salt",
+        "weight_g": 2,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Water",
+        "weight_g": 345,
+        "mapped_food_code": null
+      }
+    ]
+  },
+  {
+    "food_code": "03_0046",
+    "name": "Lady’s finger-tomato bhuna",
+    "servings_as_printed": "3 servings",
+    "yield_factor": 0.54,
+    "pdf_pages": [
+      185
+    ],
+    "ingredients": [
+      {
+        "source_name": "Lady’s finger/okra",
+        "weight_g": 300,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Tomato",
+        "weight_g": 95,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Onion",
+        "weight_g": 3,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Ginger paste",
+        "weight_g": 4,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Garlic",
+        "weight_g": 2.8,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Turmeric powder",
+        "weight_g": 0.8,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Green chillies",
+        "weight_g": 3.4,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Soybean oil",
+        "weight_g": 16,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Salt",
+        "weight_g": 3,
+        "mapped_food_code": null
+      }
+    ]
+  },
+  {
+    "food_code": "03_0048",
+    "name": "Bitter gourd fry",
+    "servings_as_printed": "4 servings",
+    "yield_factor": 0.62,
+    "pdf_pages": [
+      186
+    ],
+    "ingredients": [
+      {
+        "source_name": "Bitter gourd",
+        "weight_g": 320,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Onion",
+        "weight_g": 30,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Turmeric powder",
+        "weight_g": 2.5,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Green chillies",
+        "weight_g": 5,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Soybean oil",
+        "weight_g": 20,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Salt",
+        "weight_g": 2.5,
+        "mapped_food_code": null
+      }
+    ]
+  },
+  {
+    "food_code": "05_0021",
+    "name": "Potato Mash (Bhorta)",
+    "servings_as_printed": "4 servings",
+    "yield_factor": 0.83,
+    "pdf_pages": [
+      186
+    ],
+    "ingredients": [
+      {
+        "source_name": "Potatoes",
+        "weight_g": 400,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Onion",
+        "weight_g": 14,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Green chillies",
+        "weight_g": 3.8,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Mustard oil",
+        "weight_g": 2,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Salt",
+        "weight_g": 2.6,
+        "mapped_food_code": null
+      }
+    ]
+  },
+  {
+    "food_code": "09_0071",
+    "name": "Small Fish Fry",
+    "servings_as_printed": "2 servings",
+    "yield_factor": 0.73,
+    "pdf_pages": [
+      186,
+      187
+    ],
+    "ingredients": [
+      {
+        "source_name": "Kechki",
+        "weight_g": 150,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Potato",
+        "weight_g": 96,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Onion",
+        "weight_g": 35,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Green chilli",
+        "weight_g": 5.5,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Turmeric",
+        "weight_g": 1.7,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Soya bean oil",
+        "weight_g": 17,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Salt",
+        "weight_g": 2,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Water",
+        "weight_g": 176,
+        "mapped_food_code": null
+      }
+    ]
+  },
+  {
+    "food_code": "09_0072",
+    "name": "Fish ball",
+    "servings_as_printed": "6 medium balls (serving count not specified)",
+    "yield_factor": 0.72,
+    "pdf_pages": [
+      187
+    ],
+    "ingredients": [
+      {
+        "source_name": "Boneless fish",
+        "weight_g": 300,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Onion",
+        "weight_g": 100,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Green chilli",
+        "weight_g": 30,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Soybean oil",
+        "weight_g": 20,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Flour",
+        "weight_g": 200,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Egg",
+        "weight_g": 90,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Coriander leaves",
+        "weight_g": 20,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Ginger paste",
+        "weight_g": 2.5,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Garlic paste",
+        "weight_g": 2.5,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Coriander powder",
+        "weight_g": 10,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Salt",
+        "weight_g": 5,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Water",
+        "weight_g": 120,
+        "mapped_food_code": null
+      }
+    ]
+  },
+  {
+    "food_code": "10_0016",
+    "name": "Beef handi kabab",
+    "servings_as_printed": "8 servings",
+    "yield_factor": 0.82,
+    "pdf_pages": [
+      187,
+      188
+    ],
+    "ingredients": [
+      {
+        "source_name": "Boneless beef",
+        "weight_g": 365,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Onion",
+        "weight_g": 250,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Green chilli",
+        "weight_g": 2,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Soybean oil",
+        "weight_g": 50,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Red chilli powder",
+        "weight_g": 5,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Cardamom",
+        "weight_g": 1,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Cinnamon",
+        "weight_g": 1,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Ginger paste",
+        "weight_g": 2.5,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Garlic paste",
+        "weight_g": 2.5,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Coriander powder",
+        "weight_g": 9,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Sugar",
+        "weight_g": 5,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Salt",
+        "weight_g": 5,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Water",
+        "weight_g": 50,
+        "mapped_food_code": null
+      }
+    ]
+  },
+  {
+    "food_code": "12_0013",
+    "name": "Payesh",
+    "servings_as_printed": null,
+    "yield_factor": 0.64,
+    "pdf_pages": [
+      188
+    ],
+    "ingredients": [
+      {
+        "source_name": "Atap rice",
+        "weight_g": 60,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Milk",
+        "weight_g": 1250,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Sugar",
+        "weight_g": 265,
+        "mapped_food_code": null
+      },
+      {
+        "source_name": "Cardamom",
+        "weight_g": 0.6,
+        "mapped_food_code": null
+      }
+    ]
+  }
+]

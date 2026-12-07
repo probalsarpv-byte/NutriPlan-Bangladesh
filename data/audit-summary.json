@@ -1,0 +1,491 @@
+{
+  "foods": 381,
+  "fields": 94,
+  "main_fields": 27,
+  "annex_fields": 67,
+  "source_cells": 11389,
+  "source_quality": {
+    "numeric": 10872,
+    "bracketed": 372,
+    "trace": 145
+  },
+  "missing_ep": 28,
+  "out_of_range_ep": 0,
+  "coverage": {
+    "energy_kcal": {
+      "numeric": 381,
+      "trace": 0,
+      "missing": 0
+    },
+    "energy_kj": {
+      "numeric": 381,
+      "trace": 0,
+      "missing": 0
+    },
+    "water_g": {
+      "numeric": 380,
+      "trace": 1,
+      "missing": 0
+    },
+    "protein_g": {
+      "numeric": 381,
+      "trace": 0,
+      "missing": 0
+    },
+    "fat_g": {
+      "numeric": 381,
+      "trace": 0,
+      "missing": 0
+    },
+    "carb_g": {
+      "numeric": 379,
+      "trace": 2,
+      "missing": 0
+    },
+    "fibre_g": {
+      "numeric": 378,
+      "trace": 0,
+      "missing": 3
+    },
+    "ash_g": {
+      "numeric": 379,
+      "trace": 2,
+      "missing": 0
+    },
+    "calcium_mg": {
+      "numeric": 377,
+      "trace": 1,
+      "missing": 3
+    },
+    "iron_mg": {
+      "numeric": 373,
+      "trace": 3,
+      "missing": 5
+    },
+    "magnesium_mg": {
+      "numeric": 359,
+      "trace": 3,
+      "missing": 19
+    },
+    "phosphorus_mg": {
+      "numeric": 375,
+      "trace": 3,
+      "missing": 3
+    },
+    "potassium_mg": {
+      "numeric": 369,
+      "trace": 1,
+      "missing": 11
+    },
+    "sodium_mg": {
+      "numeric": 365,
+      "trace": 1,
+      "missing": 15
+    },
+    "zinc_mg": {
+      "numeric": 365,
+      "trace": 2,
+      "missing": 14
+    },
+    "copper_mg": {
+      "numeric": 360,
+      "trace": 2,
+      "missing": 19
+    },
+    "vitamin_a_mcg": {
+      "numeric": 318,
+      "trace": 1,
+      "missing": 62
+    },
+    "retinol_mcg": {
+      "numeric": 331,
+      "trace": 0,
+      "missing": 50
+    },
+    "beta_carotene_mcg": {
+      "numeric": 300,
+      "trace": 16,
+      "missing": 65
+    },
+    "vitamin_d_mcg": {
+      "numeric": 295,
+      "trace": 8,
+      "missing": 78
+    },
+    "vitamin_e_mg": {
+      "numeric": 234,
+      "trace": 1,
+      "missing": 146
+    },
+    "thiamin_mg": {
+      "numeric": 344,
+      "trace": 2,
+      "missing": 35
+    },
+    "riboflavin_mg": {
+      "numeric": 343,
+      "trace": 4,
+      "missing": 34
+    },
+    "niacin_mg": {
+      "numeric": 340,
+      "trace": 5,
+      "missing": 36
+    },
+    "vitamin_b6_mg": {
+      "numeric": 311,
+      "trace": 0,
+      "missing": 70
+    },
+    "folate_mcg": {
+      "numeric": 283,
+      "trace": 2,
+      "missing": 96
+    },
+    "vitamin_c_mg": {
+      "numeric": 281,
+      "trace": 85,
+      "missing": 15
+    },
+    "alanine_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    },
+    "arginine_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    },
+    "aspartic_acid_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    },
+    "cholesterol_mg": {
+      "numeric": 22,
+      "trace": 0,
+      "missing": 359
+    },
+    "cystine_mg": {
+      "numeric": 36,
+      "trace": 0,
+      "missing": 345
+    },
+    "dpph_umol": {
+      "numeric": 49,
+      "trace": 0,
+      "missing": 332
+    },
+    "f10d0_g": {
+      "numeric": 5,
+      "trace": 0,
+      "missing": 376
+    },
+    "f12d0_g": {
+      "numeric": 5,
+      "trace": 0,
+      "missing": 376
+    },
+    "f14d0_g": {
+      "numeric": 34,
+      "trace": 0,
+      "missing": 347
+    },
+    "f14d1_g": {
+      "numeric": 1,
+      "trace": 0,
+      "missing": 380
+    },
+    "f14d1cn5_g": {
+      "numeric": 2,
+      "trace": 0,
+      "missing": 379
+    },
+    "f15d0_g": {
+      "numeric": 8,
+      "trace": 0,
+      "missing": 373
+    },
+    "f16d0_g": {
+      "numeric": 42,
+      "trace": 0,
+      "missing": 339
+    },
+    "f16d1_g": {
+      "numeric": 11,
+      "trace": 0,
+      "missing": 370
+    },
+    "f16d1cn7_g": {
+      "numeric": 21,
+      "trace": 0,
+      "missing": 360
+    },
+    "f17d0_g": {
+      "numeric": 7,
+      "trace": 0,
+      "missing": 374
+    },
+    "f18d0_g": {
+      "numeric": 42,
+      "trace": 0,
+      "missing": 339
+    },
+    "f18d1_g": {
+      "numeric": 8,
+      "trace": 0,
+      "missing": 373
+    },
+    "f18d1cn7_g": {
+      "numeric": 2,
+      "trace": 0,
+      "missing": 379
+    },
+    "f18d1n9_g": {
+      "numeric": 34,
+      "trace": 0,
+      "missing": 347
+    },
+    "f18d2_g": {
+      "numeric": 6,
+      "trace": 0,
+      "missing": 375
+    },
+    "f18d2cn6_g": {
+      "numeric": 36,
+      "trace": 0,
+      "missing": 345
+    },
+    "f18d3_g": {
+      "numeric": 6,
+      "trace": 0,
+      "missing": 375
+    },
+    "f18d3cn3_g": {
+      "numeric": 34,
+      "trace": 0,
+      "missing": 347
+    },
+    "f18d3n6_g": {
+      "numeric": 4,
+      "trace": 0,
+      "missing": 377
+    },
+    "f18d4_g": {
+      "numeric": 2,
+      "trace": 0,
+      "missing": 379
+    },
+    "f20d0_g": {
+      "numeric": 17,
+      "trace": 0,
+      "missing": 364
+    },
+    "f20d1_g": {
+      "numeric": 5,
+      "trace": 0,
+      "missing": 376
+    },
+    "f20d1cn11_g": {
+      "numeric": 11,
+      "trace": 0,
+      "missing": 370
+    },
+    "f20d1cn9_g": {
+      "numeric": 13,
+      "trace": 0,
+      "missing": 368
+    },
+    "f20d2_g": {
+      "numeric": 3,
+      "trace": 0,
+      "missing": 378
+    },
+    "f20d3n6_g": {
+      "numeric": 9,
+      "trace": 0,
+      "missing": 372
+    },
+    "f20d4_g": {
+      "numeric": 3,
+      "trace": 0,
+      "missing": 378
+    },
+    "f20d4n6_g": {
+      "numeric": 5,
+      "trace": 0,
+      "missing": 376
+    },
+    "f20d5cn3_g": {
+      "numeric": 5,
+      "trace": 0,
+      "missing": 376
+    },
+    "f22d0_g": {
+      "numeric": 6,
+      "trace": 0,
+      "missing": 375
+    },
+    "f22d1_g": {
+      "numeric": 1,
+      "trace": 0,
+      "missing": 380
+    },
+    "f22d1cn9_g": {
+      "numeric": 5,
+      "trace": 0,
+      "missing": 376
+    },
+    "f22d5cn3_g": {
+      "numeric": 9,
+      "trace": 0,
+      "missing": 372
+    },
+    "f22d6cn3_g": {
+      "numeric": 11,
+      "trace": 0,
+      "missing": 370
+    },
+    "f24d0_g": {
+      "numeric": 13,
+      "trace": 0,
+      "missing": 368
+    },
+    "f24d1cn9_g": {
+      "numeric": 2,
+      "trace": 0,
+      "missing": 379
+    },
+    "f4d0_g": {
+      "numeric": 2,
+      "trace": 0,
+      "missing": 379
+    },
+    "f6d0_g": {
+      "numeric": 4,
+      "trace": 0,
+      "missing": 377
+    },
+    "f8d0_g": {
+      "numeric": 5,
+      "trace": 0,
+      "missing": 376
+    },
+    "glutamic_acid_mg": {
+      "numeric": 39,
+      "trace": 0,
+      "missing": 342
+    },
+    "glycine_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    },
+    "histidine_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    },
+    "isoleucine_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    },
+    "leucine_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    },
+    "lysine_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    },
+    "methionine_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    },
+    "mufa_g": {
+      "numeric": 42,
+      "trace": 0,
+      "missing": 339
+    },
+    "orac_umol": {
+      "numeric": 33,
+      "trace": 0,
+      "missing": 348
+    },
+    "oxalate_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    },
+    "phenylalanine_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    },
+    "phytate_mg": {
+      "numeric": 37,
+      "trace": 0,
+      "missing": 344
+    },
+    "proline_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    },
+    "pufa_g": {
+      "numeric": 41,
+      "trace": 0,
+      "missing": 340
+    },
+    "serine_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    },
+    "sfa_g": {
+      "numeric": 42,
+      "trace": 0,
+      "missing": 339
+    },
+    "threonine_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    },
+    "total_phenol_mg": {
+      "numeric": 36,
+      "trace": 0,
+      "missing": 345
+    },
+    "total_sugar_g": {
+      "numeric": 36,
+      "trace": 0,
+      "missing": 345
+    },
+    "tryptophan_mg": {
+      "numeric": 36,
+      "trace": 0,
+      "missing": 345
+    },
+    "tyrosine_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    },
+    "valine_mg": {
+      "numeric": 40,
+      "trace": 0,
+      "missing": 341
+    }
+  },
+  "extraction_anomalies": [],
+  "rf_profiles": 19,
+  "yield_records": 53,
+  "standard_recipes": 11,
+  "source_pdf_sha256": "9728be753c4675e0673d02624297d81d1da41fea8a78fa36dee586aa9224cb93"
+}

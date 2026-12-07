@@ -1,0 +1,575 @@
+[
+  {
+    "id": "RF01",
+    "description": "Rice or other grain, whole, boiled",
+    "minerals_method_note": "whole/polished grains also cover steamed in Table 6",
+    "vitamin_pdf_pages": [
+      19,
+      20
+    ],
+    "mineral_pdf_pages": [
+      20
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.9,
+      "vitamin_d_mcg": 1.0,
+      "vitamin_e_mg": 1.0,
+      "thiamin_mg": 0.5,
+      "riboflavin_mg": 0.75,
+      "niacin_mg": 0.75,
+      "vitamin_b6_mg": 0.5,
+      "folate_mcg": 0.7,
+      "vitamin_c_mg": 0.7,
+      "calcium_mg": 1.0,
+      "iron_mg": 1.0,
+      "magnesium_mg": 1.0,
+      "phosphorus_mg": 0.95,
+      "potassium_mg": 0.8,
+      "sodium_mg": 0.8,
+      "zinc_mg": 0.95,
+      "copper_mg": 1.0
+    }
+  },
+  {
+    "id": "RF02",
+    "description": "Rice or other grain, polished, boiled",
+    "minerals_method_note": "whole/polished grains also cover steamed in Table 6",
+    "vitamin_pdf_pages": [
+      19,
+      20
+    ],
+    "mineral_pdf_pages": [
+      20
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.9,
+      "vitamin_d_mcg": 1.0,
+      "vitamin_e_mg": 1.0,
+      "thiamin_mg": 0.5,
+      "riboflavin_mg": 0.5,
+      "niacin_mg": 0.75,
+      "vitamin_b6_mg": 0.5,
+      "folate_mcg": 0.7,
+      "vitamin_c_mg": 0.7,
+      "calcium_mg": 1.0,
+      "iron_mg": 0.95,
+      "magnesium_mg": 1.0,
+      "phosphorus_mg": 0.95,
+      "potassium_mg": 0.55,
+      "sodium_mg": 0.6,
+      "zinc_mg": 0.95,
+      "copper_mg": 0.95
+    }
+  },
+  {
+    "id": "RF03",
+    "description": "Flour or starch, baked or roasted",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      20
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.9,
+      "vitamin_d_mcg": 1.0,
+      "vitamin_e_mg": 1.0,
+      "thiamin_mg": 0.75,
+      "riboflavin_mg": 0.95,
+      "niacin_mg": 0.95,
+      "vitamin_b6_mg": 0.9,
+      "folate_mcg": 0.5,
+      "vitamin_c_mg": 0.7,
+      "calcium_mg": 1.0,
+      "iron_mg": 1.0,
+      "magnesium_mg": 1.0,
+      "phosphorus_mg": 1.0,
+      "potassium_mg": 1.0,
+      "sodium_mg": 1.0,
+      "zinc_mg": 1.0,
+      "copper_mg": 1.0
+    }
+  },
+  {
+    "id": "RF04",
+    "description": "Pulse dish, boiled",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      20
+    ],
+    "factors": {
+      "vitamin_a_mcg": 1.0,
+      "vitamin_d_mcg": 1.0,
+      "vitamin_e_mg": 0.9,
+      "thiamin_mg": 0.65,
+      "riboflavin_mg": 0.75,
+      "niacin_mg": 0.65,
+      "vitamin_b6_mg": 0.7,
+      "folate_mcg": 0.5,
+      "vitamin_c_mg": 0.6,
+      "calcium_mg": 0.85,
+      "iron_mg": 0.85,
+      "magnesium_mg": 0.85,
+      "phosphorus_mg": 0.9,
+      "potassium_mg": 0.75,
+      "sodium_mg": 0.75,
+      "zinc_mg": 0.9,
+      "copper_mg": 0.7
+    }
+  },
+  {
+    "id": "RF05",
+    "description": "Vegetable or vegetable product, boiled",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      20
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.96,
+      "vitamin_d_mcg": 1.0,
+      "vitamin_e_mg": 0.97,
+      "thiamin_mg": 0.7,
+      "riboflavin_mg": 0.76,
+      "niacin_mg": 0.69,
+      "vitamin_b6_mg": 0.7,
+      "folate_mcg": 0.54,
+      "vitamin_c_mg": 0.61,
+      "calcium_mg": 0.92,
+      "iron_mg": 0.84,
+      "magnesium_mg": 0.78,
+      "phosphorus_mg": 0.91,
+      "potassium_mg": 0.68,
+      "sodium_mg": 0.75,
+      "zinc_mg": 0.85,
+      "copper_mg": 0.85
+    }
+  },
+  {
+    "id": "RF06",
+    "description": "Vegetable dish cooked with fat or oil (fried)",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      20
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.93,
+      "vitamin_d_mcg": 1.0,
+      "vitamin_e_mg": 0.98,
+      "thiamin_mg": 0.9,
+      "riboflavin_mg": 0.95,
+      "niacin_mg": 0.95,
+      "vitamin_b6_mg": 0.9,
+      "folate_mcg": 0.7,
+      "vitamin_c_mg": 0.82,
+      "calcium_mg": 1.0,
+      "iron_mg": 1.0,
+      "magnesium_mg": 1.0,
+      "phosphorus_mg": 1.0,
+      "potassium_mg": 0.98,
+      "sodium_mg": 1.0,
+      "zinc_mg": 1.0,
+      "copper_mg": 1.0
+    }
+  },
+  {
+    "id": "RF07",
+    "description": "Stem, flower, fruit, corn, seed, cooked with fat or oil (fried)",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      20
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.9,
+      "vitamin_d_mcg": 1.0,
+      "vitamin_e_mg": 1.0,
+      "thiamin_mg": 0.9,
+      "riboflavin_mg": 0.95,
+      "niacin_mg": 0.95,
+      "vitamin_b6_mg": 0.9,
+      "folate_mcg": 0.7,
+      "vitamin_c_mg": 0.8,
+      "calcium_mg": 1.0,
+      "iron_mg": 1.0,
+      "magnesium_mg": 1.0,
+      "phosphorus_mg": 1.0,
+      "potassium_mg": 0.95,
+      "sodium_mg": 1.0,
+      "zinc_mg": 1.0,
+      "copper_mg": 1.0
+    }
+  },
+  {
+    "id": "RF08",
+    "description": "Root tuber and bulb vegetables, boiled",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      20
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.9,
+      "vitamin_d_mcg": 1.0,
+      "vitamin_e_mg": 1.0,
+      "thiamin_mg": 0.7,
+      "riboflavin_mg": 0.7,
+      "niacin_mg": 0.7,
+      "vitamin_b6_mg": 0.7,
+      "folate_mcg": 0.5,
+      "vitamin_c_mg": 0.4,
+      "calcium_mg": 0.95,
+      "iron_mg": 0.75,
+      "magnesium_mg": 0.6,
+      "phosphorus_mg": 0.9,
+      "potassium_mg": 0.45,
+      "sodium_mg": 0.55,
+      "zinc_mg": 0.75,
+      "copper_mg": 0.95
+    }
+  },
+  {
+    "id": "RF09",
+    "description": "Root tuber and bulb vegetables, cooked with fat or oil (fried)",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      20,
+      21
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.9,
+      "vitamin_d_mcg": 1.0,
+      "vitamin_e_mg": 1.0,
+      "thiamin_mg": 0.9,
+      "riboflavin_mg": 0.95,
+      "niacin_mg": 0.95,
+      "vitamin_b6_mg": 0.9,
+      "folate_mcg": 0.7,
+      "vitamin_c_mg": 0.85,
+      "calcium_mg": 1.0,
+      "iron_mg": 1.0,
+      "magnesium_mg": 1.0,
+      "phosphorus_mg": 1.0,
+      "potassium_mg": 1.0,
+      "sodium_mg": 1.0,
+      "zinc_mg": 1.0,
+      "copper_mg": 1.0
+    }
+  },
+  {
+    "id": "RF10",
+    "description": "Leafy vegetables, boiled",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      21
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.9,
+      "vitamin_d_mcg": 1.0,
+      "vitamin_e_mg": 1.0,
+      "thiamin_mg": 0.65,
+      "riboflavin_mg": 0.65,
+      "niacin_mg": 0.65,
+      "vitamin_b6_mg": 0.65,
+      "folate_mcg": 0.5,
+      "vitamin_c_mg": 0.4,
+      "calcium_mg": 0.95,
+      "iron_mg": 0.75,
+      "magnesium_mg": 0.6,
+      "phosphorus_mg": 0.9,
+      "potassium_mg": 0.5,
+      "sodium_mg": 0.75,
+      "zinc_mg": 0.75,
+      "copper_mg": 0.95
+    }
+  },
+  {
+    "id": "RF11",
+    "description": "Starchy root or potato, boiled",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      21
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.95,
+      "vitamin_d_mcg": 1.0,
+      "vitamin_e_mg": 1.0,
+      "thiamin_mg": 0.78,
+      "riboflavin_mg": 0.88,
+      "niacin_mg": 0.75,
+      "vitamin_b6_mg": 0.75,
+      "folate_mcg": 0.63,
+      "vitamin_c_mg": 0.7,
+      "calcium_mg": 0.95,
+      "iron_mg": 0.93,
+      "magnesium_mg": 0.9,
+      "phosphorus_mg": 0.93,
+      "potassium_mg": 0.8,
+      "sodium_mg": 0.8,
+      "zinc_mg": 0.9,
+      "copper_mg": 0.9
+    }
+  },
+  {
+    "id": "RF12",
+    "description": "Low fat fish, boiled, steamed, stewed",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      21
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.9,
+      "vitamin_d_mcg": 0.9,
+      "vitamin_e_mg": 1.0,
+      "thiamin_mg": 0.75,
+      "riboflavin_mg": 0.7,
+      "niacin_mg": 0.7,
+      "vitamin_b6_mg": 0.7,
+      "folate_mcg": 0.7,
+      "vitamin_c_mg": 0.8,
+      "calcium_mg": 1.0,
+      "iron_mg": 0.8,
+      "magnesium_mg": 0.85,
+      "phosphorus_mg": 0.85,
+      "potassium_mg": 0.75,
+      "sodium_mg": 0.85,
+      "zinc_mg": 1.0,
+      "copper_mg": 0.9
+    }
+  },
+  {
+    "id": "RF13",
+    "description": "Low fat fish cooked with fat or oil (fried)",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      21
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.9,
+      "vitamin_d_mcg": 0.9,
+      "vitamin_e_mg": 1.0,
+      "thiamin_mg": 0.8,
+      "riboflavin_mg": 0.9,
+      "niacin_mg": 0.9,
+      "vitamin_b6_mg": 0.8,
+      "folate_mcg": 0.8,
+      "vitamin_c_mg": 0.8,
+      "calcium_mg": 1.0,
+      "iron_mg": 0.85,
+      "magnesium_mg": 0.9,
+      "phosphorus_mg": 0.9,
+      "potassium_mg": 0.85,
+      "sodium_mg": 0.85,
+      "zinc_mg": 1.0,
+      "copper_mg": 0.95
+    }
+  },
+  {
+    "id": "RF14",
+    "description": "Beef, boiled or steamed",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      21
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.75,
+      "vitamin_d_mcg": 0.75,
+      "vitamin_e_mg": 0.75,
+      "thiamin_mg": 0.4,
+      "riboflavin_mg": 0.8,
+      "niacin_mg": 0.5,
+      "vitamin_b6_mg": 0.4,
+      "folate_mcg": 0.65,
+      "vitamin_c_mg": 1.0,
+      "calcium_mg": 0.8,
+      "iron_mg": 1.0,
+      "magnesium_mg": 0.6,
+      "phosphorus_mg": 0.65,
+      "potassium_mg": 0.5,
+      "sodium_mg": 0.45,
+      "zinc_mg": 1.0,
+      "copper_mg": 1.0
+    }
+  },
+  {
+    "id": "RF15",
+    "description": "Egg or egg product, boiled",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      21
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.95,
+      "vitamin_d_mcg": 0.95,
+      "vitamin_e_mg": 1.0,
+      "thiamin_mg": 0.8,
+      "riboflavin_mg": 0.8,
+      "niacin_mg": 0.8,
+      "vitamin_b6_mg": 0.8,
+      "folate_mcg": 0.8,
+      "vitamin_c_mg": 0.8,
+      "calcium_mg": 0.95,
+      "iron_mg": 0.95,
+      "magnesium_mg": 0.95,
+      "phosphorus_mg": 0.95,
+      "potassium_mg": 0.95,
+      "sodium_mg": 0.95,
+      "zinc_mg": 0.95,
+      "copper_mg": 0.95
+    }
+  },
+  {
+    "id": "RF16",
+    "description": "Egg or egg product cooked with fat or oil (fried)",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      21
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.95,
+      "vitamin_d_mcg": 0.95,
+      "vitamin_e_mg": 0.95,
+      "thiamin_mg": 0.83,
+      "riboflavin_mg": 0.83,
+      "niacin_mg": 0.95,
+      "vitamin_b6_mg": 0.9,
+      "folate_mcg": 0.7,
+      "vitamin_c_mg": 0.8,
+      "calcium_mg": 1.0,
+      "iron_mg": 1.0,
+      "magnesium_mg": 1.0,
+      "phosphorus_mg": 1.0,
+      "potassium_mg": 1.0,
+      "sodium_mg": 1.0,
+      "zinc_mg": 1.0,
+      "copper_mg": 1.0
+    }
+  },
+  {
+    "id": "RF17",
+    "description": "Milk, milk products or milk substitute, cooked by moist heat",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      21
+    ],
+    "factors": {
+      "vitamin_a_mcg": 1.0,
+      "vitamin_d_mcg": 1.0,
+      "vitamin_e_mg": 1.0,
+      "thiamin_mg": 0.85,
+      "riboflavin_mg": 0.95,
+      "niacin_mg": 0.95,
+      "vitamin_b6_mg": 0.85,
+      "folate_mcg": 0.65,
+      "vitamin_c_mg": 0.7,
+      "calcium_mg": 1.0,
+      "iron_mg": 1.0,
+      "magnesium_mg": 1.0,
+      "phosphorus_mg": 1.0,
+      "potassium_mg": 1.0,
+      "sodium_mg": 1.0,
+      "zinc_mg": 1.0,
+      "copper_mg": 1.0
+    }
+  },
+  {
+    "id": "RF18",
+    "description": "Fat or oil, baked or roasted",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      21
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.85,
+      "vitamin_d_mcg": 1.0,
+      "vitamin_e_mg": 0.75,
+      "thiamin_mg": 1.0,
+      "riboflavin_mg": 1.0,
+      "niacin_mg": 1.0,
+      "vitamin_b6_mg": 1.0,
+      "folate_mcg": 1.0,
+      "vitamin_c_mg": 1.0,
+      "calcium_mg": 1.0,
+      "iron_mg": 1.0,
+      "magnesium_mg": 1.0,
+      "phosphorus_mg": 1.0,
+      "potassium_mg": 1.0,
+      "sodium_mg": 1.0,
+      "zinc_mg": 1.0,
+      "copper_mg": 1.0
+    }
+  },
+  {
+    "id": "RF19",
+    "description": "Fat or oil cooked with fat or oil (fried)",
+    "minerals_method_note": "",
+    "vitamin_pdf_pages": [
+      20
+    ],
+    "mineral_pdf_pages": [
+      21
+    ],
+    "factors": {
+      "vitamin_a_mcg": 0.5,
+      "vitamin_d_mcg": 1.0,
+      "vitamin_e_mg": 0.2,
+      "thiamin_mg": 1.0,
+      "riboflavin_mg": 1.0,
+      "niacin_mg": 1.0,
+      "vitamin_b6_mg": 1.0,
+      "folate_mcg": 1.0,
+      "vitamin_c_mg": 1.0,
+      "calcium_mg": 1.0,
+      "iron_mg": 1.0,
+      "magnesium_mg": 1.0,
+      "phosphorus_mg": 1.0,
+      "potassium_mg": 1.0,
+      "sodium_mg": 1.0,
+      "zinc_mg": 1.0,
+      "copper_mg": 1.0
+    }
+  }
+]

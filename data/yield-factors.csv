@@ -1,0 +1,54 @@
+﻿cooked_food_code,description,yield_factor,pdf_page,printed_page
+01_0037,"Rice, BR-28, boiled* (without salt)",3.04,21,xx
+01_0040,"Rice, white, sunned, aromatic, boiled* (without salt)",3.12,21,xx
+01_0041,"Rice, white, sunned, polished, milled, boiled* (without salt)",3.12,21,xx
+01_0038,"Rice, brown, home-pounded, boiled* (without salt)",3.04,21,xx
+01_0039,"Rice, brown, parboiled, milled, boiled* (without salt)",3.04,21,xx
+01_0043,"Vermicelli, boiled* (without salt)",2.3,21,xx
+01_0036,Plain pulao*,0.93,21,xx
+01_0035,Plain Khichuri*,0.75,21,xx
+01_0034,"Biscuit, sweet*",1.03,21,xx
+01_0042,Ruti*,0.86,21,xx
+02_0012,"Bengal gram, whole, boiled* (without salt)",1.92,21,xx
+02_0013,"Green gram, split, boiled* (without salt)",2.13,21,xx
+02_0014,"Grass pea, split, boiled* (without salt)",2.51,21,xx
+02_0015,"Lentil, boiled* (without salt)",2.06,21,xx
+02_0016,"Pea, boiled* (without salt)",1.92,21,xx
+03_0033,"Brinjal, purple, long, boiled* (without salt)",0.92,21,xx
+03_0042,"Plantain, boiled* (without salt)",1.02,22,xxi
+03_0043,"Pumpkin, boiled* (without salt)",0.64,22,xxi
+03_0040,"Okra/ladies finger, boiled* (without salt)",1.23,22,xxi
+03_0045,"Tomato, red, ripe, boiled* (without salt)",0.53,22,xxi
+03_0036,"Cauliflower, boiled* (without salt)",0.95,22,xxi
+03_0035,"Carrot, boiled* (without salt)",0.81,22,xxi
+03_0044,"Radish, boiled* (without salt)",0.88,22,xxi
+03_0041,"Papaya, unripe, boiled* (without salt)",0.93,22,xxi
+03_0038,"Gourd, pointed, boiled* (without salt)",0.87,22,xxi
+03_0047,"Gourd, bitter, boiled* (without salt)",0.87,22,xxi
+03_0039,"Gourd, teasle, boiled* (without salt)",0.87,22,xxi
+03_0037,"Cowpea, boiled* (without salt)",0.96,22,xxi
+03_0046,Lady’s finger-tomato bhuna *,0.54,22,xxi
+03_0048,"Gourd, bitter, fry*",0.62,22,xxi
+04_0032,"Amaranth, leaves, red, boiled* (without salt)",0.85,22,xxi
+04_0034,"Slender amaranth leaves, boiled* (without salt)",0.85,22,xxi
+04_0033,"Amaranth, leaves, green, boiled* (without salt)",0.85,22,xxi
+04_0035,"Spinach, boiled* (without salt)",0.55,22,xxi
+04_0036,"Indian spinach, boiled* (without salt)",0.76,22,xxi
+05_0011,"Colocasia/Taro, boiled* (without salt)",0.89,22,xxi
+05_0012,"Potato, Diamond, boiled* (without salt)",0.99,22,xxi
+05_0013,"Sweet potato, pale-yellow flesh, boiled* (without salt)",0.99,22,xxi
+05_0014,"Sweet potato, white flesh, boiled* (without salt)",0.99,22,xxi
+05_0015,"Sweet potato, skin purple, flesh pale- yellow, boiled* (without salt)",0.99,22,xxi
+05_0016,"Sweet potato, Komola Sundori, orange flesh, boiled* (without salt)",0.99,22,xxi
+05_0017,"Colocasia/Taro/Tannia, cormel, boiled* (without salt)",0.89,23,xxii
+05_0018,"Elephant foot, corm, boiled* (without salt)",0.89,23,xxii
+05_0019,"Giant taro, corm, boiled* (without salt)",0.89,23,xxii
+05_0020,"Yam, tuber, boiled* (without salt)",0.89,23,xxii
+05_0021,Potato Mash*,0.83,23,xxii
+10_0016,Beef handi kabab*,0.82,23,xxii
+11_0005,"Egg, chicken, farmed, boiled* (without salt)",0.88,23,xxii
+11_0006,"Egg, chicken, native, boiled* (without salt)",0.88,23,xxii
+11_0007,"Egg, duck, whole, boiled* (without salt)",0.88,23,xxii
+09_0071,Small fish fry*,0.73,23,xxii
+09_0072,Fish ball*,0.72,23,xxii
+12_0013,Payesh*,0.64,23,xxii

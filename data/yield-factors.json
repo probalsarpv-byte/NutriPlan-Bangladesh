@@ -1,0 +1,373 @@
+[
+  {
+    "cooked_food_code": "01_0037",
+    "description": "Rice, BR-28, boiled* (without salt)",
+    "yield_factor": 3.04,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "01_0040",
+    "description": "Rice, white, sunned, aromatic, boiled* (without salt)",
+    "yield_factor": 3.12,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "01_0041",
+    "description": "Rice, white, sunned, polished, milled, boiled* (without salt)",
+    "yield_factor": 3.12,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "01_0038",
+    "description": "Rice, brown, home-pounded, boiled* (without salt)",
+    "yield_factor": 3.04,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "01_0039",
+    "description": "Rice, brown, parboiled, milled, boiled* (without salt)",
+    "yield_factor": 3.04,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "01_0043",
+    "description": "Vermicelli, boiled* (without salt)",
+    "yield_factor": 2.3,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "01_0036",
+    "description": "Plain pulao*",
+    "yield_factor": 0.93,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "01_0035",
+    "description": "Plain Khichuri*",
+    "yield_factor": 0.75,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "01_0034",
+    "description": "Biscuit, sweet*",
+    "yield_factor": 1.03,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "01_0042",
+    "description": "Ruti*",
+    "yield_factor": 0.86,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "02_0012",
+    "description": "Bengal gram, whole, boiled* (without salt)",
+    "yield_factor": 1.92,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "02_0013",
+    "description": "Green gram, split, boiled* (without salt)",
+    "yield_factor": 2.13,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "02_0014",
+    "description": "Grass pea, split, boiled* (without salt)",
+    "yield_factor": 2.51,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "02_0015",
+    "description": "Lentil, boiled* (without salt)",
+    "yield_factor": 2.06,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "02_0016",
+    "description": "Pea, boiled* (without salt)",
+    "yield_factor": 1.92,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "03_0033",
+    "description": "Brinjal, purple, long, boiled* (without salt)",
+    "yield_factor": 0.92,
+    "pdf_page": 21,
+    "printed_page": "xx"
+  },
+  {
+    "cooked_food_code": "03_0042",
+    "description": "Plantain, boiled* (without salt)",
+    "yield_factor": 1.02,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "03_0043",
+    "description": "Pumpkin, boiled* (without salt)",
+    "yield_factor": 0.64,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "03_0040",
+    "description": "Okra/ladies finger, boiled* (without salt)",
+    "yield_factor": 1.23,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "03_0045",
+    "description": "Tomato, red, ripe, boiled* (without salt)",
+    "yield_factor": 0.53,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "03_0036",
+    "description": "Cauliflower, boiled* (without salt)",
+    "yield_factor": 0.95,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "03_0035",
+    "description": "Carrot, boiled* (without salt)",
+    "yield_factor": 0.81,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "03_0044",
+    "description": "Radish, boiled* (without salt)",
+    "yield_factor": 0.88,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "03_0041",
+    "description": "Papaya, unripe, boiled* (without salt)",
+    "yield_factor": 0.93,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "03_0038",
+    "description": "Gourd, pointed, boiled* (without salt)",
+    "yield_factor": 0.87,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "03_0047",
+    "description": "Gourd, bitter, boiled* (without salt)",
+    "yield_factor": 0.87,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "03_0039",
+    "description": "Gourd, teasle, boiled* (without salt)",
+    "yield_factor": 0.87,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "03_0037",
+    "description": "Cowpea, boiled* (without salt)",
+    "yield_factor": 0.96,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "03_0046",
+    "description": "Lady\u2019s finger-tomato bhuna *",
+    "yield_factor": 0.54,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "03_0048",
+    "description": "Gourd, bitter, fry*",
+    "yield_factor": 0.62,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "04_0032",
+    "description": "Amaranth, leaves, red, boiled* (without salt)",
+    "yield_factor": 0.85,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "04_0034",
+    "description": "Slender amaranth leaves, boiled* (without salt)",
+    "yield_factor": 0.85,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "04_0033",
+    "description": "Amaranth, leaves, green, boiled* (without salt)",
+    "yield_factor": 0.85,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "04_0035",
+    "description": "Spinach, boiled* (without salt)",
+    "yield_factor": 0.55,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "04_0036",
+    "description": "Indian spinach, boiled* (without salt)",
+    "yield_factor": 0.76,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "05_0011",
+    "description": "Colocasia/Taro, boiled* (without salt)",
+    "yield_factor": 0.89,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "05_0012",
+    "description": "Potato, Diamond, boiled* (without salt)",
+    "yield_factor": 0.99,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "05_0013",
+    "description": "Sweet potato, pale-yellow flesh, boiled* (without salt)",
+    "yield_factor": 0.99,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "05_0014",
+    "description": "Sweet potato, white flesh, boiled* (without salt)",
+    "yield_factor": 0.99,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "05_0015",
+    "description": "Sweet potato, skin purple, flesh pale- yellow, boiled* (without salt)",
+    "yield_factor": 0.99,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "05_0016",
+    "description": "Sweet potato, Komola Sundori, orange flesh, boiled* (without salt)",
+    "yield_factor": 0.99,
+    "pdf_page": 22,
+    "printed_page": "xxi"
+  },
+  {
+    "cooked_food_code": "05_0017",
+    "description": "Colocasia/Taro/Tannia, cormel, boiled* (without salt)",
+    "yield_factor": 0.89,
+    "pdf_page": 23,
+    "printed_page": "xxii"
+  },
+  {
+    "cooked_food_code": "05_0018",
+    "description": "Elephant foot, corm, boiled* (without salt)",
+    "yield_factor": 0.89,
+    "pdf_page": 23,
+    "printed_page": "xxii"
+  },
+  {
+    "cooked_food_code": "05_0019",
+    "description": "Giant taro, corm, boiled* (without salt)",
+    "yield_factor": 0.89,
+    "pdf_page": 23,
+    "printed_page": "xxii"
+  },
+  {
+    "cooked_food_code": "05_0020",
+    "description": "Yam, tuber, boiled* (without salt)",
+    "yield_factor": 0.89,
+    "pdf_page": 23,
+    "printed_page": "xxii"
+  },
+  {
+    "cooked_food_code": "05_0021",
+    "description": "Potato Mash*",
+    "yield_factor": 0.83,
+    "pdf_page": 23,
+    "printed_page": "xxii"
+  },
+  {
+    "cooked_food_code": "10_0016",
+    "description": "Beef handi kabab*",
+    "yield_factor": 0.82,
+    "pdf_page": 23,
+    "printed_page": "xxii"
+  },
+  {
+    "cooked_food_code": "11_0005",
+    "description": "Egg, chicken, farmed, boiled* (without salt)",
+    "yield_factor": 0.88,
+    "pdf_page": 23,
+    "printed_page": "xxii"
+  },
+  {
+    "cooked_food_code": "11_0006",
+    "description": "Egg, chicken, native, boiled* (without salt)",
+    "yield_factor": 0.88,
+    "pdf_page": 23,
+    "printed_page": "xxii"
+  },
+  {
+    "cooked_food_code": "11_0007",
+    "description": "Egg, duck, whole, boiled* (without salt)",
+    "yield_factor": 0.88,
+    "pdf_page": 23,
+    "printed_page": "xxii"
+  },
+  {
+    "cooked_food_code": "09_0071",
+    "description": "Small fish fry*",
+    "yield_factor": 0.73,
+    "pdf_page": 23,
+    "printed_page": "xxii"
+  },
+  {
+    "cooked_food_code": "09_0072",
+    "description": "Fish ball*",
+    "yield_factor": 0.72,
+    "pdf_page": 23,
+    "printed_page": "xxii"
+  },
+  {
+    "cooked_food_code": "12_0013",
+    "description": "Payesh*",
+    "yield_factor": 0.64,
+    "pdf_page": 23,
+    "printed_page": "xxii"
+  }
+]
