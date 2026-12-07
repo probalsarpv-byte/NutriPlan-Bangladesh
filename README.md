@@ -106,3 +106,7 @@ Calculate Programme calendar, then open Calendar procurement & budget. Choose da
 
 ## Phase 08.5 — Calendar Operations
 Open Calendar operations after calculating Programme calendar. Capture a date, establish actual opening stock for each food, then post confirmed purchases, kitchen issues and raw storage waste. Record each scheduled dish's measured cooked/served/unserved waste/plate waste separately. Use confirmed opening stock in Calendar procurement for date-specific purchasing, with explicit reserve. Historical plan snapshots are not changed by future edits. History, four CSV reports and JSON backup/restore are available. Legacy tools remain separate; do not double-post. No market prices or actual nutrient intake inferred. See [Phase 08.5 notes](PHASE-08.5-NOTES.md) for workflow and limitations.
+
+## Phase 08.6 — Premium UX & User Manual
+
+Main workflow navigation, advanced tools disclosure, Beginner/Professional navigation preference, expanded bilingual labels, searchable bilingual manual, six-step guided tour, contextual help, isolated calculated training demo, optional bilingual report ZIP headers, language-independent snapshot capture. See PHASE-08.6-NOTES.md and USER-MANUAL.md. No data or scientific core changes. Remaining: full dynamic translation, individual bilingual CSV, browser and independent scientific validation.

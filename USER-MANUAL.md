@@ -1,0 +1,105 @@
+# NutriPlan Bangladesh v0.8.6 — User Manual / ব্যবহারবিধি
+
+
+## Quick start / দ্রুত শুরু
+
+Start in Population Planner. Add distinct groups, age categories, sex and headcounts. Select Automatic energy where a suitable guideline value exists; otherwise enter an approved custom target and source.
+
+Population Planner-এ পৃথক গ্রুপ, বয়স, লিঙ্গ ও সদস্যসংখ্যা দিন। উপযুক্ত জাতীয় রেফারেন্স থাকলে Automatic energy, না থাকলে অনুমোদিত নিজস্ব চাহিদা ও উৎস দিন।
+
+Build and save each dish in Recipe Studio, then capture population and schedule dishes in Programme Calendar. Calculate calendar nutrition before opening Procurement or Operations.
+
+Recipe Studio-তে প্রতিটি খাবার তৈরি ও সংরক্ষণ করুন। Programme Calendar-এ জনগোষ্ঠী গ্রহণ করে দিন ও বেলা অনুযায়ী খাবার যুক্ত করুন। ক্রয় বা কার্যক্রম খোলার আগে ক্যালেন্ডারের হিসাব করুন।
+
+
+## Population & requirements / জনগোষ্ঠী ও চাহিদা
+
+Mixed groups produce ranges; split them for precise subgroup targets. Pregnancy and lactation apply only to eligible female groups. Menarche applies to girls aged 11–14; menopause is information only.
+
+মিশ্র গ্রুপে চাহিদার সীমা আসে; নির্দিষ্ট চাহিদার জন্য পৃথক গ্রুপ করুন। গর্ভাবস্থা ও স্তন্যদান শুধু প্রযোজ্য নারী গ্রুপে। ১১–১৪ বছরের মেয়েদের ক্ষেত্রে ঋতুস্রাব শুরুর তথ্য; মেনোপজ শুধুই তথ্য।
+
+Automatic iron and zinc use guideline reference ranges, not measured absorption. Energy sample menus are not universal requirements. For calendar planning use the meal allocation in Calendar; legacy component overrides are not copied.
+
+স্বয়ংক্রিয় আয়রন ও জিংক গাইডলাইনের সীমা ব্যবহার করে, ব্যক্তিগত শোষণ নয়। নমুনা মেনু সর্বজনীন চাহিদা নয়। ক্যালেন্ডারের জন্য সেখানকার বেলার বরাদ্দ ব্যবহার করুন; পুরোনো উপাদানভিত্তিক বরাদ্দ কপি হয় না।
+
+
+## Recipe & cooking / রেসিপি ও রান্না
+
+Search a food by name or ID; choose its correct raw/cooked state. Enter grams, select edible or purchase weight, and add oil, salt, water and spices explicitly. Household measures need measured grams per unit.
+
+নাম বা আইডি দিয়ে খাদ্য খুঁজুন; কাঁচা/রান্না করা অবস্থা ঠিক করুন। গ্রাম ও ভোজ্য/ক্রয়কৃত ভিত্তি দিন। তেল, লবণ, পানি ও মসলা আলাদা যোগ করুন। ঘরোয়া এককের জন্য মাপা গ্রাম দিন।
+
+EP = edible portion. AP = as-purchased weight. RF = nutrient retention factor. YF = final/input weight ratio. Use matching cooking references only; use measured final weight for unmatched mixed dishes. Do not count absorbed water twice.
+
+EP = ভোজ্য অংশ। AP = ক্রয়কৃত ওজন। RF = রান্নার পর পুষ্টি ধরে রাখার অনুপাত। YF = শেষ/প্রাথমিক ওজনের অনুপাত। শুধু মিল থাকা রান্নার উৎস ব্যবহার করুন; মিশ্র খাবারে মিল না পেলে শেষ ওজন মাপুন। শোষিত পানি দুইবার যোগ করবেন না।
+
+Analyze and save. Review unknown, trace, partial, bracketed or incompatible values; none means zero. Reference recipes are drafts until ingredients and yield are confirmed.
+
+বিশ্লেষণ ও সংরক্ষণ করুন। অজানা, trace, আংশিক, বন্ধনীর বা অসামঞ্জস্যপূর্ণ মান যাচাই করুন; এগুলো শূন্য নয়। উপাদান ও yield নিশ্চিত না হওয়া পর্যন্ত উৎসের রেসিপি খসড়া।
+
+
+## Meal & menu calendar / বেলা ও মেনু ক্যালেন্ডার
+
+Apply name, dates and coverage; choose a meal distribution. Full day must total 100%. The 30:40:30 preset is editable planning guidance, not a universal national requirement.
+
+নাম, তারিখ ও coverage প্রয়োগ করুন; বেলার বরাদ্দ বাছুন। পূর্ণ দিনে যোগফল ১০০%। ৩০:৪০:৩০ পরিবর্তনযোগ্য পরিকল্পনার নমুনা, জাতীয় বাধ্যতামূলক নিয়ম নয়।
+
+Capture population; choose a date and meal, add saved/current recipes, and use automatic energy shares totaling 100% or manual portions for every group. One dish has one common recipe; portions differ by group. Copy days only where intended.
+
+জনগোষ্ঠী গ্রহণ করুন; তারিখ ও বেলা বেছে সংরক্ষিত/বর্তমান রেসিপি যোগ করুন। স্বয়ংক্রিয় শক্তির ভাগ মোট ১০০% অথবা প্রতিটি গ্রুপের নিজস্ব পরিবেশন দিন। প্রতি খাবারে একটি রেসিপি, গ্রুপভেদে পরিমাণ আলাদা। প্রয়োজনমতো দিন কপি করুন।
+
+Calculate and review missing meal slots and daily nutrient screening. A partial day is not full-day adequacy. Save a programme or export its JSON backup.
+
+হিসাব করে অসম্পূর্ণ বেলা ও দৈনিক পুষ্টি যাচাই দেখুন। আংশিক দিনের কর্মসূচি পূর্ণ দিনের চাহিদা পূরণের প্রমাণ নয়। কর্মসূচি সংরক্ষণ বা JSON ব্যাকআপ নিন।
+
+
+## Procurement & budget / ক্রয় ও বাজেট
+
+Use the calculated calendar and choose date range. Review gross AP quantities; unknown EP remains unresolved. Enter your own price per kg, date, vendor and budget. No market prices are supplied.
+
+গণনা করা ক্যালেন্ডার গ্রহণ করে তারিখসীমা বাছুন। মোট ক্রয়যোগ্য ওজন দেখুন; EP না থাকলে অনির্ধারিত থাকবে। নিজের কেজিপ্রতি মূল্য, তারিখ, বিক্রেতা ও বাজেট দিন। সফটওয়্যার বাজারদর দেয় না।
+
+If stock deduction is needed, enter usable opening stock or import confirmed ledger stock for the same programme/date. Gross cost and net new-purchase cost differ. Missing prices prevent complete budget comparison.
+
+মজুত বাদ দিতে একই কর্মসূচি/তারিখের ব্যবহারযোগ্য প্রারম্ভিক মজুত দিন অথবা নিশ্চিত ledger থেকে নিন। মোট পরিকল্পিত খরচ ও নতুন ক্রয়ের খরচ আলাদা। মূল্য অনুপস্থিত থাকলে পূর্ণ বাজেট তুলনা হবে না।
+
+Preview any alternative recipe and examine every group’s daily nutrient comparison before applying. It is not an automatic least-cost optimizer.
+
+বিকল্প রেসিপি প্রয়োগের আগে প্রতিটি গ্রুপের দৈনিক পুষ্টি তুলনা দেখুন। এটি স্বয়ংক্রিয় সর্বনিম্ন খরচের optimizer নয়।
+
+
+## Daily operations / দৈনিক কার্যক্রম
+
+Capture the planned date from the calculated calendar. Record only actual transactions: opening stock, purchase, kitchen issue and raw storage waste. Confirm each movement once.
+
+গণনা করা ক্যালেন্ডার থেকে পরিকল্পিত দিন গ্রহণ করুন। শুধু প্রকৃত লেনদেন লিখুন: প্রারম্ভিক মজুত, ক্রয়, রান্নায় সরবরাহ ও কাঁচা খাদ্যের মজুত অপচয়। প্রতিটি লেনদেন একবার নিশ্চিত করুন।
+
+Record actual cooked and served weights, unserved discarded food and plate waste separately. Plate waste is part of served weight; serving does not prove intake. Keep historical ledgers and export backups.
+
+বাস্তবে রান্না ও পরিবেশিত ওজন, পরিবেশন না করা ফেলে দেওয়া খাবার এবং প্লেটের অপচয় পৃথক লিখুন। প্লেটের অপচয় পরিবেশিত ওজনের অংশ; পরিবেশন মানেই গ্রহণ নয়। ইতিহাস ও ব্যাকআপ রাখুন।
+
+
+## Reports & backups / রিপোর্ট ও ব্যাকআপ
+
+Calculate each module before exporting. Individual CSV files keep canonical English field IDs. The bilingual ZIP option adds Bengali header descriptions for mapped columns only; values and source identifiers are unchanged.
+
+রিপোর্ট নেওয়ার আগে সংশ্লিষ্ট হিসাব করুন। পৃথক CSV-তে মূল ইংরেজি field ID থাকবে। bilingual ZIP-এ মিল থাকা কলামের শিরোনামে বাংলা ব্যাখ্যা যোগ হবে; মান ও উৎসের আইডি বদলাবে না।
+
+Save programme JSON, recipe library, operations backup and food database backup separately. These are local browser data; do not clear site storage to update.
+
+কর্মসূচি JSON, রেসিপি লাইব্রেরি, কার্যক্রম ও খাদ্য ডাটাবেসের ব্যাকআপ আলাদাভাবে রাখুন। এগুলো ব্রাউজারের স্থানীয় তথ্য; আপডেট করতে site storage মুছবেন না।
+
+
+## Troubleshooting & limitations / সমস্যা সমাধান ও সীমাবদ্ধতা
+
+If a report is stale, recalculate the upstream module. If energy or final weight is unavailable, review source-backed inputs instead of forcing zero or guessed values.
+
+রিপোর্ট পুরোনো হলে আগের মডিউলের হিসাব আবার করুন। শক্তি বা শেষ ওজন না পাওয়া গেলে শূন্য/অনুমান না দিয়ে উৎসসমর্থিত ইনপুট যাচাই করুন।
+
+Use the database update preview and backup before applying a new FCT version. Some nutrients (including B12 and iodine in bundled FCT) are missing; source quality and cooking limits remain.
+
+FCT আপডেটের আগে preview ও backup নিন। কিছু পুষ্টি উপাদান (মূল FCT-তে B12 ও iodine সহ) নেই; উৎসের মান ও রান্নার সীমাবদ্ধতা রয়েছে।
+
+This is planning support, not a clinical prescription or proof of safety. Use qualified review for therapeutic diets, infants, pregnancy outside supported groups, and institutional food safety.
+
+এটি পরিকল্পনার সহায়তা, চিকিৎসাগত প্রেসক্রিপশন বা নিরাপত্তার নিশ্চয়তা নয়। থেরাপিউটিক ডায়েট, শিশু, সমর্থিত গ্রুপের বাইরের গর্ভাবস্থা ও খাদ্য নিরাপত্তায় যোগ্য বিশেষজ্ঞের পর্যালোচনা নিন।

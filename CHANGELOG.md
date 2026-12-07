@@ -83,3 +83,7 @@ See [PHASE-08.1-NOTES.md](PHASE-08.1-NOTES.md) for implemented changes, source r
 - Kitchen production/serving, unserved and plate waste separation; no automatic raw stock deduction or actual-intake inference.
 - Confirmed opening stock transfer into date-range procurement, stale ledger import invalidation, history, validated JSON backup and four CSV reports.
 - 14 regression suites passed; browser smoke blocked. No bundled data changed. See PHASE-08.5-NOTES.md.
+
+## Phase 08.6 — Premium UX & User Manual
+
+Main workflow navigation, advanced tools disclosure, Beginner/Professional navigation preference, expanded bilingual labels, searchable bilingual manual, six-step guided tour, contextual help, isolated calculated training demo, optional bilingual report ZIP headers, language-independent snapshot capture. See PHASE-08.6-NOTES.md and USER-MANUAL.md. No data or scientific core changes. Remaining: full dynamic translation, individual bilingual CSV, browser and independent scientific validation.
