@@ -49,3 +49,6 @@ See [PHASE-08.1-NOTES.md](PHASE-08.1-NOTES.md) for implemented changes, source r
 
 ## Phase 08.2 handover
 Use smart-recipe-core.js and recipe-reference-data.js for method suggestions, EP provenance, automatic yield and template approval. The canonical analyzeRecipe function supports yieldMode auto and returns yieldInfo; procurement uses line EP overrides. Preserve current local data and FCT sync bridge. Next Phase 08.3: canonical meal allocation and multi-dish calendar; see PHASE-08.2-NOTES.md.
+
+## Phase 08.3 handover
+New modules: unified-menu-core.js (pure validation, calendar copy, calculation and dated purchase detail), unified-menu-ui.js (programme editor/library/reports), unified-menu-tests.mjs. `getUnifiedProgramme()` returns a cloned programme definition; `getCalculatedProgramme()` returns a cloned current calculation or null if invalidated. Purchase records contain date, slot, recipeId, code, name, edible_g, purchase_g (nullable), ep, source. For Phase 08.4, aggregate selected dates by verified purchase identity, preserve missing purchase weight, apply stock only as a recommendation, add user-entered prices and budgets, and do not mutate inventory from planning. Existing legacy menu and operations remain independent. See PHASE-08.3-NOTES.md.

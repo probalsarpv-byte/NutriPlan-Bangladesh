@@ -97,3 +97,6 @@ See [PHASE-08.1-NOTES.md](PHASE-08.1-NOTES.md) for implemented changes, source r
 
 ## Phase 08.2
 Smart Recipe Studio is implemented; see [PHASE-08.2-NOTES.md](PHASE-08.2-NOTES.md) for installation, reference scope and testing. Use the update-only package to preserve migrated food data. Next: Phase 08.3 unified meal and calendar planning.
+
+## Phase 08.3
+Open **Programme calendar** for single-meal, partial-day or full-day plans, saved recipe snapshots, daily/weekly/monthly scheduling, meal energy and daily nutrition analysis, and programme storage. See [Phase 08.3 notes](PHASE-08.3-NOTES.md). Use the update-only ZIP to preserve migrated FCT files.

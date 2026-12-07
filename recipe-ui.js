@@ -41,3 +41,5 @@ export function getRecipeConfig(){return config();}
 
 export function restoreRecipeDraft(r){activeId=null;setConfig(r);invalidate();}
 export function rawRecipeDraft(){return config();}
+// Immutable snapshots for the calendar planner; editing library entries does not change saved programmes.
+export function getRecipeLibrary(){return structuredClone(library);}

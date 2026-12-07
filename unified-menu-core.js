@@ -1,0 +1,48 @@
+import {dates} from './completion-core.js';
+import {calculate,FIELDS} from './guideline-core.js';
+import {planProcurement} from './procurement-core.js';
+export const PRESETS={single:[['lunch',40]],three:[['breakfast',30],['lunch',40],['dinner',30]],five:[['breakfast',25],['morning_snack',10],['lunch',30],['afternoon_snack',10],['dinner',25]],reference:[['breakfast_morning_snack',700/2430*100],['lunch_evening_snack',940/2430*100],['dinner_bedtime',790/2430*100]]};
+export const MEALS={breakfast:'Breakfast',morning_snack:'Morning snack',lunch:'Lunch',afternoon_snack:'Afternoon snack',dinner:'Dinner',bedtime:'Bedtime snack',breakfast_morning_snack:'Breakfast + mid-morning snack',lunch_evening_snack:'Lunch + evening snack',dinner_bedtime:'Dinner + bedtime'};
+const finite=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+const close=(a,b)=>Math.abs(a-b)<1e-7;
+const id=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(v);
+const label=v=>typeof v==='string'&&v.trim()&&v.length<=120;
+export function dayRange(start,end){dates(start,1);dates(end,1);const n=(Date.parse(end)-Date.parse(start))/86400000+1;return dates(start,n);}
+export function validateProgramme(guide,p,{draft=false}={}){
+ if(p?.schema!==1||!id(p.id)||!label(p.name))throw Error('Invalid programme identity');
+ const days=dayRange(p.start,p.end);if(!['single','partial','full'].includes(p.coverageMode))throw Error('Invalid programme coverage mode');
+ if(!['single','three','five','reference','custom'].includes(p.distribution))throw Error('Invalid distribution');
+ if(!Array.isArray(p.slots)||!p.slots.length||p.slots.length>6)throw Error('Choose 1–6 meal slots');
+ const slots=new Set();let coverage=0;for(const s of p.slots){if(!Object.hasOwn(MEALS,s.id)||slots.has(s.id)||!finite(s.share,.001,100))throw Error('Invalid or duplicate meal slot');slots.add(s.id);coverage+=s.share;}
+ if(!draft&&(coverage>100+1e-7||p.coverageMode==='full'&&!close(coverage,100)||p.coverageMode==='single'&&p.slots.length!==1||p.coverageMode==='partial'&&coverage>=100-1e-7))throw Error('Meal coverage must match programme mode (full day = 100%; partial < 100%)');
+ if(p.distribution==='reference'&&((!draft&&!p.referenceAccepted)||p.slots.length!==3||p.slots.some((s,i)=>s.id!==PRESETS.reference[i][0]||!close(s.share,PRESETS.reference[i][1]))))throw Error('Confirm NDG sample-menu applicability; do not alter reference shares (use Custom)');
+ if(!Array.isArray(p.groups)||p.groups.length>30||(!draft&&p.groups.length<1))throw Error('Select 1–30 population groups');
+ const ids=new Set();for(const g of p.groups){if(!id(g.id)||ids.has(g.id))throw Error('Invalid or duplicate group ID');ids.add(g.id);}
+ const pop=p.groups.length?calculate(guide,p.groups.map(g=>g.profile),100,{}):null;
+ if(days.length*p.groups.length*p.slots.length>18000)throw Error('Programme too large; use shorter dates or fewer groups');
+ if(!Array.isArray(p.recipes)||p.recipes.length>200)throw Error('Maximum 200 recipe snapshots');const recipes=new Map();for(const r of p.recipes){if(!id(r.id)||recipes.has(r.id)||(typeof r.recipe?.name!=='string'||!r.recipe.name.trim()||r.recipe.name.length>150)||!Array.isArray(r.recipe.ingredients)||!r.recipe.ingredients.length||r.recipe.ingredients.length>200)throw Error('Invalid recipe snapshot');recipes.set(r.id,r.recipe);}
+ if(!Array.isArray(p.entries)||p.entries.length>2196||(!p.groups.length&&p.entries.length))throw Error('Invalid calendar entries');const entries=new Map();let work=0;const daySet=new Set(days);
+ for(const e of p.entries){const key=e.date+'|'+e.slot;if(!daySet.has(e.date)||!slots.has(e.slot)||entries.has(key)||!Array.isArray(e.dishes)||!e.dishes.length||e.dishes.length>12)throw Error('Invalid or duplicate calendar meal');entries.set(key,e);const seen=new Set(),contents=new Set();let share=0;let auto=0;
+ for(const d of e.dishes){if(!recipes.has(d.recipeId)||seen.has(d.recipeId)||!finite(d.buffer,0,100))throw Error('Invalid or duplicate dish in meal');seen.add(d.recipeId);const content=JSON.stringify(recipes.get(d.recipeId));if(contents.has(content))throw Error('Duplicate recipe snapshot in meal');contents.add(content);if(d.mode==='energy'){if(!finite(d.share,.001,100))throw Error('Invalid dish energy share');share+=d.share;auto++;}else if(d.mode==='manual'){if(!d.portions||Object.keys(d.portions).length!==ids.size||[...ids].some(g=>!Object.hasOwn(d.portions,g)||!finite(d.portions[g],.001,10000)))throw Error('Enter positive portions for every population group');}else throw Error('Invalid dish portion mode');work++;}
+ if(auto&&(auto!==e.dishes.length||share>100+1e-7||(!draft&&!close(share,100))))throw Error('Automatic dishes must total 100% of meal energy; use all manual or all automatic portions per meal');
+ }
+ if(work>3000)throw Error('Maximum 3000 dish placements');return {days,coverage,pop,recipes,entries};
+}
+// Copy calendar entries without overwriting existing meals. Recipe and population snapshots stay fixed.
+export function copyDates(p,sourceDates,targetDates){if(sourceDates.length!==targetDates.length||!sourceDates.length)throw Error('Invalid copy range');const valid=new Set(dayRange(p.start,p.end));if(new Set(targetDates).size!==targetDates.length||targetDates.some(d=>!valid.has(d))||sourceDates.some(d=>!valid.has(d)))throw Error('Copy dates outside programme');if(p.entries.some(e=>targetDates.includes(e.date)))throw Error('Target dates already contain meals; remove them before copying');const more=sourceDates.flatMap((d,i)=>p.entries.filter(e=>e.date===d).map(e=>({...structuredClone(e),date:targetDates[i]})));if(!more.length)throw Error('No source meals to copy');return {...p,entries:[...p.entries,...more]};}
+function summary(key,ref,amount,complete,scale){const target=ref.range?.map(x=>x*scale/100)??null;let status=!complete?'composition incomplete / not comparable':!target?'target unavailable':target[1]===0?'zero allocation':amount<target[0]-1e-7?'below reference':amount<target[1]-1e-7?'within reference range':'at / above reference';if(['sodium_mg','potassium_mg'].includes(key)&&complete&&target)status+=' (RI, not safety limit)';return {key,label:FIELDS[key][0],unit:FIELDS[key][1],target,amount:complete?amount:null,knownSubtotal:amount,complete,status,pages:ref.pages,notes:ref.notes};}
+export function calculateProgramme(state,guide,profiles,p){
+ const {days,coverage,pop,recipes,entries}=validateProgramme(guide,p);const daily=[],meals=[],dishes=[],purchase=[],missing=[],memo=new Map();const keys=Object.keys(FIELDS);
+ for(const date of days){const dailyAmounts=pop.details.map(()=>Object.fromEntries(keys.map(k=>[k,{known:0,complete:true,n:0}])));let filled=0;
+ for(const slot of p.slots){const e=entries.get(date+'|'+slot.id);if(!e){missing.push({date,slot:slot.id});continue;}filled++;const amounts=pop.details.map(()=>Object.fromEntries(keys.map(k=>[k,{known:0,complete:true,n:0}])));
+ for(const d of e.dishes){const recipe=recipes.get(d.recipeId),cfg={groups:p.groups.map(g=>g.profile),coverage:slot.share*(d.mode==='energy'?d.share/100:1),overrides:{}};const options={days:1,buffer:d.buffer,portions:p.groups.map(g=>d.mode==='energy'?{mode:'energy'}:{mode:'manual',grams:d.portions[g.id]}),ep:{}};const signature=JSON.stringify([d.recipeId,cfg.coverage,options]);let r=memo.get(signature);if(!r){if(memo.size>=500)throw Error('Maximum 500 distinct dish calculations; split programme');r=planProcurement(state,guide,cfg,recipe,profiles,options);memo.set(signature,r);}
+ for(let i=0;i<r.groupResults.length;i++){const g=r.groupResults[i];dishes.push({date,slot:slot.id,recipeId:d.recipeId,recipe:recipe.name,groupId:p.groups[i].id,group:g.group.label,count:g.group.count,grams:g.grams,served_g:g.served_g,buffer:d.buffer});for(const c of g.checks){for(const bucket of [amounts[i][c.key],dailyAmounts[i][c.key]]){if(c.amount===null||!Number.isFinite(c.amount))bucket.complete=false;else {bucket.known+=c.amount;bucket.n++;}}}}
+ if(purchase.length+r.procurement.length>100000)throw Error('Purchase detail limit; split programme');
+ for(const row of r.procurement)purchase.push({date,slot:slot.id,recipeId:d.recipeId,code:row.code,name:row.name,edible_g:row.programmeEdible,purchase_g:row.programmePurchase,ep:row.ep,source:row.source});
+ }
+ for(let i=0;i<pop.details.length;i++){const x=pop.details[i],a=amounts[i].energy_kcal;meals.push({date,slot:slot.id,groupId:p.groups[i].id,group:x.group.label,count:x.group.count,...summary('energy_kcal',x.values.energy_kcal,a.n?a.known:null,a.complete,slot.share)});}
+ }
+ for(let i=0;i<pop.details.length;i++){const x=pop.details[i];for(const key of keys){const a=dailyAmounts[i][key];const r=summary(key,x.values[key],a.n?a.known:null,filled===p.slots.length&&a.complete,100);const programmeTarget=key==='energy_kcal'?x.values[key].range?.map(v=>v*coverage/100)??null:p.coverageMode==='full'?r.target:null;daily.push({date,groupId:p.groups[i].id,group:x.group.label,count:x.group.count,filled,expected:p.slots.length,...r,programmeTarget,programmeStatus:filled!==p.slots.length?'menu incomplete':programmeTarget?summary(key,x.values[key],a.n?a.known:null,a.complete,key==='energy_kcal'?coverage:100).status:'not allocated per component',status:filled!==p.slots.length?'menu incomplete':r.status});}}
+ }
+ return {programmeId:p.id,coverage,days,missing,meals,daily,dishes,purchase,completeCalendar:!missing.length,warnings:['Planned served food, not measured consumption.','Daily references are not safety upper limits. Partial programmes do not represent full-day intake.','Meal energy allocations are planning targets; micronutrients are evaluated for the whole day, not automatically split across meals.','Purchase quantities include preparation buffer; served nutrition excludes buffer.']};
+}

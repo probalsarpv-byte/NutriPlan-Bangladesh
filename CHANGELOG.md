@@ -69,3 +69,7 @@ See [PHASE-08.1-NOTES.md](PHASE-08.1-NOTES.md) for implemented changes, source r
 
 ## 0.8.2 — Smart Recipe Studio
 - Source-matched automatic single-food yield, conditional recipe weight controls, ingredient cooking method/RF suggestions, sourced EP overrides carried into procurement, Quick Add, measured household conversions and reviewed standard recipe drafts. See PHASE-08.2-NOTES.md for limitations.
+
+## v0.8.3 — Unified Meal & Menu Planning
+- Added date-based programme calendar, meal distribution presets and custom shares, multi-dish group-specific serving calculations, daily nutrition screening, local project library and five CSV reports.
+- Preserved legacy workflows and original data files; see PHASE-08.3-NOTES.md for limitations and testing.
