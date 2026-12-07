@@ -90,3 +90,7 @@ Adds calendar assignment for consecutive menu runs, daily group-specific referen
 - Reject duplicate group labels; guard incompatible units and bracketed source values; cooked water stays unknown when cooking adjustment is used.
 - Menu CSV UTF-8 BOM and additional Bengali labels. No bundled prices or database changes.
 - Remaining: full translation, bilingual CSV schemas, seasonal/substitution workflow, multiple programme history, full calendar grid, browser and independent scientific audit.
+
+
+## Phase 08.1 — Scientific Engine Reconstruction (v0.8.1)
+See [PHASE-08.1-NOTES.md](PHASE-08.1-NOTES.md) for implemented changes, source references, test instructions and remaining gates.

@@ -1,3 +1,4 @@
+import {comparisonIssue} from './compatibility-core.js';
 import {calculate,FIELDS} from './guideline-core.js';
 import {analyzeRecipe} from './recipe-core.js';
 import {planProcurement} from './procurement-core.js';
@@ -20,7 +21,7 @@ export function optimizeCommonRecipe(state,guide,config,recipe,profiles,opt){
  const groups=pop.details.map(({group,values},i)=>{const b=opt.portionBounds[i];const min=number(b.min,.001,10000,'Minimum portion'),max=number(b.max,min,10000,'Maximum portion');const target={};for(const k of selected){const range=values[k].range,pct=pop.totals[k].coverage; if(!range||pct<=0||range[1]<=0){blockers.push(`${group.label}: ${FIELDS[k][0]} target unavailable or zero coverage`);continue;}const v=range[opt.rangePolicy==='upper'?1:0]*pct/100;if(k==='energy_kcal'&&range[0]!==range[1]){blockers.push(`${group.label}: energy target must be a single documented value`);continue;}if(!(v>0)){blockers.push(`${group.label}: ${FIELDS[k][0]} target is not positive`);continue;}target[k]=v;}return {group,min,max,target};});
  // A bracketed source may use a different analytical definition. Do not auto-optimize it.
  const rows=new Map(base.rows.map(r=>[r.key,r]));
- for(const k of selected){const r=rows.get(k);if(!r||r.cooked.status!=='complete'||r.unit!==FIELDS[k][1]||r.contributions.some(c=>c.source_quality==='bracketed'))blockers.push(`${FIELDS[k][0]}: incomplete, trace, incompatible or bracketed cooked composition`);}
+ for(const k of selected){const r=rows.get(k);if(comparisonIssue(k,r,FIELDS[k][1]))blockers.push(`${FIELDS[k][0]}: incomplete, trace, incompatible or bracketed cooked composition`);}
  if(blockers.length)return {status:'blocked',blockers:[...new Set(blockers)],selected};
  const search=opt.adjust===true;const weights=base.lines.map(x=>x.edible),mass=base.inputWeight;
  let yieldFactor=base.finalWeight/mass;
@@ -53,7 +54,7 @@ export function referenceScreen(state,guide,report){
  if(!report?.procurement)return [];
  const p=report.procurement,foodByCode=new Map(state.foods.map(f=>[f.code,f])),rules=new Map(guide.population_rules.map(x=>[x[0],x[1]+' '+x[2]]));
  const specs=[['Total fat','fat_g',9],['Protein','protein_g',4],['Total carbohydrate','carb_g',4],['SFA','sfa_g',9],['PUFA','pufa_g',9]];
- return report.best.groups.map((g,i)=>{const amt=k=>{const r=p.nutrients.find(x=>x.key===k);return r?.status==='complete'&&r.per100!==null?r.per100*g.grams/100:null;};const kcal=amt('energy_kcal');const entries=specs.map(([label,k,factor])=>({label,amount:amt(k)===null||!(kcal>0)?null:100*amt(k)*factor/kcal,unit:'% meal energy',reference:rules.get(label),note:k==='carb_g'?'Available carbohydrate, not necessarily total carbohydrate; reference only':'General population daily dietary pattern; meal observation only'}));
+ return report.best.groups.map((g,i)=>{const amt=k=>{const r=p.nutrients.find(x=>x.key===k);return r?.status==='complete'&&r.sourceQuality==='source recorded'&&r.per100!==null?r.per100*g.grams/100:null;};const kcal=amt('energy_kcal');const entries=specs.map(([label,k,factor])=>({label,amount:amt(k)===null||!(kcal>0)?null:100*amt(k)*factor/kcal,unit:'% meal energy',reference:rules.get(label),note:k==='carb_g'?'Available carbohydrate, not necessarily total carbohydrate; reference only':'General population daily dietary pattern; meal observation only'}));
  entries.push({label:'Sodium',amount:amt('sodium_mg')===null?null:amt('sodium_mg')/1000,unit:'g/meal',reference:rules.get('Sodium'),note:'Daily reference, not age-specific meal safety limit'});
  entries.push({label:'Cholesterol',amount:amt('cholesterol_mg'),unit:'mg/meal',reference:rules.get('Cholesterol'),note:'Daily population reference only'});
  entries.push({label:'Free sugars',amount:null,unit:'% energy',reference:rules.get('Free sugars'),note:'Total sugar cannot substitute for free sugar.'},{label:'Trans fat',amount:null,unit:'% energy',reference:rules.get('TFA'),note:'No validated trans fat field mapping.'});
