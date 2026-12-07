@@ -100,3 +100,6 @@ Smart Recipe Studio is implemented; see [PHASE-08.2-NOTES.md](PHASE-08.2-NOTES.m
 
 ## Phase 08.3
 Open **Programme calendar** for single-meal, partial-day or full-day plans, saved recipe snapshots, daily/weekly/monthly scheduling, meal energy and daily nutrition analysis, and programme storage. See [Phase 08.3 notes](PHASE-08.3-NOTES.md). Use the update-only ZIP to preserve migrated FCT files.
+
+## Phase 08.4 (v0.8.4)
+Calculate Programme calendar, then open Calendar procurement & budget. Choose dates, enter optional own prices, stock and budgets; review complete vs partial quantities/costs. Stock deduction is a recommendation, not a transaction. Alternatives are manually selected recipes and compared across every group on the affected day. See [Phase 08.4 notes](PHASE-08.4-NOTES.md). Run `node --experimental-default-type=module procurement-calendar-tests.mjs` plus all previous test suites.

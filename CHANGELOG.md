@@ -73,3 +73,7 @@ See [PHASE-08.1-NOTES.md](PHASE-08.1-NOTES.md) for implemented changes, source r
 ## v0.8.3 — Unified Meal & Menu Planning
 - Added date-based programme calendar, meal distribution presets and custom shares, multi-dish group-specific serving calculations, daily nutrition screening, local project library and five CSV reports.
 - Preserved legacy workflows and original data files; see PHASE-08.3-NOTES.md for limitations and testing.
+
+## v0.8.4 — Intelligent Calendar Procurement & Budget
+- Added inclusive date-range consolidation, optional user-entered BDT/kg prices and quote metadata, stock/reserve planning deduction, per-period gross food budget comparisons, reviewed alternative dish recalculation and three CSV exports.
+- Calendar/food/price changes invalidate dependent results; original data files preserved. See PHASE-08.4-NOTES.md for limitations and workflow.
