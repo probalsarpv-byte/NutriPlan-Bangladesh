@@ -110,3 +110,6 @@ Open Calendar operations after calculating Programme calendar. Capture a date, e
 ## Phase 08.6 — Premium UX & User Manual
 
 Main workflow navigation, advanced tools disclosure, Beginner/Professional navigation preference, expanded bilingual labels, searchable bilingual manual, six-step guided tour, contextual help, isolated calculated training demo, optional bilingual report ZIP headers, language-independent snapshot capture. See PHASE-08.6-NOTES.md and USER-MANUAL.md. No data or scientific core changes. Remaining: full dynamic translation, individual bilingual CSV, browser and independent scientific validation.
+
+## Phase 09.1 — correction release (v0.9.1)
+See PHASE-09.1-NOTES.md for P01–P11 fixes, migration and release limitations. Use Update Only on existing repository to preserve updated FCT. Save unfinished work and close all app tabs to activate a waiting service worker update. Do not clear browser data. Not stable v1.0; real upstream migration and browser validation remain required.

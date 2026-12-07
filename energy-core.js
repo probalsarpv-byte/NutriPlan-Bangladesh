@@ -24,4 +24,5 @@ export const AGE_CATEGORIES=[['1-3',1,3],['4-6',4,6],['7-9',7,9],['10',10,10],['
 export const maternalApplicable=g=>g.sex==='F'&&g.minAge>=19&&g.maxAge<=50;
 export const menarcheApplicable=g=>g.sex==='F'&&g.minAge>=11&&g.maxAge<=14;
 export const menopauseApplicable=g=>g.sex==='F'&&g.minAge>=19&&g.stage==='base';
-export function normalizeGroup(g){const x={...g};if(!menarcheApplicable(x))x.menarche='unknown';if(!menopauseApplicable(x))x.menopause='unknown';if(x.energyMode==='auto'){x.energy=null;x.energySource='';}return x;}
+export const averageAcceptanceRequired=(group,energy)=>(group.energyMode??(group.energy==null?'auto':'custom'))==='auto'&&energy?.notes?.some(n=>n.includes('Older adult average'))&&!group.energyAverageAccepted;
+export function normalizeGroup(g){const x={...g};if(!menarcheApplicable(x))x.menarche='unknown';if(!menopauseApplicable(x))x.menopause='unknown';if(x.energyMode==='auto'){x.energy=null;x.energySource='';}if(x.energyMode!=='auto'||x.minAge<60||x.sex==='mixed')x.energyAverageAccepted=false;return x;}

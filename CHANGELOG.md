@@ -87,3 +87,9 @@ See [PHASE-08.1-NOTES.md](PHASE-08.1-NOTES.md) for implemented changes, source r
 ## Phase 08.6 — Premium UX & User Manual
 
 Main workflow navigation, advanced tools disclosure, Beginner/Professional navigation preference, expanded bilingual labels, searchable bilingual manual, six-step guided tour, contextual help, isolated calculated training demo, optional bilingual report ZIP headers, language-independent snapshot capture. See PHASE-08.6-NOTES.md and USER-MANUAL.md. No data or scientific core changes. Remaining: full dynamic translation, individual bilingual CSV, browser and independent scientific validation.
+
+## 0.9.1 — Phase 09.1
+- Tightened EP, metadata, finite nutrient and cooked mass validation; blocked repeat retention on prepared foods.
+- Explicit prepared-food purchase basis, duplicate formulation guard, propagated recipe assumptions, older-adult average consent and component override capture warning.
+- Actual day closure and unrecorded vs confirmed zero; price date validation and coherent hash-pinned shell update.
+- Data files unchanged; see PHASE-09.1-NOTES.md for unresolved release gates.

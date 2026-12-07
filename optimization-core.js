@@ -1,3 +1,4 @@
+import {averageAcceptanceRequired} from './energy-core.js';
 import {comparisonIssue} from './compatibility-core.js';
 import {calculate,FIELDS} from './guideline-core.js';
 import {analyzeRecipe} from './recipe-core.js';
@@ -18,7 +19,7 @@ export function optimizeCommonRecipe(state,guide,config,recipe,profiles,opt){
  if(!['lower','upper'].includes(opt.rangePolicy))throw Error('Choose a target range policy.');
  if(!Array.isArray(opt.portionBounds)||opt.portionBounds.length!==pop.details.length)throw Error('Set bounds for each group.');
  const blockers=[];
- const groups=pop.details.map(({group,values},i)=>{const b=opt.portionBounds[i];const min=number(b.min,.001,10000,'Minimum portion'),max=number(b.max,min,10000,'Maximum portion');const target={};for(const k of selected){const range=values[k].range,pct=pop.totals[k].coverage; if(!range||pct<=0||range[1]<=0){blockers.push(`${group.label}: ${FIELDS[k][0]} target unavailable or zero coverage`);continue;}const v=range[opt.rangePolicy==='upper'?1:0]*pct/100;if(k==='energy_kcal'&&range[0]!==range[1]){blockers.push(`${group.label}: energy target must be a single documented value`);continue;}if(!(v>0)){blockers.push(`${group.label}: ${FIELDS[k][0]} target is not positive`);continue;}target[k]=v;}return {group,min,max,target};});
+ const groups=pop.details.map(({group,values},i)=>{const b=opt.portionBounds[i];const min=number(b.min,.001,10000,'Minimum portion'),max=number(b.max,min,10000,'Maximum portion');const target={};if(averageAcceptanceRequired(group,values.energy_kcal))blockers.push(group.label+': accept the older-adult average as a planning target or enter custom energy');for(const k of selected){const range=values[k].range,pct=pop.totals[k].coverage; if(!range||pct<=0||range[1]<=0){blockers.push(`${group.label}: ${FIELDS[k][0]} target unavailable or zero coverage`);continue;}const v=range[opt.rangePolicy==='upper'?1:0]*pct/100;if(k==='energy_kcal'&&range[0]!==range[1]){blockers.push(`${group.label}: energy target must be a single documented value`);continue;}if(!(v>0)){blockers.push(`${group.label}: ${FIELDS[k][0]} target is not positive`);continue;}target[k]=v;}return {group,min,max,target};});
  // A bracketed source may use a different analytical definition. Do not auto-optimize it.
  const rows=new Map(base.rows.map(r=>[r.key,r]));
  for(const k of selected){const r=rows.get(k);if(comparisonIssue(k,r,FIELDS[k][1]))blockers.push(`${FIELDS[k][0]}: incomplete, trace, incompatible or bracketed cooked composition`);}

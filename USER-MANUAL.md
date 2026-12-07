@@ -103,3 +103,10 @@ FCT আপডেটের আগে preview ও backup নিন। কিছু
 This is planning support, not a clinical prescription or proof of safety. Use qualified review for therapeutic diets, infants, pregnancy outside supported groups, and institutional food safety.
 
 এটি পরিকল্পনার সহায়তা, চিকিৎসাগত প্রেসক্রিপশন বা নিরাপত্তার নিশ্চয়তা নয়। থেরাপিউটিক ডায়েট, শিশু, সমর্থিত গ্রুপের বাইরের গর্ভাবস্থা ও খাদ্য নিরাপত্তায় যোগ্য বিশেষজ্ঞের পর্যালোচনা নিন।
+
+## Phase 09.1 safety changes / নিরাপত্তা সংশোধন
+- Measured final weight differing from all-as-is input needs a weight/water rationale. Use matched cooking method when appropriate. / রান্না না করার মোডে ওজন পরিবর্তনের কারণ লিখুন; রান্নার উপযুক্ত পদ্ধতি নির্বাচন করুন।
+- For prepared food select ready-cooked purchase explicitly; choose raw-required and build a raw recipe if you need raw purchases. / প্রস্তুত খাবার কিনবেন কি কাঁচা উপাদান কিনবেন তা নির্ধারণ করুন। কাঁচার হিসাবের জন্য কাঁচা রেসিপি তৈরি করুন।
+- Older-adult average needs planning acceptance before automatic portions. / বয়স্কদের গড় শক্তির চাহিদা পরিকল্পনায় ব্যবহারের অনুমোদন দিন।
+- Close day only after confirming stock movements. Missing kitchen measurements remain unknown. Reopen before changing history. / প্রকৃত লেনদেন নিশ্চিত করে দিন বন্ধ করুন। অনুপস্থিত রান্নার তথ্য অজানাই থাকবে।
+- Save and close all NutriPlan tabs to activate updates; never clear local site data merely to refresh. / কাজ সংরক্ষণ করে সব ট্যাব বন্ধ ও আবার খুলুন। সাইট ডাটা মুছবেন না।

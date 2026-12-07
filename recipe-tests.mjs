@@ -4,7 +4,7 @@ import {analyzeRecipe} from './recipe-core.js';
 const read=n=>JSON.parse(fs.readFileSync(new URL('./data/'+n,import.meta.url),'utf8'));
 const state=read('fct-2013.json'), profiles=read('retention-factors.json');
 const line=(code,grams=100,basis='edible',mode='as_is',profile='')=>({code,grams,basis,mode,profile});
-const calc=(ingredients,opts={})=>analyzeRecipe(state,{ingredients,yieldMode:'measured',cookedWeight:100,servings:2,portion:25,...opts},profiles);
+const calc=(ingredients,opts={})=>analyzeRecipe(state,{ingredients,yieldMode:'measured',yieldSource:'Synthetic measured mass / water handling fixture',cookedWeight:100,servings:2,portion:25,...opts},profiles);
 const get=(r,k)=>r.rows.find(x=>x.key===k);
 let r=calc([line('01_0012'),line('02_0008',50)],{cookedWeight:300});
 assert.equal(r.rows.length,94);assert.equal(r.inputWeight,150);assert.equal(r.finalWeight,300);assert.equal(get(r,'energy_kcal').raw.total,502.5);assert.equal(get(r,'energy_kcal').per100Cooked,167.5);assert.equal(get(r,'energy_kcal').perServing,251.25);assert.equal(get(r,'energy_kcal').perPortion,41.875);
@@ -16,6 +16,6 @@ r=calc([line('01_0012'),line('02_0001')],{cookedWeight:200});assert.equal(get(r,
 r=calc([line('02_0001')]);assert.equal(get(r,'vitamin_c_mg').raw.total,null);assert.equal(get(r,'vitamin_c_mg').raw.status,'trace / unresolved');
 assert.throws(()=>calc([line('unknown')]),/not found/);assert.throws(()=>calc([line('01_0012',0)]),/positive/);assert.throws(()=>calc([line('01_0012',100,'edible','retention','missing')]),/profile/);assert.throws(()=>calc([line('01_0012')],{servings:1.5}),/whole number/);assert.throws(()=>calc([line('01_0012')],{portion:101}),/exceeds/);
 const missing=state.foods.find(f=>f.edible_portion==null);assert.throws(()=>calc([line(missing.code,100,'purchase')]),/edible portion/);
-const custom=structuredClone(state);custom.registry.selenium_mcg={label:'Selenium',unit:'µg',basis:'per 100 g edible portion',aggregation:'sum_amount'};custom.foods.find(f=>f.code==='01_0012').selenium_mcg=20;r=analyzeRecipe(custom,{ingredients:[line('01_0012',50)],yieldMode:'measured',cookedWeight:50},profiles);assert.equal(r.rows.length,95);assert.equal(get(r,'selenium_mcg').cooked.total,10);
+const custom=structuredClone(state);custom.registry.selenium_mcg={label:'Selenium',unit:'µg',basis:'per 100 g edible portion',aggregation:'sum_amount'};custom.foods.find(f=>f.code==='01_0012').selenium_mcg=20;r=analyzeRecipe(custom,{ingredients:[line('01_0012',50)],yieldMode:'measured',yieldSource:'Synthetic measured mass / water handling fixture',cookedWeight:50},profiles);assert.equal(r.rows.length,95);assert.equal(get(r,'selenium_mcg').cooked.total,10);
 assert.equal(get(r,'energy_kcal').contributions[0].source_page,28);
 console.log('PASS: recipe totals, dynamic registry, yield, portions, edible/purchase, missing/trace, explicit retention, source provenance, validation and reference-only fields.');

@@ -6,7 +6,7 @@ const state=read('fct-2013.json'),guide=read('guidelines-2025.json'),profiles=re
 const group=(label,count,age,energy)=>({label,count,minAge:age,maxAge:age,sex:'M',stage:'base',iron:'10',zinc:'moderate',menarche:'unknown',energy,energySource:'Test fixture'});
 const config={groups:[group('Children',10,7,1600),group('Adults',5,25,2400)],coverage:25,overrides:{}};
 const line=(code,grams)=>({code,grams,basis:'edible',mode:'as_is',profile:''});
-const recipe={name:'Fixture',ingredients:[line('01_0012',100),line('02_0008',50)],yieldMode:'measured',cookedWeight:300,servings:null,portion:null};
+const recipe={name:'Fixture',ingredients:[line('01_0012',100),line('02_0008',50)],yieldMode:'measured',yieldSource:'Synthetic measured mass / water handling fixture',cookedWeight:300,servings:null,portion:null};
 const options={days:2,buffer:10,portions:[{mode:'manual',grams:200},{mode:'manual',grams:300}],ep:{}};
 import {planMenu} from './menu-core.js';
 const entries=[{label:'Monday',recipe,config,options},{label:'Tuesday',recipe,config,options}];

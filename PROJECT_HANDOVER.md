@@ -62,3 +62,6 @@ New `calendar-operations-core.js` exports immutable plan capture, chronological 
 ## Phase 08.6 — Premium UX & User Manual
 
 Main workflow navigation, advanced tools disclosure, Beginner/Professional navigation preference, expanded bilingual labels, searchable bilingual manual, six-step guided tour, contextual help, isolated calculated training demo, optional bilingual report ZIP headers, language-independent snapshot capture. See PHASE-08.6-NOTES.md and USER-MANUAL.md. No data or scientific core changes. Remaining: full dynamic translation, individual bilingual CSV, browser and independent scientific validation.
+
+## Phase 09.1 handover
+Local v0.9.1 correction package is based on v0.8.6. Read PHASE-09.1-NOTES.md and phase091-tests.mjs. Use cumulative update ZIP without data files; original FCT and existing storage schema are preserved. Source identity declarations are not independent cell authentication. Next: Phase 09.2 actual upstream migration, live browser/offline validation, independent scientific review and remaining release blockers. Stable release not approved.
