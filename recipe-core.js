@@ -14,7 +14,7 @@ export function analyzeRecipe(state,recipe,profiles=[]){
  // Water concentration cannot be reconstructed from retention factors or mass loss alone.
  if(key==='water_g'&&l.i.mode!=='as_is')factor=undefined;
  // A reported zero remains zero under a loss-only model, but no gains are modelled.
- const cooked=raw===0?0:raw!==null&&typeof factor==='number'&&Number.isFinite(factor)&&factor>=0&&factor<=1?raw*factor:null;
+ const cooked=key==='water_g'&&l.i.mode!=='as_is'?null:raw===0?0:raw!==null&&typeof factor==='number'&&Number.isFinite(factor)&&factor>=0&&factor<=1?raw*factor:null;
  return {code:l.f.code,name:nameOf(l.f),edible_g:l.edible,source_value:l.f[key]??null,source_page:src?.[2]??null,source_quality:src?.[3]??null,raw,cooked,factor:factor??null,trace,missing:v===null&&!trace};});
  const reference=meta.aggregation!=='sum_amount';const summarize=(field)=>{const known=contributions.filter(c=>c[field]!==null),sum=known.reduce((s,c)=>s+c[field],0);return {known:known.length,total:known.length?sum:null,status:reference?'reference only':known.length===lines.length?'complete':known.length?'partial':contributions.some(c=>c.trace)?'trace / unresolved':'missing',coverage:100*known.reduce((s,c)=>s+c.edible_g,0)/inputWeight};};
  const raw=summarize('raw'),cooked=summarize('cooked');if(reference){raw.total=null;cooked.total=null;}const scale=(n,d)=>cooked.total===null||finalWeight===null?null:cooked.total*n/d;return {key,...meta,raw,cooked,per100Raw:raw.total===null?null:raw.total*100/inputWeight,per100Cooked:scale(100,finalWeight),perServing:servings&&cooked.total!==null?cooked.total/servings:null,perPortion:portion?scale(portion,finalWeight):null,contributions};});

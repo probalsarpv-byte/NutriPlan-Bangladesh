@@ -31,3 +31,14 @@ New menu-core.js, menu-ui.js, menu-tests.mjs. User prices only, BDT/kg as purcha
 
 ## Phase 07 — Operations
 Historical calculated menu snapshot, user-entered actual purchases, opening stock, raw usage and waste, actual price, closing stock and purchase variance. Cooked/served/waste mass balance is separate. Blank is unknown, not zero. One locally saved operational record; no transaction ledger or actual nutrient intake inference. Duplicate menu entries supported. Calendar, seasonal substitution, full translation and daily multi-meal adequacy remain pending. Browser integration not verified.
+
+
+## Phase 07.1
+Adds calendar assignment for consecutive menu runs, daily group-specific reference screening, and a local dated stock ledger with continuity checks and CSV exports. Distinct cohorts require unique labels; same-day group profiles must match. Calendar snapshots must be recaptured after menu edits. No actual intake inference. No bundled prices. Full translation, seasonal substitutions, programme history, calendar persistence and browser integration remain pending.
+
+
+## Phase 07.2 — stability patch
+- Daily reports invalidate when menu entries change; calendar dates persist for matching menu snapshots. Daily and ledger CSV included in report center.
+- Reject duplicate group labels; guard incompatible units and bracketed source values; cooked water stays unknown when cooking adjustment is used.
+- Menu CSV UTF-8 BOM and additional Bengali labels. No bundled prices or database changes.
+- Remaining: full translation, bilingual CSV schemas, seasonal/substitution workflow, multiple programme history, full calendar grid, browser and independent scientific audit.
