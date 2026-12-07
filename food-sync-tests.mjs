@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {BASE,validateState,cellSource,cellStatus} from './core.js';
+import {normalizeFct,diffFct,syncFiles,verifyUpstream} from './food-sync-core.js';
+const base=JSON.parse(fs.readFileSync(new URL('./data/fct-2013.json',import.meta.url),'utf8'));
+const keys=['edible_portion',...Object.keys(BASE)];
+const raw=base.foods.map(f=>({code:f.code,category:f.category,english:f.english_name,bengali_roman:f.bengali_roman,table_page:f.table_page,source_pages:f.source_pages,scientific_name:'Example test only',nutrients:Object.fromEntries(keys.map(k=>{const a=cellSource(f,k),v=f[k]??null;return [k,{value:v==='Tr'?null:v,status:v==='Tr'?'trace':v===null?'missing':a?.[3]==='bracketed'?'bracketed':'reported',raw:a?.[1]??'',pdf_page:a?.[2]??28}]})),annex:{}}));
+raw[0].nutrients.fibre_g={value:17.3,status:'bracketed',raw:'[17.3]',pdf_page:28};
+raw[0].nutrients.vitamin_c_mg={value:0,status:'reported',raw:'0',pdf_page:30};
+raw[0].nutrients.niacin_mg={value:3,status:'bracketed',raw:'[3]',pdf_page:30};
+raw[0].annex={F20D3:{value:.2,status:'reported',raw:'0.2',pdf_page:170},DPPH:{value:1,status:'reported',raw:'1',pdf_page:170},ILE:{value:484,status:'reported',raw:'484',pdf_page:165}};
+const out=normalizeFct(raw,base);assert.equal(out.foods.length,381);assert.equal(out.foods[0].fibre_g,null);assert.equal(out.foods[0].crude_fibre_g,17.3);assert.equal(cellStatus(out.foods[0],'fibre_g'),'Alternate definition only');assert.equal(out.foods[0].vitamin_c_mg,0);assert.equal(out.foods[0].niacin_mg,null);assert.equal(out.foods[0].niacin_only_mg,3);assert.equal(out.foods[0].f20d3_g,.2);assert.equal(out.foods[0].isoleucine_mg,484);assert.equal(out.registry.dpph_umol.aggregation,'reference_only');assert.equal(out.foods[0].bangla_name,base.foods[0].bangla_name);assert.equal(out.source.modified,false);assert.ok(validateState(out));assert.ok(diffFct(base,out).rows.length);assert.ok(syncFiles(out,diffFct(base,out))['data/fct-2013.json']);const duplicate=structuredClone(raw);duplicate[1].code=duplicate[0].code;assert.throws(()=>normalizeFct(duplicate,base),/food ID/);const bad=structuredClone(raw);bad[0].annex.UNKNOWN={};assert.throws(()=>normalizeFct(bad,base),/Unmapped/);await assert.rejects(()=>verifyUpstream(new TextEncoder().encode('[]')),/hash mismatch/);console.log('FCT synchronization synthetic fixture and schema checks passed');
