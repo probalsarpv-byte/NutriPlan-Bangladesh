@@ -93,3 +93,15 @@ Main workflow navigation, advanced tools disclosure, Beginner/Professional navig
 - Explicit prepared-food purchase basis, duplicate formulation guard, propagated recipe assumptions, older-adult average consent and component override capture warning.
 - Actual day closure and unrecorded vs confirmed zero; price date validation and coherent hash-pinned shell update.
 - Data files unchanged; see PHASE-09.1-NOTES.md for unresolved release gates.
+
+## v0.9.2 — Population & Recipe Formulation
+- Programme dates, meal allocation, complete requirements, Calendar handoff and daily component allocation.
+- 100 g edible defaults, live nutrition and ingredient contributions, optional cooking, separate recipe libraries.
+- New regression tests and updated release cache. Data unchanged.
+
+## Phase 09.3 (v0.9.3)
+Combined Phase 09.2 + 09.3; yield-free energy scaling in Calendar, per-dish attendance preparation, measured serving and print/CSV, null-preserving Operations snapshots and explicit measured-weight handoff. See PHASE-09.3-NOTES.md for workflow and limits.
+
+## v0.9.3.1 — Developer credit and voluntary support
+- Shared footer credit; bilingual Contact & Donation view; phone and email links.
+- No payment gateway or mandatory donation; calculation engines and data unchanged.

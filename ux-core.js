@@ -9,6 +9,7 @@ Auto|সিস্টেম থিম
 Update now|এখন আপডেট করুন
 Evidence first|উৎসভিত্তিক তথ্য
 Help & user manual|সহায়তা ও ব্যবহারবিধি
+Contact & Donation|যোগাযোগ ও অনুদান
 Advanced & legacy tools|উন্নত ও পুরোনো সরঞ্জাম
 Beginner|সহজ মোড
 Professional|পেশাদার মোড

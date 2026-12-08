@@ -13,3 +13,26 @@
 /* Phase 08.6: accessible, local-only user experience */
 .ux-bn{display:none}html[lang=bn] .ux-bn{display:inline}html[lang=bn] .ux-en{display:none}html[lang=bn] h1,html[lang=bn] h2{letter-spacing:normal;line-height:1.35}#uxAdvanced,#dataMenu{border-top:1px solid var(--line);padding:10px 4px}#uxAdvanced summary{cursor:pointer;font-weight:650;color:var(--muted);padding:8px 0}#uxAdvanced button,#dataMenu button{margin-top:5px;width:100%}.ux-hint{font-size:.8rem;margin:-.4rem 0 .8rem;color:var(--muted);min-width:0}.ux-hint summary{cursor:pointer;color:var(--accent);min-height:30px;padding:4px 0}.ux-hint p{padding:8px 10px;border-inline-start:3px solid var(--gold);background:var(--soft);border-radius:6px;overflow-wrap:anywhere}.ux-manual{margin-bottom:12px}.ux-manual p{max-width:92ch}.ux-export-choice{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.ux-export-choice input{width:20px;min-height:20px;accent-color:var(--accent)}#uxTourText{font-weight:650;margin:12px 0}#uxDemoOutput{margin-top:12px}#uxDemoOutput .table-wrap{overflow:auto}#help a{color:var(--accent)}html[data-ux-mode=professional] #uxMode{border-color:var(--accent);background:var(--soft)}.top-actions button{white-space:normal}button[data-view].active{border-inline-start:3px solid var(--accent)}
 @media(max-width:800px){.top{align-items:flex-start;flex-wrap:wrap}.top-actions{width:100%;gap:6px}.top-actions button{font-size:.78rem;min-height:44px;padding:7px 9px}aside nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:5px}aside nav button{white-space:normal;min-width:0;line-height:1.3;text-align:left}aside nav details{grid-column:1/-1}aside nav details[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}aside nav details summary{grid-column:1/-1}main{min-width:0}.ux-hint{grid-column:1/-1}.heading{flex-wrap:wrap}.table-wrap{max-width:100%;overflow:auto}#help .actions button{flex:1 1 120px}}@media(max-width:360px){aside nav{grid-template-columns:1fr}.top-actions button{flex:1 1 90px}}@media(prefers-reduced-motion:reduce){.steam{animation:none!important}}
+/* Phase 09.2: formulation-first, responsive workbench. */
+.formulation-layout{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.formulation-nutrition{min-width:0;position:sticky;top:1rem;align-self:start}
+.formulation-nutrition #recipeLiveTable{max-height:380px;overflow:auto}
+.formulation-nutrition #recipeLiveContrib{max-height:240px;overflow:auto}
+.formulation-nutrition .stats{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+#popSlots .um-slot-edit{margin:.5rem 0}
+@media(max-width:900px){.formulation-layout{grid-template-columns:minmax(0,1fr)}.formulation-nutrition{position:static}}
+
+@media print{body.print-production *{visibility:hidden!important}body.print-production #prodSheets,body.print-production #prodSheets *{visibility:visible!important}body.print-production #prodSheets{position:absolute;left:0;top:0;width:100%;background:white;color:black;font-size:11pt}body.print-production #prodSheets .table-wrap{overflow:visible!important}body.print-production #prodSheets table{width:100%;font-size:9pt;color:black}body.print-production #prodSheets th,body.print-production #prodSheets td{color:black;background:white;white-space:normal}body.print-production #prodSheets tr{break-inside:avoid}}
+
+/* Phase 09.3.1: developer credit and contact panel */
+.developer-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.82rem;padding:18px 0 4px;color:var(--muted)}
+.developer-footer strong{font-weight:600;color:var(--ink)}
+.developer-footer .developer-contact{border:0;background:transparent;color:var(--accent);padding:8px 0;text-decoration:underline;text-underline-offset:3px;min-height:44px;font-size:.82rem}
+.contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.contact-card{min-width:0;padding:clamp(18px,3vw,28px);line-height:1.65}
+.contact-card h2{margin:8px 0 4px}.contact-card p{margin:12px 0}
+.contact-details{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;margin:22px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.contact-details dt{color:var(--muted);font-weight:500}.contact-details dd{margin:0;overflow-wrap:anywhere}.contact-details a,.contact-support-link{color:var(--accent);text-underline-offset:3px}
+.donation-card{border-top:3px solid #b99b68}.contact-support-link{display:inline-block;padding:10px 0;min-height:44px;font-weight:600}
+@media(max-width:700px){.contact-grid{grid-template-columns:1fr}.contact-details{grid-template-columns:1fr;gap:4px}.contact-details dd{margin-bottom:8px}}
+@media print{.developer-footer .developer-contact{display:none}}

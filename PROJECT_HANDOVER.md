@@ -65,3 +65,12 @@ Main workflow navigation, advanced tools disclosure, Beginner/Professional navig
 
 ## Phase 09.1 handover
 Local v0.9.1 correction package is based on v0.8.6. Read PHASE-09.1-NOTES.md and phase091-tests.mjs. Use cumulative update ZIP without data files; original FCT and existing storage schema are preserved. Source identity declarations are not independent cell authentication. Next: Phase 09.2 actual upstream migration, live browser/offline validation, independent scientific review and remaining release blockers. Stable release not approved.
+
+## Phase 09.2 handover
+See PHASE-09.2-NOTES.md. Next: Phase 09.3 One-pot Production & Serving (pre-cooking scaling without final weight, measured serving and attendance, batch and kitchen sheets); preserve all existing features and data.
+
+## Phase 09.3 (v0.9.3)
+Combined Phase 09.2 + 09.3; yield-free energy scaling in Calendar, per-dish attendance preparation, measured serving and print/CSV, null-preserving Operations snapshots and explicit measured-weight handoff. See PHASE-09.3-NOTES.md for workflow and limits.
+
+## Phase 09.3.1
+Developer credit and bilingual Contact & Donation tab. Presentation-only update; no database or calculation changes. Release cache rehashed.

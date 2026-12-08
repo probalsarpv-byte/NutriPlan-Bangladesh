@@ -113,3 +113,12 @@ Main workflow navigation, advanced tools disclosure, Beginner/Professional navig
 
 ## Phase 09.1 — correction release (v0.9.1)
 See PHASE-09.1-NOTES.md for P01–P11 fixes, migration and release limitations. Use Update Only on existing repository to preserve updated FCT. Save unfinished work and close all app tabs to activate a waiting service worker update. Do not clear browser data. Not stable v1.0; real upstream migration and browser validation remain required.
+
+## Phase 09.2
+See [phase notes](PHASE-09.2-NOTES.md) and [user manual](USER-MANUAL.md). Programme requirements and formulation redesign. Phase 09.3 remains production and serving.
+
+## Phase 09.3 (v0.9.3)
+Combined Phase 09.2 + 09.3; yield-free energy scaling in Calendar, per-dish attendance preparation, measured serving and print/CSV, null-preserving Operations snapshots and explicit measured-weight handoff. See PHASE-09.3-NOTES.md for workflow and limits.
+
+### Developer & contact (v0.9.3.1)
+Developed by Probal Kumar Mondal, Nutritionist. Contact & Donation is available in the main navigation and footer. Voluntary donation enquiries: probalofficial007@gmail.com; mobile 01827664306. No payment gateway is included.
