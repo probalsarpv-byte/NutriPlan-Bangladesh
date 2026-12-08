@@ -28,3 +28,12 @@ export function operationsDay(b,d){date(d);validateOperationsBook(b);const s=b.s
  const services=(s?.dishes||[]).map(x=>{const log=b.services.find(y=>y.date===d&&y.slot===x.slot&&y.recipeId===x.recipeId);const a=serviceBalance(log||{});return {...x,...a,recorded:!!log,note:log?.note||'',cookedVarianceKg:!closed||a.cooked===null||x.plannedCookedKg===null?null:a.cooked-x.plannedCookedKg,servedVarianceKg:!closed||a.served===null||x.plannedServedKg===null?null:a.served-x.plannedServedKg};});const purchases=transactions.filter(t=>t.kind==='purchase');return {programmeId:b.programmeId,date:d,dayStatus,snapshot:s,rows,transactions,services,knownPurchaseCost:purchases.filter(t=>t.cost!==null).reduce((a,t)=>sum(a,t.cost),0),purchaseCost:(!closed&&!purchases.length)||purchases.some(t=>t.cost===null)?null:purchases.reduce((a,t)=>sum(a,t.cost),0),purchaseCount:purchases.length};}
 export function operationsHistory(b){validateOperationsBook(b);const dates=[...new Set([...b.snapshots,...b.transactions,...b.services].map(x=>x.date))].sort();return dates.map(d=>{const s=b.snapshots.find(x=>x.date===d),ts=b.transactions.filter(x=>x.date===d),p=ts.filter(x=>x.kind==='purchase'),logs=b.services.filter(x=>x.date===d),known=p.filter(x=>x.price!=null).reduce((a,x)=>sum(a,x.kg*x.price),0);const closed=(b.closedDays||[]).includes(d);return {date:d,dayStatus:closed?'closed':ts.length||logs.length?'in progress':'not recorded',captured:!!s,missingMeals:s?.missing.length??null,plannedDishes:s?.dishes.length??null,recordedDishes:logs.length,transactions:ts.length,knownCost:known,cost:(!closed&&!p.length)||p.some(x=>x.price==null)?null:known};});}
 export function transactionHistory(b){validateOperationsBook(b);return replay(b.transactions).rows;}
+
+// Explicit replacement of a provisional plan only before any actual activity.
+// Historical records and closed days cannot be rewritten by planning changes.
+export function refreshUnrecordedSnapshot(book,snapshot){
+ validateOperationsBook(book);validateSnapshot(snapshot,book.programmeId);const d=snapshot.date;
+ if(!book.snapshots.some(s=>s.date===d))return addSnapshot(book,snapshot);
+ if((book.closedDays||[]).includes(d)||book.transactions.some(t=>t.date===d)||book.services.some(s=>s.date===d))throw Error('Historical plan protected: actual activity or closed day exists');
+ return validateOperationsBook({...book,snapshots:book.snapshots.map(s=>s.date===d?structuredClone(snapshot):s)});
+}

@@ -122,3 +122,6 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 ## 0.9.6
 - Combined 09.5 + 09.6: programme-linked stock register, atomic multi-food actual movements, opening/closing carry-forward, three operations tabs, kitchen preview and period logistics CSV.
 - Existing ledger schema and all 12 bundled data files retained. Real browser validation remains pending.
+
+## 0.9.7 — Unified workflow audit and corrections
+- Atomic dish energy-share editing; synchronized archive restore; pending population sync and cross-tab guards; protected provisional plan refresh; correct ledger restore context; new programme retains population and schedule. Existing data files unchanged. See PHASE-09.7-AUDIT.md for evidence and release blockers.

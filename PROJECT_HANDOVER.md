@@ -87,3 +87,6 @@ Base: v0.9.4.1. See PHASE-09.5-NOTES.md and phase095-tests.mjs. Calendar span re
 
 ## 09.6 handover
 Base 09.5, new `stock-register-core.js` and `phase096-tests.mjs`, existing `calendar-operations-ui.js` extended (same operations store). Current programme auto-open, multi-food additive entries, provisional plan snapshot, confirmed posting and close, period reporting. See notes for exact scope; next 09.7 unified workflow audit; real browser/migration/independent scientific validation still pending.
+
+## Phase 09.7
+Base 09.6. Workflow fixes in workflow-core, unified-menu-ui, guideline-ui, calendar-operations-core/UI and index. New phase097 regression suite; release notes PHASE-09.7-AUDIT.md. Existing localStorage keys/ledger schema retained. Real browser, migration, clinical source verification and offline/print acceptance remain mandatory before stable 1.0.

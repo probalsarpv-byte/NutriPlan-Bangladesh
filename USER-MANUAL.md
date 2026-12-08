@@ -161,3 +161,9 @@ Population: মোট calendar days এবং খাদ্য বিতরণে
 4. Kitchen ট্যাবে প্রকৃত রান্না, পরিবেশন ও অপচয় লিখুন। Production & Serving থেকে পরিমাপ করা ওজন পাঠানো যায়; সংরক্ষণ করার আগে যাচাই করুন। এটি কাঁচা মজুত কমায় না।
 5. দিনশেষে সব প্রকৃত লেনদেন নিশ্চিত করে Close day চাপুন। সব তালিকাভুক্ত খাদ্যের প্রারম্ভিক মজুত জানা থাকতে হবে। পরবর্তী তারিখের opening balance আগের নথিভুক্ত লেনদেন থেকে আসবে। আগের দিন বন্ধ না হলে হিসাব পরিবর্তিত হতে পারে।
 6. Summary ট্যাবে দিন, সাত দিন, মাস বা নির্দিষ্ট সময়ের Logistics report এবং CSV পাবেন। খোলা দিনের পরিমাণ কেবল নথিভুক্ত উপমোট। নিয়মিত JSON backup রাখুন।
+
+## Phase 09.7 / Workflow corrections
+- In Calendar detailed editor, enter all dish energy shares and click Apply allocation; total must equal 100%.
+- Loading a programme archive also restores Population settings. If the programme and saved Population differ, review and calculate Population before proceeding. Reload if another tab edited the programme. Use one editing tab.
+- Operations: Refresh provisional plan is available only before any actual movement, kitchen log or day closure. It never rewrites actual history.
+- New programme starts with a new programme ID, current population and schedule, and an empty menu; archive the previous programme first if needed.

@@ -18,3 +18,15 @@ export function quickAddRecipe(guide,p,{date,slot,recipe,idFactory,acceptResplit
  if(e?.dishes.length&&e.dishes.some(d=>Math.abs(d.share-100/e.dishes.length)>1e-7)&&!acceptResplit)throw Error('Confirm replacement of custom energy shares in detailed editor');
  let r=q.recipes.find(x=>JSON.stringify(x.recipe)===JSON.stringify(recipe));if(!r){r={id:idFactory(),recipe:structuredClone(recipe)};q.recipes.push(r);}if(!e){e={date,slot,dishes:[]};q.entries.push(e);}e.dishes=splitEnergy([...e.dishes,{recipeId:r.id,mode:'energy',share:100,buffer:0}]);validateProgramme(guide,q,{draft:true});return q;
 }
+
+// Reverse handoff for explicit archive restore: one active population/schedule.
+export function populationFromProgramme(p){
+ const schedule={name:p.name,start:p.start,days:dayRange(p.start,p.end).length,coverageMode:p.coverageMode,distribution:p.distribution,referenceAccepted:!!p.referenceAccepted,slots:structuredClone(p.slots),weekdays:[...(p.weekdays||[0,1,2,3,4,5,6])].sort()};
+ return {groups:p.groups.map(g=>structuredClone(g.profile)),coverage:Math.min(100,p.slots.reduce((s,x)=>s+x.share,0)),overrides:structuredClone(p.componentCoverage||{}),meal:p.name,schedule};
+}
+// Commit a complete set of shares atomically; no transient >100 or <100 draft.
+export function setMealShares(guide,p,date,slot,shares){
+ const q=structuredClone(p),e=q.entries.find(e=>e.date===date&&e.slot===slot);
+ if(!e||e.dishes.some(d=>d.mode!=='energy')||!Array.isArray(shares)||shares.length!==e.dishes.length||shares.some(v=>typeof v!=='number'||!Number.isFinite(v)||v<.001||v>100)||Math.abs(shares.reduce((s,v)=>s+v,0)-100)>1e-7)throw Error('Enter positive dish shares totaling 100%');
+ e.dishes.forEach((d,i)=>d.share=shares[i]);validateProgramme(guide,q,{draft:true});return q;
+}

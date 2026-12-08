@@ -135,3 +135,6 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Choose actual feeding weekdays, the
 
 ## Phase 09.6 (v0.9.6)
 Daily Operations now opens the current programme's Excel-style stock register. Enter actual opening (once), new purchases, issues and storage waste; confirm movements to update the existing ledger. Closing balances carry forward by date. Kitchen and summary are separate tabs; logistics CSV supports daily, weekly, monthly and custom ranges. See `PHASE-09.6-NOTES.md`. The combined update includes 09.5 and excludes data files.
+
+## Phase 09.7 (v0.9.7)
+Workflow audit fixes for archive restoration, Population synchronization, meal share editing and provisional operations plans. See `PHASE-09.7-AUDIT.md`. Not a stable release: live browser and independent scientific verification pending. Combined update excludes data files.
