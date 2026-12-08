@@ -78,3 +78,6 @@ Developer credit and bilingual Contact & Donation tab. Presentation-only update;
 
 ## Phase 09.4 (v0.9.4)
 Task-first Calendar, categorized recipe library, validated population auto-sync with compatible menu preservation, editable automatic meal allocation, selected-meal preview and separate production/serving workspace. See PHASE-09.4-AUDIT.md. This is a release candidate, not v1.0.
+
+## Phase 09.4.1 — Procurement automation
+Automatic navigation capture (`ensureCalculatedProgramme`), single shopping table, live price/cost, price persistence on change, range controls, optional stock/budget/metadata. `phase0941-tests.mjs` exercises actual UI handler code using a deterministic DOM-event fixture, not a browser. Retain existing localStorage keys and release data files. Browser navigation remains blocked in the test environment; live deployed app and upstream migration not verified. Phase 09.4 release blockers remain.

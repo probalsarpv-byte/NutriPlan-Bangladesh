@@ -141,3 +141,12 @@ Open Contact & Donation from the main menu or footer. For feedback or voluntary 
 6. Preparation/serving CSV ও print; Operations-এ transfer-এর আগে ওই দিনের historical plan capture করে open day রাখুন। উপস্থিতির preview stock ledger বা Calendar বদলায় না।
 
 Real desktop/mobile UI and offline upgrade still require verification.
+
+## v0.9.4.1 — স্বয়ংক্রিয় কেনাকাটা / Automatic procurement
+1. Population Planner-এ চাহিদা গণনা করে Recipe Studio-তে রেসিপি সংরক্ষণ করুন। Programme Calendar-এ সব নির্ধারিত বেলার খাবার রাখুন।
+2. Calendar procurement & budget খুলুন। সম্পূর্ণ কর্মসূচির ক্রয়যোগ্য ওজন নিজে আসবে; 1, 7, 30 দিন অথবা নিজস্ব তারিখও বেছে নিতে পারবেন।
+3. প্রতি কেজির দাম লিখুন। একই সারিতে খাদ্যের খরচ এবং উপরে মোট ব্যয় বদলাবে। সব দাম না দিলে জানা উপমোট দেখা যাবে। অসম্পূর্ণ মেনু বা অজানা EP/ক্রয়ের ধরন থাকলে পূর্ণ পরিমাণ বা খরচ দাবি করা হবে না।
+4. দাম পরিবর্তন নিশ্চিত হলে (ঘর থেকে বের হলে) স্থানীয়ভাবে সংরক্ষণ হবে; Save prices দিয়েও সংরক্ষণ করা যায়। Optional stock, price details & budget খুললে অতিরিক্ত হিসাব পাওয়া যাবে। মজুত বাদ দেওয়া বাধ্যতামূলক নয়।
+5. Download purchase CSV দিয়ে তালিকা নিন। এটি পরিকল্পিত ক্রয়, প্রকৃত ক্রয় বা মজুতের লেনদেন নয়।
+
+English: open Procurement after scheduling meals; the whole programme is selected initially, quantities come from the calendar, and line/total costs update as you enter your own BDT/kg. Blank prices, missing meals and unresolved purchase weights stay incomplete. Confirmed price edits are saved locally. Stock, reserve, price metadata and budgets are optional; actual inventory is unchanged.

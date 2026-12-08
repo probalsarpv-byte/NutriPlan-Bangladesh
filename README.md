@@ -126,3 +126,6 @@ Developed by Probal Kumar Mondal, Nutritionist. Contact & Donation is available 
 
 ## Phase 09.4 (v0.9.4)
 Task-first Calendar, categorized recipe library, validated population auto-sync with compatible menu preservation, editable automatic meal allocation, selected-meal preview and separate production/serving workspace. See PHASE-09.4-AUDIT.md. This is a release candidate, not v1.0.
+
+## Phase 09.4.1 (v0.9.4.1)
+Open Calendar procurement & budget after setting population and scheduling meals. The selected programme's complete date range is loaded automatically. Enter BDT/kg in the shopping list to calculate line costs and totals live. Missing prices or quantities remain unknown; a known subtotal is not the final bill. Optional stock, metadata and budgets are collapsed. The update-only package excludes data files. See PHASE-09.4.1-NOTES.md.

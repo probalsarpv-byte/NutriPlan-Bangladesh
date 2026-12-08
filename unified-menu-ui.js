@@ -95,3 +95,6 @@ export function applyReviewedProgramme(expected,next){ensureSettings();if(!resul
 
 export function calculateSelectedMeal(date,slot){if(!ready)throw Error('Calendar not ready');ensureSettings();return selectedMealPlan(getFoodState(),guide,profiles,p,date,slot);}
 export function calendarSelection(){return {date:selected,slot};}
+
+// Consumers may synchronously request a current result; invalid settings are never bypassed.
+export function ensureCalculatedProgramme(){if(!ready)throw Error("Calendar reference data loading. Try again when ready.");if(!getFoodState().foods.length)throw Error("Food database loading or unavailable.");ensureSettings();if(!p.groups.length)throw Error("Calculate or save Population Planner first.");if(!result){clearTimeout(autoTimer);runCalc();}return getCalculatedProgramme();}
