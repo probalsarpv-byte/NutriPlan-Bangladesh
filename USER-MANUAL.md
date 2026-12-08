@@ -150,3 +150,14 @@ Real desktop/mobile UI and offline upgrade still require verification.
 5. Download purchase CSV দিয়ে তালিকা নিন। এটি পরিকল্পিত ক্রয়, প্রকৃত ক্রয় বা মজুতের লেনদেন নয়।
 
 English: open Procurement after scheduling meals; the whole programme is selected initially, quantities come from the calendar, and line/total costs update as you enter your own BDT/kg. Blank prices, missing meals and unresolved purchase weights stay incomplete. Confirmed price edits are saved locally. Stock, reserve, price metadata and budgets are optional; actual inventory is unchanged.
+
+## v0.9.5 — নতুন ক্যালেন্ডার ও পরিবেশন / Smart calendar and serving
+Population: মোট calendar days এবং খাদ্য বিতরণের সপ্তাহের দিন নির্ধারণ করুন। Calendar-এ প্রয়োজন হলে শুরুর তারিখ ও weekday বদলে Apply schedule চাপুন; আগের মেনু বাদ পড়লে পরিবর্তন আটকাবে। Weekly/Daily/Monthly টেবিলের প্রতিটি বেলার dropdown থেকে রেসিপি যোগ করুন। একাধিক dish হলে সমান energy allocation একটি সম্পাদনাযোগ্য অনুমান; বিস্তারিত editor-এ পরিবর্তন করুন। Reports-এ সম্পূর্ণ পুষ্টি বিশ্লেষণ। Production & Serving-এ তারিখ, বেলা, রেসিপি নির্বাচন করুন; উপস্থিতি স্বয়ংক্রিয়, custom চাইলে checkbox। রান্নার পর ওজন জানা না থাকলে supported yield-এর ভিত্তিতে Planned chart; yield অজানা হলে বাস্তব ওজন দিন। Planned chart actual Operations-এ পাঠানো যাবে না।
+
+## 09.6 Daily Stock Register / দৈনিক মজুত
+1. Daily Operations খুলুন। বর্তমান কর্মসূচির খাদ্য তালিকা ও নির্বাচিত তারিখের মজুত দেখুন। মেনু অসম্পূর্ণ হলে তালিকাও অসম্পূর্ণ হতে পারে।
+2. প্রথমবার কোনো খাদ্যের Opening Stock না থাকলে প্রকৃত মজুত লিখুন (না থাকলে স্পষ্ট 0)। পূর্বের লেনদেনের মজুত স্বয়ংক্রিয়ভাবে আসবে।
+3. New purchase, New issue এবং New waste-এ শুধু নতুন, এখনও সংরক্ষণ না করা প্রকৃত পরিমাণ লিখুন। Actual price ঐচ্ছিক। Preview closing দেখে Confirm new movements চাপুন। একই রসিদ পুনরায় লিখবেন না।
+4. Kitchen ট্যাবে প্রকৃত রান্না, পরিবেশন ও অপচয় লিখুন। Production & Serving থেকে পরিমাপ করা ওজন পাঠানো যায়; সংরক্ষণ করার আগে যাচাই করুন। এটি কাঁচা মজুত কমায় না।
+5. দিনশেষে সব প্রকৃত লেনদেন নিশ্চিত করে Close day চাপুন। সব তালিকাভুক্ত খাদ্যের প্রারম্ভিক মজুত জানা থাকতে হবে। পরবর্তী তারিখের opening balance আগের নথিভুক্ত লেনদেন থেকে আসবে। আগের দিন বন্ধ না হলে হিসাব পরিবর্তিত হতে পারে।
+6. Summary ট্যাবে দিন, সাত দিন, মাস বা নির্দিষ্ট সময়ের Logistics report এবং CSV পাবেন। খোলা দিনের পরিমাণ কেবল নথিভুক্ত উপমোট। নিয়মিত JSON backup রাখুন।

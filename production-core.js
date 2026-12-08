@@ -21,3 +21,5 @@ export function servingPlan(plan,{cookedKg,reservedKg,roundG=1,confirmed=false}=
  const servedG=groups.reduce((s,g)=>s+g.totalG,0);if(servedG>availableG+1e-6)throw Error('Serving exceeds available mass');
  return {groups,cookedG,reservedG,availableG,allocateG,servedG,unallocatedG:Math.max(0,availableG-servedG),confirmed,roundG};
 }
+
+export function plannedServing(plan,{roundG=1}={}){if(plan.plannedProductionG===null)return null;return {...servingPlan(plan,{cookedKg:plan.plannedProductionG/1000,reservedKg:0,roundG,confirmed:true}),planned:true};}

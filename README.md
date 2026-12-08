@@ -129,3 +129,9 @@ Task-first Calendar, categorized recipe library, validated population auto-sync 
 
 ## Phase 09.4.1 (v0.9.4.1)
 Open Calendar procurement & budget after setting population and scheduling meals. The selected programme's complete date range is loaded automatically. Enter BDT/kg in the shopping list to calculate line costs and totals live. Missing prices or quantities remain unknown; a known subtotal is not the final bill. Optional stock, metadata and budgets are collapsed. The update-only package excludes data files. See PHASE-09.4.1-NOTES.md.
+
+## Phase 09.5 (v0.9.5)
+See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Choose actual feeding weekdays, then select saved recipes directly in the meal calendar. Production & Serving can show planned portions if the recipe yield is supported.
+
+## Phase 09.6 (v0.9.6)
+Daily Operations now opens the current programme's Excel-style stock register. Enter actual opening (once), new purchases, issues and storage waste; confirm movements to update the existing ledger. Closing balances carry forward by date. Kitchen and summary are separate tabs; logistics CSV supports daily, weekly, monthly and custom ranges. See `PHASE-09.6-NOTES.md`. The combined update includes 09.5 and excludes data files.

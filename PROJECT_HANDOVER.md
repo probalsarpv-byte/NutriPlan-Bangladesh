@@ -81,3 +81,9 @@ Task-first Calendar, categorized recipe library, validated population auto-sync 
 
 ## Phase 09.4.1 — Procurement automation
 Automatic navigation capture (`ensureCalculatedProgramme`), single shopping table, live price/cost, price persistence on change, range controls, optional stock/budget/metadata. `phase0941-tests.mjs` exercises actual UI handler code using a deterministic DOM-event fixture, not a browser. Retain existing localStorage keys and release data files. Browser navigation remains blocked in the test environment; live deployed app and upstream migration not verified. Phase 09.4 release blockers remain.
+
+## Phase 09.5 handover
+Base: v0.9.4.1. See PHASE-09.5-NOTES.md and phase095-tests.mjs. Calendar span remains contiguous; feedingDays is the active date array in calculated results. Operations can still capture non-feeding dates for stock activity. Next: 09.6 spreadsheet daily logistics/stock register and carry-forward UI, then 09.7 unified audit.
+
+## 09.6 handover
+Base 09.5, new `stock-register-core.js` and `phase096-tests.mjs`, existing `calendar-operations-ui.js` extended (same operations store). Current programme auto-open, multi-food additive entries, provisional plan snapshot, confirmed posting and close, period reporting. See notes for exact scope; next 09.7 unified workflow audit; real browser/migration/independent scientific validation still pending.
