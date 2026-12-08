@@ -122,3 +122,7 @@ Combined Phase 09.2 + 09.3; yield-free energy scaling in Calendar, per-dish atte
 
 ### Developer & contact (v0.9.3.1)
 Developed by Probal Kumar Mondal, Nutritionist. Contact & Donation is available in the main navigation and footer. Voluntary donation enquiries: probalofficial007@gmail.com; mobile 01827664306. No payment gateway is included.
+
+
+## Phase 09.4 (v0.9.4)
+Task-first Calendar, categorized recipe library, validated population auto-sync with compatible menu preservation, editable automatic meal allocation, selected-meal preview and separate production/serving workspace. See PHASE-09.4-AUDIT.md. This is a release candidate, not v1.0.

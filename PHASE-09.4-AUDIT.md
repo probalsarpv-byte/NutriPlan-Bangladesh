@@ -1,0 +1,25 @@
+# NutriPlan Bangladesh v0.9.4 — workflow corrections and release audit
+
+## Scope and decisions
+Base: exact Phase 09.3 full archive plus Phase 09.3.1 combined update. Preserve developer credit/contact/donation, every previous module, existing localStorage keys and recipe snapshots. Update-only archive excludes all data files. No direct GitHub changes. The active programme remains primary; old programme archive/backup is collapsed, not deleted. Recipe categories are optional (legacy recipes = Any meal). No market price or unverified nutrient value added.
+
+## User-reported issues and implementation
+- Recipe Studio: persistent meal category, saved library filter; Calendar filters by selected meal and Any meal, with all-meal override.
+- Population Planner: valid Calculate/Save persists configuration and automatically syncs the current Calendar without redirecting. Preserve existing scheduled recipes if dates/slots and manual-portion identities remain compatible. Group IDs preserved for the same unique labels; incompatible changes require explicit review/confirmation. Dirty population invalidates exports. A failed automatic handoff is flagged; do not silently delete the menu.
+- Calendar: task-first daily view, selected date and meal, recipe selection, visible dish shares and group-level target/known planned results. Settings, population details, optional archive and detailed report collapsed. One dish defaults to 100% of meal energy; multi-dish auto-equal shares are editable planning assumptions, not a nutritional optimizer. Existing custom shares require confirmation before rebalancing. Advanced manual grams and buffer still available. Programme result recalculated after edits; invalid/missing inputs remain explicit.
+- Kitchen: separate Production & serving tab; date -> meal -> dish -> attendance from active Calendar without requiring a whole-programme result. Selected meal independently calculated, without masking missing other meals. Unknown cooked weight permits supported energy-based preparation, not guessed gram servings. Measured cooked weight + reserved mass + rounding yields a group serving sheet. Attendance is a preview; existing actual ledger not mutated. Operations weight transfer still requires an existing captured open-day snapshot and explicit save.
+- Navigation: top-of-page reset on changing modules. Central report card entries for both kitchen CSVs.
+- Fix: household conversion no longer sets next weight before checking exact food selection.
+
+## Executed audit
+- 20 Node regression suites, including new phase094-tests.mjs: legacy recipe category, slot filters, compatible population changes preserve menus/IDs, conflicts, equal share, selected-meal calculation independent of incomplete unrelated meals, unknown weight and serving reconciliation.
+- Previous Phase 09 diagnostic probes rerun. P01–P06 reject invalid EP, metadata, overflow, implausible weight, double retention and duplicate recipe; P07 assumption propagated; P08 blank actual remains null; P09 invalid price date rejected; P10 prepared food raw purchase unresolved; P11 external B12 remains not comparable. Raw probe log labels describe original audit; ERROR means rejection, not necessarily a regression failure.
+- 30-day synthetic programme: 175 beneficiaries, 90 meals, 540 group-dish results, 1800 daily nutrient rows, 64 inventory transactions, 180 kitchen logs. Independent gross rice 1785.610465 kg and lentils 1291.798107 kg match. Gross BDT 236316.438633, net 226416.438633 using synthetic prices. Final stock reconciles. Not a nutritionally complete prescribed menu.
+- HTML ID and routes, JS syntax, asset hash manifest, original bundled data byte preservation, ZIP integrity checked. See test results.
+
+## Release blockers and scope limits
+- Actual Chromium localhost navigation was blocked (net::ERR_BLOCKED_BY_ADMINISTRATOR); desktop/mobile layout, interaction, printing and real offline lifecycle have not been validated. Node tests validate core logic, not UI clicks. User should test the deployed app before relying on it.
+- Actual upstream FCT migration and cell-by-cell independent source verification remain untested. Bundled data preserved; missing B12/iodine not invented. No independent clinical sign-off.
+- Some dynamic strings remain English. Category Any meal includes uncategorized old recipes; category is a filter, not a dietary restriction. No automatic selection of nutritionally suitable recipes or multi-dish optimization. Equal-energy default can be inappropriate for side dishes; review and edit shares.
+- Full-programme report still requires valid allocation for every entered meal; selected meal is independent. Group changes may need review of manual portions; old archived programmes are intentionally retained. Attendance adjustment is per dish and not a new inventory transaction or full-calendar purchase rewrite. No cross-device sync.
+- New automatic programme recalculation is debounced; performance of maximal programmes in low-memory/mobile browsers remains unmeasured. Stable v1.0 is not approved until real workflow, data migration and scientific validation are completed.

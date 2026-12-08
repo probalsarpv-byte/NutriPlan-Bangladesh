@@ -130,3 +130,14 @@ Select a calculated calendar dish, adjust attendance, optionally set safe input 
 ## Contact & Donation / যোগাযোগ ও অনুদান
 Open Contact & Donation from the main menu or footer. For feedback or voluntary donation details, contact Probal Kumar Mondal, Nutritionist: 01827664306 or probalofficial007@gmail.com. Donations are optional.
 মূল মেনু বা ফুটার থেকে যোগাযোগ ও অনুদান খুলুন। মতামত বা স্বেচ্ছায় অনুদানের বিস্তারিত জানতে উল্লিখিত ফোন বা ইমেইলে যোগাযোগ করুন।
+
+## v0.9.4 — সহজ কর্মপ্রবাহ / Simplified workflow
+
+1. Population Planner-এ group, তারিখ ও বেলার বরাদ্দ পূরণ করে Calculate বা Save করুন। Calendar স্বয়ংক্রিয়ভাবে আপডেট হয়, একই তথ্য আবার দিতে হয় না। একই group label-এর উপযুক্ত পরিবর্তন এবং বাড়ানো date range-এ আগের মেনু থাকে; তারিখ/বেলা বাদ পড়লে বা manual portion group বদলালে confirmation ছাড়া মুছবে না।
+2. Recipe Studio-তে meal category নির্বাচন করে recipe save করুন। পুরোনো recipe Any meal। Calendar-এ নির্বাচিত বেলার recipe ও Any meal recipe দেখা যায়; Show recipes for all meals চালু করলে সব দেখা যায়।
+3. Calendar-এ date, meal, recipe নির্বাচন করুন। এক dish = 100% of meal energy. নতুন একাধিক automatic dish-এর ক্ষেত্রে default equal share; এটি পুষ্টিগত অনুমোদন নয়, editable। Custom shares-কে equal করার আগে confirmation থাকে। মোট 100% প্রয়োজন। Manual portions optional. Missing energy হলে রান্নার method ও সমর্থিত cooking assumption যাচাই করুন।
+4. নির্বাচিত বেলার group target ও planned result একই জায়গায় দেখুন। সম্পূর্ণ programme report স্বয়ংক্রিয়ভাবে পুনর্গণনা হয়; অসম্পূর্ণ allocation হলে report আটকে থাকবে। Detailed report, programme settings ও পুরোনো saved programmes collapsible sections।
+5. আলাদা Production & serving ট্যাবে তারিখ, বেলা, dish নির্বাচন করুন। Calendar-এর group count ও recipe আসে; অন্য দিনের অসম্পূর্ণ মেনু এই বেলার হিসাব বন্ধ করে না। উপস্থিতি বদলানো যায়। Actual cooked weight না থাকলে preparation sheet ও জানা planned portions; measured weight দিলে serving sheet। প্রকৃত batch composition সম্পর্কে নিশ্চিত না হলে estimated energy unknown।
+6. Preparation/serving CSV ও print; Operations-এ transfer-এর আগে ওই দিনের historical plan capture করে open day রাখুন। উপস্থিতির preview stock ledger বা Calendar বদলায় না।
+
+Real desktop/mobile UI and offline upgrade still require verification.

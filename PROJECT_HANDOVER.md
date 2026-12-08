@@ -74,3 +74,7 @@ Combined Phase 09.2 + 09.3; yield-free energy scaling in Calendar, per-dish atte
 
 ## Phase 09.3.1
 Developer credit and bilingual Contact & Donation tab. Presentation-only update; no database or calculation changes. Release cache rehashed.
+
+
+## Phase 09.4 (v0.9.4)
+Task-first Calendar, categorized recipe library, validated population auto-sync with compatible menu preservation, editable automatic meal allocation, selected-meal preview and separate production/serving workspace. See PHASE-09.4-AUDIT.md. This is a release candidate, not v1.0.
