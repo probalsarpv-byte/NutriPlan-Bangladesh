@@ -94,6 +94,7 @@ test('mobile child group menu actual module uses local exact food choices withou
   await p.getByLabel('Start date',{exact:true}).fill('2026-12-27');
   await p.evaluate(()=>window.groupMenuForTest.showStep('batch'));
   await p.getByText(/modified plans must be recalculated/).waitFor();
+  await p.evaluate(()=>window.groupMenuForTest.showStep('menu'));
   assert.equal(await p.getByRole('checkbox',{name:/^I checked distinct counts/}).isChecked(),false);
   assert.equal(p.url(),url+'/');
   const storage=await p.evaluate(async()=>[localStorage.length,sessionStorage.length,(await indexedDB.databases()).length]);
