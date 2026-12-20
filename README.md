@@ -157,3 +157,19 @@ Baseline is v0.9.20 at `b5d4e13df65bd3448e07c0375f6d83d60cf6b234`.
 From the candidate: `node --test *tests.mjs scripts/test-child-anthro.mjs`;
 `node scripts/refresh-release-cache.mjs --check`. Browser smoke commands
 are in the release review and use localhost with synthetic data.
+
+## v0.10.2 review candidate · Child Nutrition and Meal Planner
+
+This dedicated-branch build does not change the public site. The individual
+workspace includes browser-local registry and resumable visits, historical growth,
+quantitative 24-hour recall for 6–59 completed months, distinct nutrient reference
+scopes, referral, review and reporting. Mixed institutional plans live under Meal
+Planner; previously saved child-only operations are available as read-only sources
+under the existing Calendar Operations view. See [release scope](CHILD-V0102-FINAL-INDEPENDENT-AUDIT.md),
+[bilingual instructions](USER-MANUAL.md), and [scientific verification](CHILD-V0102-SCIENTIFIC-VALIDATION.md).
+
+Not clinical or field-certified. Published recipe links are not licensable data or
+automatically suitable dishes. Named child portions and therapeutics are withheld
+in public browser-only mode when the necessary independent evidence is unavailable.
+Data is local and not encrypted medical-record storage. Only synthetic records are
+included in the tests and examples.

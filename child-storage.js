@@ -3,7 +3,9 @@
  * Independent database: no reads/writes to Meal Planner, FCT, stock or legacy stores.
  * A single revision-checked read/write transaction covers each change and history.
  */
+import {careDraftKey,careProfileKey,careAnalysesKey,appendCareProfile,validateCareProfileEnvelope,matchesCareDraft,validateCareDraftEnvelope,validateCareGrowth,validateCareAnalyses} from './child-care-core.js';
 import {IYCF_QUESTIONS} from './child-iycf-core.js';
+import {CHILD_DIET_KEY,removeChildDietRecords} from './child-diet-store.js';
 import {MATERNAL_LINK_KEY,removeMaternalChild} from './child-maternal-link.js';
 
 export const CHILD_STORE_VERSION=1;
@@ -175,7 +177,7 @@ export async function openChildStore({indexedDB=globalThis.indexedDB,name=CHILD_
  });
  db.onversionchange=()=>db.close();
  const previews=new WeakMap();
- function run(update,expectedRevision,{removeMaternalId}={}){
+ function run(update,expectedRevision,{removeMaternalId,registerCareProfile}={}){
   return new Promise((resolve,reject)=>{
    let result,error,tx;
    try {tx=db.transaction(COMPONENT,update?'readwrite':'readonly');}catch(e){reject(e);return;}
@@ -190,7 +192,23 @@ export async function openChildStore({indexedDB=globalThis.indexedDB,name=CHILD_
      const next=validateChildRegistry(s);
      if(new TextEncoder().encode(JSON.stringify({format:CHILD_BACKUP_FORMAT,snapshot:next})).length>BYTES)throw Error('Registry too large; export a backup and reduce the local records');
      store.put(next,KEY);
+     if(registerCareProfile!==undefined){
+      const initial=appendCareProfile(null,createdId,registerCareProfile,date(today(),'current date',true),0,{registered:true});
+      store.put(initial,careProfileKey(createdId));
+     }
      if(removeMaternalId){
+      store.delete(careDraftKey(removeMaternalId));
+      store.delete(careProfileKey(removeMaternalId));
+      store.delete(careAnalysesKey(removeMaternalId));
+      // Delete diet records under the same registry transaction. Other children
+      // and their revisions remain unchanged; an error aborts all mutations.
+      const dietary=store.get(CHILD_DIET_KEY);
+      dietary.onsuccess=()=>{
+       if(dietary.result===undefined)return;
+       try{const nextDiet=removeChildDietRecords(dietary.result,removeMaternalId);
+        if(nextDiet.revision!==dietary.result.revision)store.put(nextDiet,CHILD_DIET_KEY);
+       }catch(e){error=e;tx.abort();}
+      };
       const m=store.get(MATERNAL_LINK_KEY);
       m.onsuccess=()=>{
        if(m.result===undefined)return;
@@ -212,8 +230,151 @@ export async function openChildStore({indexedDB=globalThis.indexedDB,name=CHILD_
   for(const k of ['dateOfBirth','assessmentDate','referralDate','completionDate'])if(r[k]&&r[k]>t)throw Error('Future '+k+' is not allowed');
   return r;
  }
+ // Optional names/history are deliberately excluded from legacy registry and backup.
+ function careProfile(childId,cmd){
+  return new Promise((resolve,reject)=>{
+   let tx,result,error,key;
+   try{key=careProfileKey(childId);tx=db.transaction(COMPONENT,cmd?'readwrite':'readonly');}catch(e){reject(e);return;}
+   const st=tx.objectStore(COMPONENT),r=st.get(KEY),p=st.get(key);
+   p.onsuccess=()=>{
+    try{
+     const registry=validateChildRegistry(r.result??emptyChildRegistry());
+     latestById(registry.children,childId,'child');
+     const present=p.result===undefined?null:validateCareProfileEnvelope(p.result,childId);
+     if(!cmd){result=present;return;}
+     if(cmd.consent!==true)throw Error('Confirm use on this browser before saving a profile');
+     result=appendCareProfile(present,childId,cmd.profile,date(today(),'current date',true),cmd.revision);
+     if(result!==present)st.put(result,key);
+    }catch(e){error=e;tx.abort();}
+   };
+   tx.oncomplete=()=>resolve(result);
+   tx.onabort=()=>reject(error??tx.error??Error('Local care profile transaction aborted'));
+   tx.onerror=()=>reject(error??tx.error??Error('Local care profile transaction failed'));
+  });
+ }
+ function careDirectory(){
+  return new Promise((resolve,reject)=>{
+   let tx,result,error;
+   try{tx=db.transaction(COMPONENT,'readonly');}catch(e){reject(e);return;}
+   const st=tx.objectStore(COMPONENT),r=st.get(KEY);
+   r.onsuccess=()=>{
+    try{
+     const registry=validateChildRegistry(r.result??emptyChildRegistry());
+     result=registry.children.map(c=>({...c,displayName:null,status:null}));
+     for(const child of result){
+      const q=st.get(careProfileKey(child.id));
+      q.onsuccess=()=>{
+       if(q.result===undefined)return;
+       try{
+        const p=validateCareProfileEnvelope(q.result,child.id);
+        child.displayName=p.profile.displayName;child.status=p.profile.status;
+       }catch(e){error=e;tx.abort();}
+      };
+     }
+    }catch(e){error=e;tx.abort();}
+   };
+   tx.oncomplete=()=>resolve(result);
+   tx.onabort=()=>reject(error??tx.error??Error('Local directory transaction aborted'));
+   tx.onerror=()=>reject(error??tx.error??Error('Local directory transaction failed'));
+  });
+ }
+ function careAnalyses(childId,cmd){
+  return new Promise((resolve,reject)=>{
+   let tx,key,result,error;
+   try{key=careAnalysesKey(childId);tx=db.transaction(COMPONENT,cmd?'readwrite':'readonly');}catch(e){reject(e);return;}
+   const st=tx.objectStore(COMPONENT),r=st.get(KEY),a=st.get(key);
+   a.onsuccess=()=>{
+    try{
+     const snapshot=validateChildRegistry(r.result??emptyChildRegistry());
+     latestById(snapshot.children,childId,'child');
+     const visits=[...snapshot.assessments,...snapshot.assessmentRevisions].filter(x=>x.childId===childId);
+     const existing=validateCareAnalyses(a.result,visits);
+     if(!cmd){result=existing;return;}
+     if(cmd.confirm!==true||cmd.registryRevision!==snapshot.revision)throw Error('Confirm comparison and reload changed records');
+     const v=visits.find(x=>x.id===cmd.visitId&&x.revision===cmd.revision);
+     const analysis=validateCareGrowth(cmd.analysis);
+     if(!v||!analysis)throw Error('Select a saved visit revision and valid analysis');
+     const same=existing.some(x=>x.visitId===v.id&&x.visitRevision===v.revision&&x.mode==='recalculation'&&JSON.stringify(x.analysis)===JSON.stringify(analysis));
+     if(same){result=existing;return;}
+     const current=validateCareAnalyses([...existing,{visitId:v.id,visitRevision:v.revision,mode:'recalculation',savedOn:date(today(),'current date',true),analysis}],visits);
+     st.put(current,key);result=current;
+    }catch(e){error=e;tx.abort();}
+   };
+   tx.oncomplete=()=>resolve(result);
+   tx.onabort=()=>reject(error??tx.error??Error('Care analysis transaction aborted'));
+   tx.onerror=()=>reject(error??tx.error??Error('Care analysis transaction failed'));
+  });
+ }
+ // Drafts are not part of read(), the scientific/meal workflows or backups.
+ // Deletion and finalization use the same per-registry IDB transaction.
+ function visitDraft(childId,cmd,expect){
+  return new Promise((resolve,reject)=>{
+   let tx,result,error;
+   try{tx=db.transaction(COMPONENT,cmd?'readwrite':'readonly');}catch(e){reject(e);return;}
+   const st=tx.objectStore(COMPONENT);
+   let key;
+   try{key=careDraftKey(childId);}catch(e){tx.abort();reject(e);return;}
+   const registry=st.get(KEY),priorAnalysis=cmd?.type==='finalize'?st.get(careAnalysesKey(childId)):null,stored=st.get(key);
+   stored.onsuccess=()=>{
+    try{
+     const s=validateChildRegistry(registry.result??emptyChildRegistry());
+     const child=latestById(s.children,childId,'child');
+     const existing=stored.result===undefined?null:validateCareDraftEnvelope(stored.result,childId,row=>validateChildAssessment(row,child));
+     if(!cmd){result=existing;return;}
+     if(!matchesCareDraft(existing,expect))throw Error('Draft changed. Reload the current draft before retrying.');
+     if(cmd.type==='save'){
+      if(cmd.consent!==true)throw Error('Confirm this browser may retain the local draft');
+      fields(cmd.input,assessKeys.filter(k=>!['id','revision','childId','recall'].includes(k)));
+      const identifier=existing?.id??idFactory();
+      if(s.assessments.some(a=>a.id===identifier))throw Error('Conflicting local assessment identifier');
+      const row=checkDates(validateChildAssessment({...cmd.input,childId,id:identifier},child));
+      const revision=(existing?.revision??0)+1;
+      result=validateCareDraftEnvelope({childId,id:identifier,revision,stage:cmd.stage,row,savedOn:date(today(),'current date',true)},childId,r=>r);
+      st.put(result,key);
+     }else if(cmd.type==='discard'){
+      if(cmd.confirm!==true||!existing)throw Error('Confirm removal of the present draft');
+      st.delete(key);result=null;
+     }else if(cmd.type==='finalize'){
+      if(cmd.confirm!==true||!existing||cmd.registryRevision!==s.revision)throw Error('Registry changed or final visit confirmation is missing');
+      const row=checkDates(validateChildAssessment(existing.row,child));
+      if(s.assessments.some(a=>a.id===row.id))throw Error('Assessment identifier already exists');
+      if(s.assessments.some(a=>a.childId===childId&&a.assessmentDate===row.assessmentDate)&&cmd.allowSameDay!==true)throw Error('Another visit exists on that date. Confirm it is a separate encounter, or correct the earlier visit.');
+      s.assessments.push(row);s.revision++;
+      const next=validateChildRegistry(s);
+      if(new TextEncoder().encode(JSON.stringify({format:CHILD_BACKUP_FORMAT,snapshot:next})).length>BYTES)throw Error('Registry too large; export a backup and reduce the local records');
+      const analysis=validateCareGrowth(cmd.analysis);
+      if(analysis){
+       const visits=[...next.assessments,...next.assessmentRevisions].filter(x=>x.childId===childId);
+       const existing=validateCareAnalyses(priorAnalysis.result,visits);
+       const record={visitId:row.id,visitRevision:row.revision,mode:'original',savedOn:date(today(),'current date',true),analysis};
+       st.put(validateCareAnalyses([...existing,record],visits),careAnalysesKey(childId));
+      }
+      st.put(next,KEY);st.delete(key);result={...next,createdId:row.id};
+     }else throw Error('Unexpected child care draft command');
+    }catch(e){error=e;tx.abort();}
+   };
+   tx.oncomplete=()=>resolve(result);
+   tx.onabort=()=>reject(error??tx.error??Error('Local draft transaction aborted'));
+   tx.onerror=()=>reject(error??tx.error??Error('Local draft transaction failed'));
+  });
+ }
  return {
   read,close:()=>db.close(),
+  listCareProfiles:()=>careDirectory(),
+  readCareProfile:(childId)=>careProfile(childId),
+  saveCareProfile:(childId,profile,revision,{consent=false}={})=>careProfile(childId,{profile,revision,consent}),
+  registerCareChild:(input,profile,expectedRevision,{consent=false}={})=>run(s=>{
+   if(consent!==true)throw Error('Confirm use on this browser before registering a care profile');
+   fields(input,['sex','dateOfBirth']);
+   const r=checkDates(validateChildRecord({...input,id:idFactory()}));
+   s.children.push(r);return r.id;
+  },expectedRevision,{registerCareProfile:profile??{}}),
+  readCareAnalyses:(childId)=>careAnalyses(childId),
+  saveCareGrowthComparison:(childId,visitId,revision,analysis,registryRevision,{confirm=false}={})=>careAnalyses(childId,{visitId,revision,analysis,registryRevision,confirm}),
+  readVisitDraft:(childId)=>visitDraft(childId),
+  saveVisitDraft:(childId,input,expected,{consent=false,stage=0}={})=>visitDraft(childId,{type:'save',input,consent,stage},expected),
+  discardVisitDraft:(childId,expected,{confirm=false}={})=>visitDraft(childId,{type:'discard',confirm},expected),
+  finalizeVisitDraft:(childId,expected,registryRevision,{confirm=false,allowSameDay=false,analysis=null}={})=>visitDraft(childId,{type:'finalize',confirm,allowSameDay,registryRevision,analysis},expected),
   register:(input,expectedRevision)=>run(s=>{
    fields(input,['sex','dateOfBirth']);const r=checkDates(validateChildRecord({...input,id:idFactory()}));s.children.push(r);return r.id;
   },expectedRevision),

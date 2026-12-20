@@ -3,13 +3,12 @@ import {createServer} from 'node:http';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE));
-const baseline=process.env.MATERNAL_CHILD_BASE?pathToFileURL(process.env.MATERNAL_CHILD_BASE+'/'):new URL('../../nutriplan-child-v100/',import.meta.url);
+const baseline=process.env.MATERNAL_CHILD_BASE?pathToFileURL(process.env.MATERNAL_CHILD_BASE+'/'):new URL('./',import.meta.url);
 const server=createServer(async(req,res)=>{
  try{
   if(req.url==='/'){res.writeHead(200,{'content-type':'text/html'}).end('<!doctype html><title>Local maternal link fixture</title><main></main>');return;}
   const local=['/child-maternal-link.js','/child-maternal-link-ui.js'];
-  const core=['/child-storage.js','/child-iycf-core.js'];
-  if(![...local,...core].includes(req.url)){res.writeHead(404).end();return;}
+  if(!/^\/[a-z][a-z0-9-]*\.js$/.test(req.url)){res.writeHead(404).end();return;}
   const file=await readFile(new URL('.'+req.url,local.includes(req.url)?import.meta.url:baseline));
   res.writeHead(200,{'content-type':'text/javascript'}).end(file);
  }catch{res.writeHead(404).end();}

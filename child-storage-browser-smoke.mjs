@@ -13,8 +13,9 @@ const {chromium}=await import(pathToFileURL(imp));
 const server=createServer(async(req,res)=>{
  try {
   if(req.url==='/'){res.writeHead(200,{'content-type':'text/html'}).end('<!doctype html><title>Isolated child registry integration</title>');return;}
-  const modules=['/child-storage.js','/child-iycf-core.js'];
-  if(!modules.includes(req.url)){res.writeHead(404).end();return;}
+  // The fixture uses unbundled browser modules; keep the full top-level
+  // runtime dependency closure available on this isolated localhost origin.
+  if(!/^\/[a-z][a-z0-9-]*\.js$/.test(req.url)){res.writeHead(404).end();return;}
   const data=await readFile(new URL('.'+req.url,import.meta.url));
   res.writeHead(200,{'content-type':'text/javascript'}).end(data);
  }catch{res.writeHead(404).end();}

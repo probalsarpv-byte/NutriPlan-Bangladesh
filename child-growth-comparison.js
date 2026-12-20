@@ -38,14 +38,14 @@ export function compareRecentChildMeasurements(rows,{getAnthro,today}={}){
  return {status:'compared',...base,metrics};
 }
 
-export function childGrowthComparisonPanel(result,{language='en',document:doc=globalThis.document}={}){
+export function childGrowthComparisonPanel(result,{language='en',title=null,document:doc=globalThis.document}={}){
  const t=(en,bn)=>language==='bn'?bn:en;
  const n=(tag,text)=>{const el=doc.createElement(tag);if(text!=null)el.textContent=text;return el;};
  const nf=new Intl.NumberFormat(language==='bn'?'bn-BD':'en',{maximumFractionDigits:2});
  const delta=new Intl.NumberFormat(language==='bn'?'bn-BD':'en',{maximumFractionDigits:2,signDisplay:'exceptZero'});
  const panel=n('section');panel.className='cn-box';
  panel.setAttribute('data-child-growth-comparison','');
- panel.append(n('h3',t('Comparison of the two most recent visits','সর্বশেষ দুই মূল্যায়নের তুলনা')));
+ panel.append(n('h3',title??t('Comparison of the two most recent visits','সর্বশেষ দুই মূল্যায়নের তুলনা')));
  const status={
   'two-visits-required':t('Two dated visits are needed.','তুলনা করতে তারিখসহ দুটি মূল্যায়ন প্রয়োজন।'),
   'inconsistent-records':t('Record details do not support a comparison.','রেকর্ডের তথ্য দিয়ে তুলনা করা যাচ্ছে না।'),

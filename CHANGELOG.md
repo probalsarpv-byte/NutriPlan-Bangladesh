@@ -207,3 +207,20 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 ## v0.9.18 — Full-day nutrient reference coverage
 - Batch & Serving reports each dish contribution versus the whole-day group reference, with percentage covered and percentage/amount remaining. No implicit nutrient quota by meal.
 - Calendar Reports combine served amounts by programme date and group, distinguish incomplete amounts from zero and show the same daily comparison.
+
+## 0.10.2 · Child Nutrition completion and unified integration (review candidate)
+
+- Child care profiles, visit drafts and immutable histories, separately retained WHO
+  calculations, observed diet and linked intervention records, growth comparison,
+  follow-up and local recovery workflows.
+- Extended source-scoped child nutrient references, catalogue coverage and
+  food/recipe-based recall; missing composition, trace, nutrient chemical forms,
+  breastmilk assumptions and clinical eligibility remain distinct.
+- Shared child recipe source manifest, reference-linked compatibility checks and
+  bounded preventive candidate validation gated by independent review.
+- Direct/screened child cohorts and mixed groups, shared base/variant routing,
+  mass-balance, canonical operations transfer and same-plan re-review.
+- Retained prior independent archives; optional conservative historical transfer.
+  No automatic inventory allocation, cross-institution merge or stock posting.
+- Explicit private backup consent, institutional CSV note suppression and
+  exact version comparison for the PWA update notice.
