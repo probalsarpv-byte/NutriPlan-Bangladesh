@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "version": "0.10.8",
+  "version": "0.10.9",
   "baseline": "2dd803960ad4bfc2f1d2da5f6f654e8c59e98449",
-  "workerCache": "nutriplan-v0.10.8-2c09c1dafe54",
+  "workerCache": "nutriplan-v0.10.9-5c5e7a90c173",
   "assets": {
     "USER-MANUAL.md": {
-      "bytes": 48772,
-      "sha256": "795364e7c5222da700e93b55dc1b1213174e34fe286526c25b803dfd73ab06f7",
+      "bytes": 50223,
+      "sha256": "6a7efe321f445b199d867d52139c6aa83cb7781210f96bd41bf1f50f409adb3c",
       "cache": "pinned"
     },
     "app.js": {
-      "bytes": 25565,
-      "sha256": "4cf920768f55b61caa09d7494fa303585ae354d616535bf57a2cf521c76744ab",
+      "bytes": 25707,
+      "sha256": "8b3ecf484908b289304be15f485d083e4c87358933df912a5ade303957c626aa",
       "cache": "pinned"
     },
     "batch-program-core.js": {
@@ -115,8 +115,8 @@
       "cache": "pinned"
     },
     "child-group-menu-ui.js": {
-      "bytes": 40235,
-      "sha256": "e1bf9a1d32fed5cfc62e34c79f82f134b21f30859dc4b829fbe4ef2253b05e91",
+      "bytes": 47548,
+      "sha256": "9e0353cbdff218ad4882e19ece4740aba75194bedd0303989c87648c9563cfec",
       "cache": "pinned"
     },
     "child-group-texture-core.js": {
@@ -130,8 +130,8 @@
       "cache": "pinned"
     },
     "child-guideline-library-ui.js": {
-      "bytes": 12892,
-      "sha256": "2efed453501586669a3eb057cbd945d4f82b64bf94e6b67eb76f6355b083a6e9",
+      "bytes": 13397,
+      "sha256": "e7ce33bcdd85e893ef8d3e7d2b274a6cdf948e9f70d8f1535ae52209dafaa21d",
       "cache": "pinned"
     },
     "child-integrated-report.js": {
@@ -175,13 +175,13 @@
       "cache": "pinned"
     },
     "child-nutrition-ui.js": {
-      "bytes": 96402,
-      "sha256": "65381725deab4eba39a65281b52b8c12ba59258e7f19251aac8cc5a585afc96a",
+      "bytes": 100021,
+      "sha256": "8bcd1e3c22cf7318e06bfc87d02442c39db5bc6e635231616a29b6d4f57dc589",
       "cache": "pinned"
     },
     "child-nutrition.css": {
-      "bytes": 3066,
-      "sha256": "5fe8082ebf92d79388f52a91699d5b4e5fe6b2cc8d607c41cb1b0007c5afe9b4",
+      "bytes": 3323,
+      "sha256": "831f971ffc6ee5dbd5b35dbed26c2c0d2819d7b1464a20587edfcafbffbe5ed3",
       "cache": "pinned"
     },
     "child-operations-core.js": {
@@ -265,8 +265,8 @@
       "cache": "pinned"
     },
     "child-v0102-entry.js": {
-      "bytes": 1352,
-      "sha256": "6caa4414c7d60f5dd9dc04e46f87be68b037f862eee43e58c296606f84f69eaa",
+      "bytes": 136,
+      "sha256": "dab752524c9ba9a68eec0b23d92ac60a9bbda3779ec197047b2608faa24f6526",
       "cache": "pinned"
     },
     "compatibility-core.js": {
@@ -465,8 +465,8 @@
       "cache": "pinned"
     },
     "index.html": {
-      "bytes": 125368,
-      "sha256": "c880b3c248f08bf875b6fb03e4e1045b715b5dd8d3d3d61fb883d3a27c4e0309",
+      "bytes": 125308,
+      "sha256": "87a57e1dc76d4de0401ed08c6aa83f674d2abd7b864724bcc022886a24ad6c41",
       "cache": "pinned"
     },
     "manifest.webmanifest": {
@@ -590,8 +590,8 @@
       "cache": "pinned"
     },
     "recipe-ui.js": {
-      "bytes": 62142,
-      "sha256": "89544f35c027b6527a815d7335777cd82ffc4299a3aa7f84f0aacf9236c8206e",
+      "bytes": 65989,
+      "sha256": "8dc45c7a0b1a8488da699dc027820bc8d7c9229de4ccaa1d19de4f34f6c778c3",
       "cache": "pinned"
     },
     "smart-recipe-core.js": {
@@ -611,7 +611,7 @@
     },
     "sw.js": {
       "bytes": 13413,
-      "sha256": "d56d98afb9e91a20474fc20c21689707c3d0bd3297cd1de803295c218bf47b71",
+      "sha256": "1765ac5e2e6a4a2d163701608f5cb4a6526fd61e72de275cc91f8a7bc027ddb8",
       "cache": "worker"
     },
     "unified-menu-core.js": {
@@ -636,7 +636,7 @@
     },
     "version.json": {
       "bytes": 21,
-      "sha256": "3f5c767aa7417de9583e69ec045b8d170f406e3857b695ac0e91609ede5f7fa2",
+      "sha256": "89bd69b43b974769b95487cb7390b7b3a07eb8598923bd454425ae5fdc9a9acc",
       "cache": "pinned"
     },
     "workflow-core.js": {

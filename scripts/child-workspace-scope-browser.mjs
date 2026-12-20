@@ -62,13 +62,26 @@ async function runApp(work,viewport={width:1200,height:850}){
  }finally{await browser.close();srv.closeAllConnections();await new Promise(r=>srv.close(r));}
 }
 test('Child individual and group are separate primary modes with deep links and no individual controls in group', {skip:!pw||!bin,timeout:90000},()=>runApp(async(p,url)=>{
- await p.locator('#home [data-go=childNutrition]').click();
+ await p.locator('#home [data-go=childDashboard]').click();
+ assert.match(p.url(),/#child-nutrition-dashboard$/);
+ const side=p.locator('#childWorkspaceSections'),switches=p.locator('#childNutritionModeTabs');
+ const goGroup=side.locator('[data-view=childGroup]'),goIndividual=side.locator('[data-view=childNutrition]');
+ assert.deepEqual(await switches.locator('button').allTextContents(),['Individual','Group Child Nutrition']);
+ assert.equal(await side.getByRole('button',{name:'Growth assessment',exact:true}).count(),0);
+ assert.equal(await side.getByRole('button',{name:/Create age groups/}).count(),0);
+ await switches.locator('[data-view=childNutrition]').click();
  await p.locator('#childNutritionApp').getByRole('button',{name:'Add new child',exact:true}).waitFor();
  assert.equal(await p.locator('#childGroupMenuWorkspace').isVisible(),false);
- const switches=p.locator('#childNutritionModeTabs'),goGroup=switches.locator('[data-view=childGroup]'),goIndividual=switches.locator('[data-view=childNutrition]');
- assert.equal(await goGroup.count(),1,'missing primary Group-based tab');
+ assert.equal(await side.getByRole('button',{name:'Growth assessment',exact:true}).count(),1);
  await goGroup.click();assert.match(p.url(),/#child-nutrition-group$/);
  await p.locator('#childGroupMenuWorkspace [data-child-group-menu]').waitFor();
+ assert.equal(await side.getByRole('button',{name:'Growth assessment',exact:true}).count(),0);
+ await side.getByRole('button',{name:/Child recipes/}).click();
+ await p.locator('#childRecipeCalculator #recipeStudioPanel').waitFor();
+ assert.equal(await p.locator('#recipeStudioPanel').count(),1);
+ await side.getByRole('button',{name:/Plan group meals/}).click();
+ await p.locator('[data-child-group-step=menu]').waitFor();
+ assert.equal(await p.locator('#recipe #recipeStudioPanel').count(),1);
  await p.locator('#childWorkspaceSections').getByRole('button',{name:'Reviewed group programmes',exact:true}).click();
  await p.locator('#childOnlyProgrammeWorkspace').waitFor({state:'attached'});
  await p.locator('#childWorkspaceSections').getByRole('button',{name:'Child programme records',exact:true}).click();
@@ -91,10 +104,17 @@ test('General Meal Planner cannot create under-five cohorts or expose child reci
  const expect=(v,m)=>{if(!v)errors.push(m);};
  await p.locator('#home [data-go=mealPlanner]').click();await p.locator('#mealPlanner').waitFor();
  const general=p.locator('#mixedPopulationWorkspace');
- if(await general.isVisible()){
-  expect(await general.locator('select[name=type] option[value=child]').count()===0,'General mixed builder offers the Child cohort type');
-  expect(!await general.getByRole('button',{name:'Read screened cohort totals',exact:true}).isVisible(),'General mixed planner exposes the private registry cohort action');
- }
+ const workbench=p.locator('#mealPlanner').getByRole('heading',{name:/Mixed-cohort meal planning|Adult-cohort meal planning|মিশ্র দলের খাবার পরিকল্পনা|প্রাপ্তবয়স্ক দলের খাবার পরিকল্পনা/});
+ expect(await general.count()===0&&await workbench.count()===0,'A separate cohort workbench is mounted on the overview');
+ await p.locator('#language').click();
+ await p.locator('html[lang=bn]').waitFor();
+ expect(await general.count()===0&&await workbench.count()===0,'Switching to Bengali mounts the old workbench');
+ await p.locator('#language').click();
+ await p.locator('html[lang=en]').waitFor();
+ await p.reload({waitUntil:'domcontentloaded'});
+ await p.locator('#mealPlanner').waitFor();
+ expect(await general.count()===0&&await workbench.count()===0,'Direct Meal Planner overview reload mounts the old workbench');
+ expect(await p.locator('#mealPlanner [data-go=population]').first().isVisible(),'Existing population planning shortcut was removed');
  expect(!await p.locator('#mealPlanner #observedPopulationReports').isVisible(),'Observed child outcomes visible in general Meal Planner');
  await p.goto(url+'/#recipe-studio',{waitUntil:'domcontentloaded'});await p.locator('#recipe').waitFor();
  expect(!await p.locator('#recipe #canonicalChildRecipeSources').isVisible(),'Child guideline recipe book visible in general Recipe Studio');
@@ -134,6 +154,7 @@ test('the shared calendar keeps child history and general ledgers in separate vi
  // A canonical helper may redirect to the child route or deny itself; it must not display child data in general.
  if(new URL(p.url()).hash==='#view=calendarOperations')assert.doesNotMatch(await p.locator('#calendarOperations').innerText(),/child_scope_audit_current/);
  await p.goto(url+'/#child-nutrition-group',{waitUntil:'domcontentloaded'});
+ await p.locator('#childWorkspaceSections').getByRole('button',{name:/Cooking & Serving/}).click();
  const portal=p.locator('[data-child-group-canonical-portal],#childProgrammeOperationsPortal').first();await portal.waitFor({state:'attached'});
  if(!await portal.locator('#calendarOperations').isVisible()){
   const open=p.locator('#childNutrition').getByRole('button',{name:'Open child programme operations',exact:true});

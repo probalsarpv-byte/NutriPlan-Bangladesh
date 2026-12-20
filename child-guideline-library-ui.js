@@ -5,7 +5,7 @@ import {getFoodState} from './app.js';
 import {bnOf,nameOf} from './core.js';
 import {getRecipeProfiles,openGuidelineRecipeDraft} from './recipe-ui.js';
 
-export function mountChildGuidelineLibrary(host,{lang='en',stayInChild=false}={}){
+export function mountChildGuidelineLibrary(host,{lang='en',stayInChild=false,onOpenDraft=null}={}){
  const doc=host.ownerDocument,bn=lang==='bn',t=(en,b)=>bn?b:en;
  const el=(tag,text)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
  const link=(text,url)=>{const a=el('a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';return a;};
@@ -60,6 +60,10 @@ export function mountChildGuidelineLibrary(host,{lang='en',stayInChild=false}={}
       (energy==null?'—':fmt(energy*g/100)+' kcal')+' · '+(protein==null?'—':fmt(protein*g/100)+' '+t('g protein','গ্রাম প্রোটিন'));
     });
     body.append(portionLabel,value,el('p',t('This is a weight lookup, not a suggested child portion.','এটি ওজন ধরে হিসাব, শিশুর জন্য প্রস্তাবিত পরিমাণ নয়।')));
+   }
+   if(typeof onOpenDraft==='function'&&p.draft){
+    const use=el('button',p.missing.length?t('Open draft and map missing ingredients','খসড়া খুলে অমিল উপকরণ মেলান'):t('Use this recipe in the child calculator','শিশু রেসিপি ক্যালকুলেটরে ব্যবহার করুন'));
+    use.type='button';use.className='secondary';use.addEventListener('click',()=>onOpenDraft(p.draft));body.append(use);
    }
    return;
   }

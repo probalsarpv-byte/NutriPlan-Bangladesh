@@ -10,7 +10,7 @@ function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('nutripl
 function readDB(){return new Promise((res,rej)=>{const r=db.transaction('data').objectStore('data').get('state');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function save(next,backupKey=null){validateState(next);if(db){await writeFoodState(db,next,persistedSignature,backupKey);persistedSignature=foodStateSignature(next);}state=next;syncPlan=null;syncControls();page=1;renderAll();if(!db)notice('Storage unavailable; changes are session-only. Export a backup before leaving.','error');}
 function download(name,contents,type='text/csv;charset=utf-8'){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([contents],{type}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-const routeHash={home:'',mealPlanner:'#meal-planner',childNutrition:'#child-nutrition',childGroup:'#child-nutrition-group',population:'#population',recipe:'#recipe-studio',recipeBatch:'#batch-serving'};
+const routeHash={home:'',mealPlanner:'#meal-planner',childDashboard:'#child-nutrition-dashboard',childNutrition:'#child-nutrition',childGroup:'#child-nutrition-group',population:'#population',recipe:'#recipe-studio',recipeBatch:'#batch-serving'};
 function routeHashFor(id){return Object.hasOwn(routeHash,id)?routeHash[id]:'#view='+id;}
 function currentRoute(){
  const hash=window.location.hash;
@@ -18,7 +18,7 @@ function currentRoute(){
  const named=Object.keys(routeHash).find(id=>routeHash[id]===hash);
  if(named)return named;
  const match=hash.match(/^#view=([A-Za-z][A-Za-z0-9]*)$/);
- return match&&(['recipeBatch','childGroup'].includes(match[1])||$(match[1])?.classList.contains('view'))?match[1]:null;
+ return match&&(['recipeBatch','childDashboard','childGroup'].includes(match[1])||$(match[1])?.classList.contains('view'))?match[1]:null;
 }
 function setRouteHash(route){
  const hash=routeHashFor(route);
@@ -45,7 +45,7 @@ function hideWorkspaceMenu(){
  if(workspaceMenuOpen){workspaceMenuOpen=false;showWorkspaceMenu();}
 }
 function updateWorkspace(route){
- const group=route==='home'?'home':['childNutrition','childGroup'].includes(route)?'child':'meal';
+ const group=route==='home'?'home':['childDashboard','childNutrition','childGroup'].includes(route)?'child':'meal';
  $('workspaceShell').dataset.workspace=group;
  $('workspaceSidebar').hidden=group==='home';
  $('mealWorkspaceNav').hidden=group!=='meal';
@@ -74,7 +74,7 @@ showWorkspaceMenu();
 let activeRoute='home';
 function go(route,recipeTab,writeHistory=true){
  if(route==='recipe'&&recipeTab==='batch')route='recipeBatch';
- const id=route==='recipeBatch'?'recipe':route==='childGroup'?'childNutrition':route;
+ const id=route==='recipeBatch'?'recipe':['childDashboard','childGroup'].includes(route)?'childNutrition':route;
  if(!$(id)?.classList.contains('view'))return;
  const from=document.querySelector('.view:not([hidden])')?.id??null;
  if(from===id&&id==='childNutrition'&&route===activeRoute)return;
@@ -90,7 +90,7 @@ function go(route,recipeTab,writeHistory=true){
  if(id==='foods')renderFoods();if(id==='registry'||id==='audit')renderAudit();
  $('main').focus({preventScroll:true});window.scrollTo(0,0);$('main').scrollTop=0;
  if(id==='recipe')document.dispatchEvent(new CustomEvent('nutriplan:recipe-tab',{detail:route==='recipeBatch'?'batch':'studio'}));
- if(id==='childNutrition')document.dispatchEvent(new CustomEvent('nutriplan:child-workspace-mode',{detail:route==='childGroup'?'group':'individual'}));
+ if(id==='childNutrition')document.dispatchEvent(new CustomEvent('nutriplan:child-workspace-mode',{detail:route==='childGroup'?'group':route==='childDashboard'?'dashboard':'individual'}));
  document.dispatchEvent(new CustomEvent('nutriplan:view-changed',{detail:id}));
 }
 document.addEventListener('nutriplan:recipe-section-changed',e=>{

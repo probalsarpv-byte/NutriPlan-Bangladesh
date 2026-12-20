@@ -46,7 +46,7 @@ test('child growth compares the exact saved current/prior pair and withholds oed
     return cases;
    }finally{db.close();}
   });
-  await p.locator('#home [data-go=childNutrition]').click();
+  await p.locator('#home [data-go=childDashboard]').click();await p.locator('#childNutritionModeTabs [data-view=childNutrition]').click();
   const app=p.locator('#childNutritionApp'),sidebar=p.locator('#childWorkspaceSections');
   const side=async name=>{const toggle=p.locator('#workspaceMenuToggle');if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')==='false')await toggle.click();await sidebar.getByRole('button',{name,exact:true}).click();};
   await side('Growth trends');
@@ -60,7 +60,7 @@ test('child growth compares the exact saved current/prior pair and withholds oed
   assert.equal(await weight.locator('rect[data-observation=earlier]').count(),1);
   assert.equal(await weight.locator('rect[data-observation=latest]').count(),1);
   assert.ok(await app.locator('svg.cn-chart circle').count()>=3,'existing WHO plot still contains all three saved visits');
-  await side('Child dashboard');
+  await side('Individual records');
   const care=app.locator('[data-child-care]');
   await care.getByRole('button',{name:'Growth and trends',exact:true}).click();
   const careWeight=care.locator('[data-child-growth-pair-chart=weight]');

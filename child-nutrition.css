@@ -32,3 +32,7 @@ html[data-theme=dark] #childNutritionApp{--cn-blue:#80c9f4;--cn-teal:#58d6cb;--c
 @media(max-width:800px){#mealRoutes{grid-column:1 / -1}#mealRoutes[open]{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.3rem}#mealRoutes>summary{grid-column:1 / -1}#mealRoutes details{grid-column:1 / -1}}
 @media print{body.cn-print #childNutrition .cn-print-only{display:block}body.cn-print :is(.top,aside,.cn-nav,.cn-actions,.cn-no-print,.developer-footer){display:none!important}body.cn-print .shell{display:block}body.cn-print main{padding:0}body.cn-print .cn-chart{max-height:15rem}}
 #childNutrition [hidden]{display:none!important}
+
+/* Nested child navigation is expanded only for the selected workspace. */
+#childWorkspaceSections .cn-subnav{padding-inline-start:.9rem;border-inline-start:2px solid var(--line,#b9d2c9);margin:.1rem 0 .4rem}
+#childRecipeCalculator{scroll-margin-top:1rem}

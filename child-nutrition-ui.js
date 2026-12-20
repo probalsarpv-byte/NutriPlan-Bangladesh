@@ -26,7 +26,7 @@ import {summarizeIycfCohort} from './child-iycf-cohort.js';
 import {buildChildProgrammeReports,renderChildProgrammeReportPanel,exportChildProgrammeAggregate} from './child-programme-reports.js';
 import {compareRecentChildMeasurements,childGrowthComparisonPanel} from './child-growth-comparison.js';
 import {getFoodState} from './app.js';
-import {getRecipeLibrary,getRecipeProfiles} from './recipe-ui.js';
+import {getRecipeLibrary,getRecipeProfiles,mountChildRecipeCalculator,unmountChildRecipeCalculator,openChildGuidelineRecipeDraft} from './recipe-ui.js';
 
 const root=document.getElementById('childNutritionApp');
 const lang=()=>document.documentElement.lang==='bn'?'bn':'en';
@@ -58,9 +58,9 @@ function submit(title){return n('button',title,{type:'submit',class:'primary'});
 function yesOpts(){return [['unknown',t('Unknown','অজানা')],['yes',t('Yes','হ্যাঁ')],['no',t('No','না')]];}
 function dl(name,obj){const u=URL.createObjectURL(new Blob([typeof obj==='string'?obj:JSON.stringify(obj,null,2)],{type:'application/json'}));const a=n('a',null,{download:name,href:u});a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function print(){document.body.classList.add('cn-print');try{window.print();}finally{document.body.classList.remove('cn-print');}}
-let store=null,snapshot=null,tables=null,mode='individual',page='care',selected='',assessmentId='',message='',pendingDraft=false,starting=false;
+let store=null,snapshot=null,tables=null,mode='dashboard',page='dashboard',selected='',assessmentId='',message='',pendingDraft=false,starting=false;
 let editAssessmentId='';
-let demo=false, careMount=null, dietMount=null, dietDirty=false, careEntry='dashboard', groupBuilder=null;
+let demo=false, careMount=null, dietMount=null, dietDirty=false, careEntry='dashboard', groupBuilder=null, groupFlow=null, guidelineDraft=null;
 const A=s=>t(...s);
 const statusText={
  severe:['Severe screening finding','তীব্র স্ক্রিনিং ফল'],moderate:['Below threshold','সীমার নিচে'],
@@ -176,8 +176,8 @@ async function initial(){
  finally{starting=false;render();}
 }
 document.addEventListener('nutriplan:child-workspace-mode',e=>{
- const next=e.detail==='group'?'group':'individual';
- if(mode!==next){mode=next;page=next==='group'?'childGroup':'care';message='';}
+ const next=['group','individual','dashboard'].includes(e.detail)?e.detail:'dashboard';
+ if(mode!==next){mode=next;page=next==='group'?'childGroup':next==='dashboard'?'dashboard':'care';message='';}
 });
 document.addEventListener('nutriplan:view-changed',e=>{if(e.detail==='childNutrition'){
  if(mode==='group'){render();return;}
@@ -185,53 +185,90 @@ document.addEventListener('nutriplan:view-changed',e=>{if(e.detail==='childNutri
  if(!snapshot&&!starting)initial();else if(!pendingDraft)render();
 }});
 document.addEventListener('nutriplan:language-changed',()=>{if(isActive()&&!pendingDraft&&!dietDirty&&!careMount?.hasUnsaved?.())render();});
+const childModes=[
+ ['individual','childNutrition','Individual','Individual'],
+ ['group','childGroup','Group Child Nutrition','দলগত শিশু পুষ্টি']
+];
 const tabs={
+ dashboard:[],
  individual:[
- ['care','Child dashboard','শিশু ড্যাশবোর্ড'],['assessment','Growth assessment','বৃদ্ধির মূল্যায়ন'],
+ ['care','Individual records','একক শিশুর নথি'],['assessment','Growth assessment','বৃদ্ধির মূল্যায়ন'],
  ['growth','Growth trends','বৃদ্ধির ধারা'],['feeding','IYCF & feeding','আইওয়াইসিএফ ও খাওয়ানো'],
- ['analysis','Dietary analysis','খাদ্য বিশ্লেষণ'],['reports','Individual reports','শিশুর রিপোর্ট'],['plan','Age-based diet chart','বয়সভিত্তিক ডায়েট চার্ট'],['recipes','Child recipe library','শিশুর রেসিপি'],
- ['referrals','Referral & follow-up','রেফারাল ও ফলোআপ'],
- ['coverage','Nutrient references','পুষ্টি রেফারেন্স']
+ ['analysis','Dietary analysis','খাদ্য বিশ্লেষণ'],['reports','Individual reports','শিশুর রিপোর্ট'],['plan','Age-based diet chart','বয়সভিত্তিক ডায়েট চার্ট'],
+ ['referrals','Referral & follow-up','রেফারাল ও ফলোআপ'],['coverage','Nutrient references','পুষ্টি রেফারেন্স']
  ],
- group:[['childGroup','Group child meal planning','দলগত শিশু মেনু'],['childProgramme','Reviewed group programmes','পর্যালোচিত দলগত কর্মসূচি'],['childArchives','Child programme records','শিশু কর্মসূচির নথি'],['recipes','Child recipe library','শিশুর রেসিপি']]
+ group:[
+ ['childGroup','1. Create age groups','১. বয়স অনুযায়ী শিশু দল'],['recipes','2. Child recipes','২. শিশুর রেসিপি'],
+ ['childMenu','3. Plan group meals','৩. দলগত খাবার পরিকল্পনা'],['childBatch','4. Batch & Serving','৪. ব্যাচ ও পরিবেশন'],
+ ['childCooking','5. Cooking & Serving','৫. রান্না ও পরিবেশন'],
+ ['childProcurement','6. Calendar procurement & budget','৬. ক্যালেন্ডারভিত্তিক ক্রয় ও বাজেট'],
+ ['childProgramme','Reviewed group programmes','পর্যালোচিত দলগত কর্মসূচি'],['childArchives','Child programme records','শিশু কর্মসূচির নথি']
+ ]
 };
-const individualPages={assessment,growth,feeding,referrals,care,coverage,reports,recipes:childRecipes,childGroup,childProgramme,childArchives,analysis:()=>diet('analysis'),plan:()=>diet('plan')};
+const GROUP_STEP={childGroup:'groups',childMenu:'menu',childBatch:'batch',childCooking:'cooking',childProcurement:'procurement'};
+const STEP_PAGE={groups:'childGroup',recipes:'recipes',menu:'childMenu',batch:'childBatch',cooking:'childCooking',procurement:'childProcurement'};
+const individualPages={assessment,growth,feeding,referrals,care,coverage,reports,childProgramme,childArchives,analysis:()=>diet('analysis'),plan:()=>diet('plan')};
 function getVisibleChildTabs(){
  return tabs[mode].filter(([id])=>id!=='feeding'||hasApplicableIycf(currentAssessment()));
 }
+function routeButton(label,route,active,classes='workspace-nav-button'){
+ return n('button',label,{type:'button','data-view':route,'aria-current':active?'page':null,class:classes});
+}
 function updateChildSidebar(list=getVisibleChildTabs()){
  const host=document.getElementById('childWorkspaceSections');
- if(host)host.replaceChildren(...list.map(([v,en,bn])=>btn(t(en,bn),()=>navigate(mode,v),{class:'workspace-nav-button','aria-current':page===v?'page':null})));
+ if(!host)return;
+ const items=[routeButton(t('Child dashboard','শিশু ড্যাশবোর্ড'),'childDashboard',mode==='dashboard')];
+ for(const [m,route,en,bn] of childModes){
+  const current=mode===m,button=routeButton(t(en,bn),route,current);
+  items.push(button);
+  if(current)items.push(add(n('div',null,{class:'workspace-nav-list cn-subnav'}),...list.map(([v,e,b])=>btn(t(e,b),()=>navigate(mode,v),{class:'workspace-nav-button','aria-current':page===v?'page':null}))));
+ }
+ host.replaceChildren(...items);
+}
+function childDashboard(){
+ const dashboard=box(t('Child dashboard','শিশু ড্যাশবোর্ড'));
+ const label=t('Children receiving care: ','সেবা নিচ্ছে: '),count=n('p',label+'—');
+ dashboard.append(count,
+  n('p',t('Choose an individual child visit or start a plan for one or more child age groups.','একজন শিশুর সাক্ষাৎ খুলুন, অথবা বয়স অনুযায়ী এক বা একাধিক শিশু দলের খাবার পরিকল্পনা করুন।')));
+ const choices=n('nav',null,{class:'cn-nav cn-no-print',id:'childNutritionModeTabs','aria-label':t('Child Nutrition modes','শিশু পুষ্টির ধরন')});
+ for(const [,route,en,bn] of childModes)choices.append(routeButton(t(en,bn),route,false,'primary'));
+ dashboard.append(choices);
+ if(store)store.listCareProfiles().then(profiles=>{
+  if(dashboard.isConnected)count.textContent=label+fnum(profiles.filter(x=>x.status==='active').length,0);
+ }).catch(()=>{});
+ return dashboard;
 }
 function render(){
  if(!isActive()||pendingDraft)return;
  dietDirty=false;
+ unmountChildRecipeCalculator();
  careMount?.dispose?.();dietMount?.dispose?.();careMount=null;dietMount=null;
  releaseScopedChildProgrammeOperations();
  groupBuilder?.destroy();groupBuilder=null;
  root.replaceChildren();root.dataset.childMode=mode;
+ if(mode==='dashboard'){
+  updateChildSidebar();root.append(childDashboard());return;
+ }
  const intro=n('div',null,{class:'cn-banner'});
  add(intro,n('p',mode==='individual'?t('Individual child nutrition: screening and preventive support, not diagnosis or treatment.','একজন শিশুর পুষ্টি: স্ক্রিনিং ও প্রতিরোধমূলক সহায়তা; রোগনির্ণয় বা চিকিৎসা নয়।'):t('Group-based nutrition for children under five. Use separate age bands, reviewed textures and quantities.','পাঁচ বছরের কম বয়সী শিশুদের দলগত পুষ্টি। বয়সদল, যাচাই করা খাবারের গঠন ও পরিমাণ আলাদা রাখুন।')),
  n('p',t('Records stay in this browser. Anyone using this browser profile may be able to read them. This is not encrypted clinical storage.','তথ্য এই ব্রাউজারেই থাকে। একই ব্রাউজার প্রোফাইল ব্যবহারকারীরা তা দেখতে পারেন। এটি এনক্রিপ্ট করা চিকিৎসা-রেকর্ড নয়।')));
  const visibleTabs=getVisibleChildTabs();
  if(!visibleTabs.some(([id])=>id===page))page=mode==='group'?'childGroup':page==='feeding'?'analysis':'care';
  updateChildSidebar(visibleTabs);
- const modes=n('nav',null,{class:'cn-nav cn-no-print',id:'childNutritionModeTabs','aria-label':t('Child Nutrition modes','শিশু পুষ্টির ধরন')});
- for(const [m,route,en,bn] of [['individual','childNutrition','Individual','একক শিশু'],['group','childGroup','Group-based','দলভিত্তিক']]){
-  modes.append(n('button',t(en,bn),{type:'button','data-view':route,'aria-current':mode===m?'page':null,class:mode===m?'primary':'secondary'}));
- }
- add(root,modes,intro,n('p',message,{role:'status',class:'cn-status'}));
+ add(root,intro,n('p',message,{role:'status',class:'cn-status'}));
  if(starting&&mode==='individual'){root.append(n('p',t('Loading local registry and WHO references…','স্থানীয় রেজিস্ট্রি ও WHO রেফারেন্স লোড হচ্ছে…')));return;}
  if(mode==='individual'){
-  if(!['recipes','care','childGroup'].includes(page))root.append(picker());
+  if(page!=='care')root.append(picker());
   if(page==='assessment'){
    const panel=maternalLinkPanel({childId:currentChild()?.id,demo:demo||!store,language:lang()});
    if(panel)root.append(panel);
   }
  }
- root.append(individualPages[page]());
-
+ if(mode==='group'&&GROUP_STEP[page])childGroup(GROUP_STEP[page]);
+ else if(mode==='group'&&page==='recipes')childRecipes();
+ else root.append(individualPages[page]());
 }
+
 function care(){
  const host=n('div');
  if(demo)return add(host,picker(),n('p',t('The sample workspace has no saved visit drafts. Open Growth assessment or Dietary analysis to inspect the demo.','নমুনায় সেভ করা সাক্ষাতের খসড়া নেই। নমুনার জন্য বৃদ্ধি বা খাদ্য বিশ্লেষণ খুলুন।')));
@@ -282,15 +319,35 @@ const hasOpenReferral=(record,src)=>{
    r.reassessmentId===r.assessmentId||record.assessmentDate<=r.referralDate));
 };
 function childRecipes(){
- const host=box(t('Child recipe library','শিশুর রেসিপি'));
- const library=n('div');mountChildGuidelineLibrary(library,{lang:lang(),stayInChild:true});host.append(library);
- library.querySelector('details').open=true;return host;
+ const host=box(t('Child recipes','শিশুর রেসিপি'));
+ host.append(n('p',t('Choose a guideline recipe or make your own using the same recipe calculator. Save it, then assign portions and texture for each age group.','নির্দেশিকার রেসিপি বাছুন অথবা একই রেসিপি ক্যালকুলেটরে নিজের রেসিপি তৈরি করুন। সেভ করে বয়সদল অনুযায়ী পরিমাণ ও খাবারের গঠন দিন।')));
+ const library=n('div'),editor=n('div',null,{id:'childRecipeCalculator'});
+ const next=()=>navigate('group','childMenu');
+ const startButton=btn(t('Continue to group meals','দলগত খাবার পরিকল্পনায় যান'),next,{class:'primary'});
+ mountChildGuidelineLibrary(library,{lang:lang(),stayInChild:true,onOpenDraft:recipe=>{
+  guidelineDraft=recipe;
+  openChildGuidelineRecipeDraft(recipe);
+  guidelineDraft=null;editor.scrollIntoView({block:'start'});
+ }});
+ library.querySelector('details').open=true;
+ add(host,library,editor,startButton);root.append(host);
+ mountChildRecipeCalculator(editor,{onBatch:()=>navigate('group','childBatch'),onSaved:()=>groupFlow?.api.refreshRecipes()});
+ if(guidelineDraft){openChildGuidelineRecipeDraft(guidelineDraft);guidelineDraft=null;}
 }
-function childGroup(){
- const host=box(t('Group child meal planning','দলগত শিশু মেনু'));
- const menu=n('div',null,{id:'childGroupMenuWorkspace'});host.append(menu);mountChildGroupMenu(menu,{language:lang(),getFoodState,getRecipeLibrary,getRecipeProfiles});
- host.append(btn(t('Open reviewed group programmes','পর্যালোচিত দলগত কর্মসূচি খুলুন'),()=>navigate('group','childProgramme')));
- return host;
+function childGroup(step){
+ if(groupFlow&&groupFlow.lang!==lang()&&!groupFlow.api.hasDraft?.()){
+  groupFlow.api.dispose?.();groupFlow=null;
+ }
+ if(!groupFlow){
+  const host=n('div',null,{id:'childGroupMenuWorkspace'});
+  root.append(host);
+  const api=mountChildGroupMenu(host,{language:lang(),getFoodState,getRecipeLibrary,getRecipeProfiles,initialStep:step,onStep:change=>{
+   const next=STEP_PAGE[change];if(next&&next!==page)navigate('group',next);
+  }});
+  groupFlow={host,api,lang:lang()};
+ }else root.append(groupFlow.host);
+ groupFlow.api.refreshRecipes();
+ groupFlow.api.showStep(step);
 }
 const underFivePolicy={cohortPolicy:'under-five-only'};
 function requestChildOperations(programmeId,reviewAttachment){

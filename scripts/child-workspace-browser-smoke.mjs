@@ -38,7 +38,7 @@ test('real browser: bilingual routing, isolated samples, oedema gate, offline re
   await p.locator('#mealWorkspaceNav [data-view=recipe]').click();assert.match(p.url(),/#recipe-studio$/);
   await p.goBack();await p.locator('#mealPlanner').waitFor({state:'visible'});
   await p.locator('#workspaceHome').click();
-  await p.locator('#home [data-go=childNutrition]').click();assert.match(p.url(),/#child-nutrition$/);
+  await p.locator('#home [data-go=childDashboard]').click();await p.locator('#childNutritionModeTabs [data-view=childNutrition]').click();assert.match(p.url(),/#child-nutrition$/);
   const appSel=p.locator('#childNutritionApp');
   await appSel.getByRole('button',{name:'Try sample records'}).waitFor();
   await appSel.getByRole('button',{name:'Try sample records'}).click();
