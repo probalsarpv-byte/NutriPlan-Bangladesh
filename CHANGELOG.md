@@ -170,3 +170,8 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 - Keep the before/after nutrient views and conditional cooking settings in one panel. Save directly below ingredients.
 - Move batch and serving into a dedicated tab with explicit saved-recipe selection; keep original Production and Calendar tools.
 - Add three FAO Bangladesh recipe drafts without transferring cooked yield or assigning ambiguous ingredients. Centralize recipe sources under Overview.
+
+## v0.9.17 — Direct Batch & Serving and cooked kcal guidance
+- Batch & Serving has its own sidebar link immediately below Recipe Studio, with linked Population and recipe views.
+- Exact approved Plain Khichuri uses the published cooked FCT source without a second checkbox. Explicitly confirmed kept-liquid moist cooking activates only matching macro estimates; confirmed source values take priority.
+- Distinguish missing group targets from incomplete recipe energy and link back to the selected recipe's cooking settings.
