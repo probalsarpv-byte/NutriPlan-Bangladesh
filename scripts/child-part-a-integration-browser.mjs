@@ -50,7 +50,7 @@ test('Part A: Calendar persistence, measured vs planned, stock approval, cohort 
   const baseline=await legacy();
   assert.match(baseline['nutriplan-recipes-v3'],/Synthetic QA Rice/);
   await p.locator('#workspaceHome').click();
-  await p.locator('#home [data-go=childNutrition]').click();
+  await p.locator('#home [data-go=childDashboard]').click();await p.locator('#childNutritionModeTabs [data-view=childNutrition]').click();
   const child=p.locator('#childNutritionApp');
   await child.getByText('Register a child with a local ID',{exact:true}).click();
   await child.locator('select[name=sex]').selectOption('m');

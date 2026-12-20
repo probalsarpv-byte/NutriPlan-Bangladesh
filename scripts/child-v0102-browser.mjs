@@ -54,7 +54,8 @@ test('Public app routes, individual safety/recall/visits, separated operations, 
   const route=async x=>{
    if(x==='mealPlanner'||x==='childNutrition'){
     if(!await p.locator('#home').isVisible())await p.locator('#workspaceHome').click();
-    await p.locator('#home [data-go="'+x+'"]').click();
+    await p.locator('#home [data-go="'+(x==='childNutrition'?'childDashboard':x)+'"]').click();
+    if(x==='childNutrition')await p.locator('#childNutritionModeTabs [data-view=childNutrition]').click();
    }else{
     const toggle=p.locator('#workspaceMenuToggle');
     if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
@@ -109,14 +110,15 @@ test('Public app routes, individual safety/recall/visits, separated operations, 
   assert.equal(await child.getByRole('button',{name:/print caregiver/i}).count(),0);
   assert.equal(await child.getByText('Child cohort menu, serving and procurement',{exact:true}).count(),0);
   assert.equal(await child.locator('[aria-label="Saved child operations"]').count(),0);
-  await route('mealPlanner');await p.locator('#mixedPopulationWorkspace').waitFor();
-  assert.match(await p.locator('#mixedPopulationWorkspace').innerText(),/mixed population|mixed programme/i);
+  await route('mealPlanner');
+  assert.equal(await p.locator('#mixedPopulationWorkspace').count(),0);
+  assert.equal(await p.locator('#mealPlanner').getByRole('heading',{name:/Mixed-cohort meal planning|Adult-cohort meal planning|মিশ্র দলের খাবার পরিকল্পনা|প্রাপ্তবয়স্ক দলের খাবার পরিকল্পনা/}).count(),0);
   await route('recipe');assert.equal(await p.locator('#canonicalChildRecipeSources').count(),0);
   await route('population');
   await p.locator('#popCohortType').locator('xpath=ancestor::details[1]/summary').click();
   assert.deepEqual(await p.locator('#popCohortType option[value="pregnancy"],#popCohortType option[value="lactation"]').evaluateAll(o=>o.map(x=>x.value)),['pregnancy','lactation']);
   await route('calendarOperations');assert.equal(await p.locator('#calendarOperations #legacyChildArchiveMigration').count(),0);
-  await route('childNutrition');await child.locator('#childNutritionModeTabs [data-view=childGroup]').click();await tab('Child programme records');
+  await route('childNutrition');await tab('Group Child Nutrition');await tab('Child programme records');
   await p.locator('#legacyChildArchiveMigration').getByRole('heading',{name:'Old child programme archives'}).waitFor();
   await p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{},{timeout:35000});
   // This worker intentionally does not claim an existing client on first
@@ -125,7 +127,7 @@ test('Public app routes, individual safety/recall/visits, separated operations, 
   await p.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:35000});
   await ctx.setOffline(true);
   await p.reload({waitUntil:'domcontentloaded',timeout:45000});
-  await child.locator('#childNutritionModeTabs [data-view=childNutrition]').click();await tab('Growth assessment');await pick(seeded[1].childId);
+  await tab('Individual');await tab('Growth assessment');await pick(seeded[1].childId);
   await tab('Nutrient references');
   await child.getByRole('heading',{name:'Nutrient reference and data coverage'}).waitFor();
   await p.locator('#language').click();

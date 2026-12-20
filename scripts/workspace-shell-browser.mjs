@@ -34,10 +34,10 @@ test('real workspace entry: two cards, isolated route navigation, direct legacy 
   page.on('request',r=>{if(!r.url().startsWith(url+'/'))outside.push(r.url());});
   const home=page.locator('#home'),sidebar=page.locator('#workspaceSidebar'),meal=page.locator('#mealWorkspaceNav'),child=page.locator('#childWorkspaceNav');
   const homeReturn=sidebar.locator('[data-view=home]');
-  const chooseMeal=home.locator('[data-go=mealPlanner]'),chooseChild=home.locator('[data-go=childNutrition]');
+  const chooseMeal=home.locator('[data-go=mealPlanner]'),chooseChild=home.locator('[data-go=childDashboard]');
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await home.getByRole('heading',{name:'Home',exact:true}).waitFor();
-  assert.deepEqual(await home.locator('button[data-go]').evaluateAll(x=>x.map(b=>b.dataset.go)),['mealPlanner','childNutrition']);
+  assert.deepEqual(await home.locator('button[data-go]').evaluateAll(x=>x.map(b=>b.dataset.go)),['mealPlanner','childDashboard']);
   await sidebar.waitFor({state:'hidden'});
   assert.equal(await home.locator('#sourcePanel').count(),0);
   await chooseMeal.click();
@@ -57,7 +57,7 @@ test('real workspace entry: two cards, isolated route navigation, direct legacy 
   await homeReturn.click();await home.waitFor();
   await chooseChild.click();
   await page.locator('#childNutrition').waitFor();
-  assert.match(page.url(),/#child-nutrition$/);
+  assert.match(page.url(),/#child-nutrition-dashboard$/);
   await child.waitFor();await meal.waitFor({state:'hidden'});
   assert.equal(await child.locator('#childWorkspaceSections').count(),1);
   assert.equal(await child.locator('[data-view=population]').count(),0);
