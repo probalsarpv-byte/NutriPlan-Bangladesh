@@ -17,7 +17,7 @@ export function mountChildGuidelineLibrary(host,{lang='en',stayInChild=false}={}
  const details=el('details');details.className='cn-box';details.setAttribute('data-no-translate','');
  details.append(el('summary',t('Guideline recipe calculator and sources','নির্দেশিকাভিত্তিক রেসিপি হিসাব ও উৎস')),
   el('p',t('Source ingredient weights and batch yields, mapped to the Bangladesh Food Composition Table. Reported yields are not a measurement of your batch or a recommended portion.','উৎসে দেওয়া উপকরণের ওজন ও রান্নার ফলন বাংলাদেশ খাদ্য উপাদান সারণির সঙ্গে মিলিয়ে হিসাব করা হয়েছে। প্রকাশিত ফলন আপনার রান্নার মাপ বা শিশুর জন্য নির্ধারিত পরিবেশন নয়।')));
- details.append(link(t('Bangladesh National Dietary Guidelines 2025 · printed p. 41','বাংলাদেশের জাতীয় খাদ্য নির্দেশিকা ২০২৫ · মুদ্রিত পৃষ্ঠা ৪১'),GUIDELINE_DOCUMENT));
+ if(!stayInChild)details.append(link(t('Bangladesh National Dietary Guidelines 2025 · printed p. 41','বাংলাদেশের জাতীয় খাদ্য নির্দেশিকা ২০২৫ · মুদ্রিত পৃষ্ঠা ৪১'),GUIDELINE_DOCUMENT));
  const label=el('label',t('Recipe','রেসিপি')),select=el('select');
  for(const r of GUIDELINE_RECIPE_FACTS){const option=el('option',bn?r.bn:r.en);option.value=r.id;select.append(option);}
  select.value='egg-khichuri';label.append(select);details.append(label);
@@ -26,12 +26,12 @@ export function mountChildGuidelineLibrary(host,{lang='en',stayInChild=false}={}
  function render(){
   const f=GUIDELINE_RECIPE_FACTS.find(r=>r.id===select.value);if(!f)return;
   body.replaceChildren(el('h3',bn?f.bn:f.en),
-   link(t('FAO Bangladesh / BBF booklet · PDF page ','FAO বাংলাদেশ / BBF বুকলেট · PDF পৃষ্ঠা ')+fmt(f.page),RECIPE_BOOK+'#page='+f.page));
+   stayInChild?el('p',t('Booklet page ','বুকলেটের পৃষ্ঠা ')+fmt(f.page)+t(' · See Nutrient references.',' · উৎস পুষ্টি রেফারেন্সে।')):link(t('FAO Bangladesh / BBF booklet · PDF page ','FAO বাংলাদেশ / BBF বুকলেট · PDF পৃষ্ঠা ')+fmt(f.page),RECIPE_BOOK+'#page='+f.page));
   body.append(el('p',f.guideline?t('Named in the 2025 national guideline; gram values are from the linked booklet.','২০২৫ জাতীয় নির্দেশিকায় নাম উল্লেখ আছে; গ্রামের তথ্য সংযুক্ত বুকলেট থেকে।'):t('Additional recipe example from the FAO Bangladesh / BBF booklet.','FAO বাংলাদেশ / BBF বুকলেটের অতিরিক্ত উদাহরণ।')));
-  if(f.addedSugar){const p=el('p',t('Historical source contains added sugar. This calculation is for reference, not a feeding recommendation. ','পুরোনো উৎসের রেসিপিতে যোগ করা চিনি বা গুড় আছে। এটি তথ্যের হিসাব, শিশুকে খাওয়ানোর সুপারিশ নয়। '));p.append(link(t('Current WHO guidance','বর্তমান WHO নির্দেশনা'),'https://www.who.int/news-room/fact-sheets/detail/healthy-diet'));body.append(p);}
+  if(f.addedSugar){const p=el('p',t('Historical source contains added sugar. This calculation is for reference, not a feeding recommendation. ','পুরোনো উৎসের রেসিপিতে যোগ করা চিনি বা গুড় আছে। এটি তথ্যের হিসাব, শিশুকে খাওয়ানোর সুপারিশ নয়। '));if(!stayInChild)p.append(link(t('Current WHO guidance','বর্তমান WHO নির্দেশনা'),'https://www.who.int/news-room/fact-sheets/detail/healthy-diet'));body.append(p);}
   if(f.note)body.append(el('p',bn?f.noteBn:f.note));
   if(f.issue){body.append(el('p',bn?f.issueBn:f.issue));}
-  if(f.issue)body.append(link(t('Bangla booklet: same conflicting page','বাংলা বুকলেট: একই পাতার অসঙ্গতি'),'https://www.fao.org/fileadmin/user_upload/nutrition/docs/education/resources/by_country/Bangladesh/BA-Recipe_booklet_complementary_feeding_Bangla.pdf#page=21'));
+  if(f.issue&&!stayInChild)body.append(link(t('Bangla booklet: same conflicting page','বাংলা বুকলেট: একই পাতার অসঙ্গতি'),'https://www.fao.org/fileadmin/user_upload/nutrition/docs/education/resources/by_country/Bangladesh/BA-Recipe_booklet_complementary_feeding_Bangla.pdf#page=21'));
   const byId=new Map((getFoodState()?.foods??[]).map(food=>[food.code,food]));
   body.append(makeTable([t('Source ingredient','উৎসের উপকরণ'),(f.estimatedWeights?t('Example g','উদাহরণের গ্রাম'):t('Source g','উৎসের গ্রাম')),t('FCT Food ID','FCT Food ID'),t('Mapping','মিলের ধরন')],
    f.rows.map(x=>[bn?x.bn:x.en,fmt(x.g),x.usage==='discard'?'—':x.code?(byId.has(x.code)?x.code+' · '+(bn?bnOf(byId.get(x.code))||nameOf(byId.get(x.code)):nameOf(byId.get(x.code))):x.code):'—',x.usage==='discard'?t('Soak and discard; not included','ভিজিয়ে ফেলে দেওয়া; হিসাবে নেই'):!x.code?t('Not mapped','মেলেনি'):x.choice?t('Suggested variant; verify actual food','প্রস্তাবিত ধরন; আসল উপকরণ যাচাই করুন'):t('Mapped','মিলেছে')])));
@@ -72,7 +72,7 @@ export function mountChildGuidelineLibrary(host,{lang='en',stayInChild=false}={}
    el('p',t('Independent data entry and FCT mapping. No source text, photographs, instructions or logos republished. No endorsement implied.','ওজন ও ফলনের তথ্য আলাদাভাবে নথিভুক্ত করে FCT Food ID মেলানো হয়েছে। উৎসের লেখা, ছবি, নির্দেশনা বা লোগো পুনঃপ্রকাশ করা হয়নি; কোনো প্রতিষ্ঠানের অনুমোদন দাবি করা হয়নি।')));
  const list=el('ul');
  for(const r of listChildRecipeSources()){const li=el('li');li.append(link(r.title[lang]??r.title.en,r.source.url+(r.source.page?'#page='+r.source.page:'')));list.append(li);}
- references.append(list,link(t('FAO reuse conditions','FAO-এর পুনর্ব্যবহারের শর্ত'),'https://www.fao.org/contact-us/terms/en/'));details.append(references);
+ references.append(list,link(t('FAO reuse conditions','FAO-এর পুনর্ব্যবহারের শর্ত'),'https://www.fao.org/contact-us/terms/en/'));if(!stayInChild)details.append(references);
  const unavailable=el('p',t('Other examples listed by the 2025 guideline: chicken khichuri, fish cutlet, vegetable omelet and mango payesh. Verified gram tables and batch weights were not located for these examples.','২০২৫ নির্দেশিকায় আরও আছে মুরগির খিচুড়ি, মাছের কাটলেট, সবজি অমলেট ও আমের পায়েস। এগুলোর গ্রামের সারণি ও রান্নার মোট ওজনের যাচাই করা উৎস পাওয়া যায়নি।'));
  details.append(unavailable);
  select.addEventListener('change',render);details.addEventListener('toggle',()=>{if(details.open)render();});host.replaceChildren(details);

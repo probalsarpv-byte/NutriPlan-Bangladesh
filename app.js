@@ -18,7 +18,7 @@ function currentRoute(){
  const named=Object.keys(routeHash).find(id=>routeHash[id]===hash);
  if(named)return named;
  const match=hash.match(/^#view=([A-Za-z][A-Za-z0-9]*)$/);
- return match&&$(match[1])?.classList.contains('view')?match[1]:null;
+ return match&&(match[1]==='recipeBatch'||$(match[1])?.classList.contains('view'))?match[1]:null;
 }
 function setRouteHash(route){
  const hash=routeHashFor(route);
@@ -32,9 +32,46 @@ function setActiveRoute(route){
   if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
  });
 }
+
+const workspaceMedia=matchMedia('(max-width: 800px)');
+let workspaceMenuOpen=false;
+function showWorkspaceMenu(){
+ const narrow=workspaceMedia.matches;
+ $('workspaceMenuToggle').hidden=!narrow;
+ $('workspaceMenuToggle').setAttribute('aria-expanded',String(narrow&&workspaceMenuOpen));
+ $('workspaceMenus').hidden=narrow&&!workspaceMenuOpen;
+}
+function hideWorkspaceMenu(){
+ if(workspaceMenuOpen){workspaceMenuOpen=false;showWorkspaceMenu();}
+}
+function updateWorkspace(route){
+ const group=route==='home'?'home':route==='childNutrition'?'child':'meal';
+ $('workspaceShell').dataset.workspace=group;
+ $('workspaceSidebar').hidden=group==='home';
+ $('mealWorkspaceNav').hidden=group!=='meal';
+ $('childWorkspaceNav').hidden=group!=='child';
+ $('uxMode').hidden=group!=='meal';
+ $('uxHelpTop').hidden=group!=='meal';
+ workspaceMenuOpen=false;showWorkspaceMenu();
+ if(group==='meal'){
+  // Unhide a nested legacy/data tool when loaded directly or via history.
+  const active=$('mealWorkspaceNav').querySelector('[data-view].active');
+  let enclosing=active?.closest('details');
+  while(enclosing&&$('mealWorkspaceNav').contains(enclosing)){
+   enclosing.open=true;enclosing=enclosing.parentElement?.closest('details');
+  }
+ }
+}
+const workspaceToggle=$('workspaceMenuToggle');
+workspaceToggle.addEventListener('click',()=>{workspaceMenuOpen=!workspaceMenuOpen;showWorkspaceMenu();});
+workspaceMedia.addEventListener('change',()=>{workspaceMenuOpen=false;showWorkspaceMenu();});
+document.addEventListener('nutriplan:workspace-section-changed',hideWorkspaceMenu);
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||!workspaceMedia.matches||!workspaceMenuOpen||!$('workspaceSidebar').contains(document.activeElement))return;
+ hideWorkspaceMenu();workspaceToggle.focus();
+});
+showWorkspaceMenu();
 function go(route,recipeTab,writeHistory=true){
- const inside=[...document.querySelectorAll('#mealRoutes [data-view]')].some(e=>e.dataset.view===route);if(inside||route==='mealPlanner') $('mealRoutes').open=true;
- if(route==='unifiedMenu'){const adv=$('uxAdvanced');if(adv)adv.open=true;}
  if(route==='recipe'&&recipeTab==='batch')route='recipeBatch';
  const id=route==='recipeBatch'?'recipe':route;
  if(!$(id)?.classList.contains('view'))return;
@@ -45,6 +82,7 @@ function go(route,recipeTab,writeHistory=true){
  }
  document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!==id);
  setActiveRoute(route);
+ updateWorkspace(route);
  if(writeHistory)setRouteHash(route);
  if(id==='foods')renderFoods();if(id==='registry'||id==='audit')renderAudit();
  $('main').focus({preventScroll:true});window.scrollTo(0,0);$('main').scrollTop=0;
@@ -56,9 +94,19 @@ document.addEventListener('nutriplan:recipe-section-changed',e=>{
  const route=e.detail==='batch'?'recipeBatch':'recipe';
  setActiveRoute(route);setRouteHash(route);
 });
-function goToLocation(){const route=currentRoute();if(route)go(route,undefined,false);}
+function goToLocation(){
+ const hash=window.location.hash,sourceAnchor=hash==='#sourcePanel'||hash==='#recipeSourceReferences';
+ const route=sourceAnchor?'foods':currentRoute();
+ if(!route)return;
+ go(route,undefined,false);
+ if(sourceAnchor&&!$('foods').hidden){
+  $('sourcePanel').open=true;
+  // The dynamic citation list can be appended later during startup.
+  requestAnimationFrame(()=>$(hash.slice(1))?.scrollIntoView({block:'start'}));
+ }
+}
 window.addEventListener('hashchange',goToLocation);
-if(window.location.hash)document.addEventListener('DOMContentLoaded',goToLocation,{once:true});
+document.addEventListener('DOMContentLoaded',goToLocation,{once:true});
 const stat=(n,v)=>`<div class="stat"><small>${esc(n)}</small><strong>${esc(v)}</strong></div>`;
 const fmt=v=>status(v)==='numeric'?new Intl.NumberFormat('en',{maximumFractionDigits:8}).format(v):v==='Tr'?'Trace':'—';
 export const getFoodState=()=>state;
@@ -87,7 +135,7 @@ async function init(){try{theme(localStorage.getItem('nutriplan-theme')|| (match
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{if(b.dataset.view||b.dataset.go){go(b.dataset.view||b.dataset.go,b.dataset.recipeTab);return;}if(b.dataset.food){detail(b.dataset.food);return;}switch(b.id){case 'theme':theme(document.documentElement.dataset.theme==='dark'?'light':'dark');break;case 'loadSeed':await loadSeed(true);break;case 'fctSyncPreview':await previewFctSync();break;case 'fctSyncApply':await applyFctSync();break;case 'fctSyncExport':await exportFctSync();break;case 'fctSyncBackup':await backupFctSync();break;case 'prev':page--;renderFoods();break;case 'next':page++;renderFoods();break;case 'closeDetail':$('detail').close();break;case 'parse':{const f=$('csvFile').files[0];if(!f)throw Error('Select a CSV file first');if(f.size>20*1024*1024)throw Error('CSV limit: 20 MB');invalidate();const csv=parseCSV(await f.text());if($('csvFile').files[0]!==f)throw Error('CSV selection changed; read the newly selected file again');parsed=csv;mappingUI();notice('CSV parsed. Review column mappings.');break;}case 'review':preview();break;case 'apply':{if(busy||!plan||plan.errors.length||plan.revision!==state.revision||plan.mode!==$('mode').value||!$('basis')?.checked)throw Error('Preview is stale or invalid; validate again');if($('mode').value==='replace'&&!confirm('Replace all foods? Export a backup first.'))return;busy=true;b.disabled=true;try{await save(plan.next,plan.mode==='replace'?'pre011-backup':null);invalidate();$('mapping').innerHTML='';parsed=null;notice('CSV import committed.'+(db?'':' Session only; export a backup.'));}finally{busy=false;}break;}case 'template':download('nutriplan-template.csv',csvText([[...META,...Object.keys(state.registry)],[...['CUSTOM_001','Example name','উদাহরণ','Custom'],...Array(META.length+Object.keys(state.registry).length-4).fill('')]]));break;case 'exportCSV':download('nutriplan-foods.csv',exportFoodCSV(state));break;case 'oldBackup':{if(!db)throw Error('Local backup unavailable');const old=await new Promise((res,rej)=>{const r=db.transaction('data').objectStore('data').get('pre011-backup');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});if(!old)throw Error('No previous replacement backup saved');download('nutriplan-pre011-backup.json',JSON.stringify(old,null,2),'application/json');break;}case 'recoverInvalid':if(rejectedState)download('nutriplan-invalid-previous-recovery.json',JSON.stringify(rejectedState,null,2),'application/json');break;case 'backup':download('nutriplan-backup.json',JSON.stringify(state,null,2),'application/json');break;case 'restore':{if(busy)throw Error('Another database operation is in progress');const f=$('restoreFile').files[0];if(!f)throw Error('Choose a JSON backup');if(f.size>50*1024*1024)throw Error('Backup limit: 50 MB');busy=true;try{const next=JSON.parse(await f.text());if($('restoreFile').files[0]!==f)throw Error('Backup selection changed; choose Validate & restore again');validateState(next);if(!confirm(`Restore ${next.foods.length} foods and replace local data?`))return;next.revision=(state.revision||0)+1;next.updated=new Date().toISOString();await save(next,'pre011-backup');invalidate();notice('Backup restored.'+(db?'':' Session only; export a backup.'));}finally{busy=false;}break;}case 'auditExport':download('nutriplan-audit.csv',csvText([['code','name','field','value','issue'],...audit(state).issues]));break;}}catch(err){notice(err.message,'error');}});
 ['search','category','sort'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',()=>{page=1;renderFoods();}));$('mode').addEventListener('change',invalidate);$('csvFile').addEventListener('change',()=>{parsed=null;invalidate();$('mapping').innerHTML='';});$('mapping').addEventListener('input',invalidate);init();
 
-// Keep document provenance in Overview, not in the cooking form.
+// Keep document provenance in Food database, not in either workspace landing page.
 const referenceOverview=$('sourcePanel');
 if(referenceOverview){
  const block=document.createElement('section');block.className='panel';block.id='recipeSourceReferences';

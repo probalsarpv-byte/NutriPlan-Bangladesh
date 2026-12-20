@@ -38,6 +38,36 @@ export function compareRecentChildMeasurements(rows,{getAnthro,today}={}){
  return {status:'compared',...base,metrics};
 }
 
+// Equal, zero-based scale for two observed values of the same measure. Bars
+// represent the recorded visits only; their spacing is categorical, not time.
+function observedPairChart(doc,measurement,{label,fromDate,toDate,t,nf}){
+ const figure=doc.createElement('figure');
+ figure.setAttribute('data-child-growth-pair-chart',measurement.key);
+ const before=t('Earlier','আগের'),after=t('Latest','সর্বশেষ');
+ const svgNS='http://www.w3.org/2000/svg';
+ const node=(tag,attributes={},text=null)=>{
+  const item=doc.createElementNS(svgNS,tag);
+  for(const [k,v] of Object.entries(attributes))item.setAttribute(k,String(v));
+  if(text!==null)item.textContent=text;
+  return item;
+ };
+ const svg=node('svg',{viewBox:'0 0 320 176',width:'100%',role:'img','aria-label':
+  label+': '+before+' '+fromDate+' '+nf.format(measurement.from)+', '+after+' '+toDate+' '+nf.format(measurement.to)});
+ const top=Math.max(measurement.from,measurement.to)*1.22;
+ const base=130,margin=23,height=value=>100*value/top;
+ svg.append(node('line',{x1:margin,y1:base,x2:320-margin,y2:base,stroke:'currentColor',opacity:0.65}),node('text',{x:margin-3,y:base+3,'text-anchor':'end',fill:'currentColor','font-size':11},nf.format(0)));
+ for(const [i,[title,value,visitDate]] of [[before,measurement.from,fromDate],[after,measurement.to,toDate]].entries()){
+  const x=i===0?95:225,bar=height(value),y=base-bar;
+  svg.append(node('rect',{x:x-27,y,width:54,height:bar,rx:3,stroke:'currentColor','stroke-width':2,
+   fill:i===0?'none':'var(--cn-blue, #2563eb)','data-observation':i===0?'earlier':'latest'}),
+   node('text',{x,y:y-7,'text-anchor':'middle',fill:'currentColor','font-size':14},nf.format(value)),
+   node('text',{x,y:148,'text-anchor':'middle',fill:'currentColor','font-size':13},title),
+   node('text',{x,y:165,'text-anchor':'middle',fill:'currentColor','font-size':12},visitDate));
+ }
+ const cap=doc.createElement('figcaption');cap.textContent=label;
+ figure.append(cap,svg);return figure;
+}
+
 export function childGrowthComparisonPanel(result,{language='en',title=null,document:doc=globalThis.document}={}){
  const t=(en,bn)=>language==='bn'?bn:en;
  const n=(tag,text)=>{const el=doc.createElement(tag);if(text!=null)el.textContent=text;return el;};
@@ -78,6 +108,12 @@ export function childGrowthComparisonPanel(result,{language='en',title=null,docu
    body.append(tr);
   }
   table.append(head,body);wrap.append(table);panel.append(wrap);
+  const chartMetrics=result.metrics.filter(m=>Object.hasOwn(labels,m.key)&&m.reason===null&&positive(m.from)&&positive(m.to));
+  if(chartMetrics.length){
+   const charts=n('div');charts.className='cn-fields';charts.setAttribute('data-child-growth-pair-charts','');
+   for(const m of chartMetrics)charts.append(observedPairChart(doc,m,{label:labels[m.key],fromDate:result.from,toDate:result.to,t,nf}));
+   panel.append(n('h4',t('Recorded measurements by visit','মূল্যায়নভিত্তিক নথিভুক্ত মাপ')),charts);
+  }
  }
  panel.append(n('p',t('These differences describe recorded measurements only. They do not diagnose growth faltering or show recovery. Use the assessment and referral guidance separately; ask a trained health worker to review any concern.','এই পার্থক্য শুধু নথিভুক্ত মাপের পরিবর্তন দেখায়। এটি বৃদ্ধি ব্যাহত হওয়া নির্ণয় করে না বা সুস্থতা নিশ্চিত করে না। মূল্যায়ন ও রেফারাল আলাদাভাবে দেখুন; উদ্বেগ থাকলে প্রশিক্ষিত স্বাস্থ্যকর্মীর পর্যালোচনা নিন।')));
  return panel;

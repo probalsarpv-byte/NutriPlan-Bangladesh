@@ -12,7 +12,7 @@ const html=(p)=>`<!doctype html><html lang="${p==='bn'?'bn':'en'}"><head><meta c
  import {childAge} from './child-age-core.js';
  const tables=await loadChildAnthroReferences();
  window.openChildStore=openChildStore;
- window.mount=mountChildCareWorkspace(document.querySelector('main'),{language:document.documentElement.lang,demo:location.search.includes('demo=true'),
+ window.mount=mountChildCareWorkspace(document.querySelector('main'),{language:document.documentElement.lang,embeddedInWorkspace:true,demo:location.search.includes('demo=true'),
  getAnthro:r=>{const a=childAge(r);return assessChildAnthro({sex:r.sex,ageDays:a.ageDays,ageMonths:a.completedMonths,weightKg:r.weightKg,lengthHeightCm:r.heightCm,position:r.position,muacMm:r.muacMm,oedema:r.oedema},tables);}});
  </script></body></html>`;
 const server=createServer(async(req,res)=>{
@@ -36,15 +36,14 @@ test('real browser guided visit, offline-style persisted draft and immutable his
  p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>requests.push(r.url()));p.on('dialog',d=>d.accept());
  try{
   console.log('care smoke: open'); await p.goto(origin); await p.getByRole('heading',{name:'Individual child care workspace'}).waitFor();
-  await p.getByRole('button',{name:'Find or register a child'}).click();
-  await p.getByText('Register a different child',{exact:true}).click();
+  await p.getByRole('button',{name:'Add new child',exact:true}).click();
   await p.getByLabel('Optional local name',{exact:true}).fill('Synthetic Example');
+  await p.getByLabel('Sex for growth reference',{exact:true}).selectOption('f');
   await p.getByLabel('Date of birth',{exact:true}).fill('2024-12-02');
   await p.getByLabel('I have permission to keep these details').check();
-  await p.getByRole('button',{name:'Register separate local child'}).click();
-  await p.getByText('New local child profile registered.').waitFor();console.log('care smoke: registered');
+  await p.getByRole('button',{name:'Save profile and start first visit'}).click();
+  await p.getByText('Local profile saved. Start this child’s first visit below.').waitFor();
   const childId=await p.evaluate(async()=>{const d=await openChildStore();try{return (await d.read()).children[0].id;}finally{d.close();}});
-  await p.getByRole('button',{name:'Open next visit'}).click();
   await p.getByLabel('Assessment date',{exact:true}).fill('2026-12-02');
   await p.getByRole('button',{name:'Next',exact:true}).click();
   await p.getByLabel('Weight (kg)',{exact:true}).fill('10.5');
@@ -57,13 +56,17 @@ test('real browser guided visit, offline-style persisted draft and immutable his
    finally{d.close();}
   },childId);
   assert.equal(check.count,0);assert.ok(!JSON.stringify(check.backup).includes('Synthetic Example'));assert.ok(!JSON.stringify(check.backup).includes(check.draft.id));
-  await p.reload();await p.getByRole('button',{name:'Find or register a child'}).click();
-  await p.getByRole('button',{name:childId.slice(0,12)}).click();await p.getByRole('button',{name:'Open next visit'}).click();
+  await p.reload();
+  await p.getByText('1 active children',{exact:true}).waitFor();
+  assert.equal(await p.getByRole('heading',{name:'Saved visit drafts'}).count(),1);
+  await p.getByRole('button',{name:'Resume draft: '+childId.slice(0,12)}).click();
   assert.equal(await p.getByLabel('Weight (kg)',{exact:true}).inputValue(),'10.5');
   await p.getByRole('button',{name:'Next',exact:true}).click();
   await p.getByRole('button',{name:'Next',exact:true}).click();
   await p.getByLabel('Bilateral pitting oedema observed').selectOption('no');
   await p.getByRole('button',{name:'Next',exact:true}).click();
+  await p.getByRole('heading',{name:'Screening preview, not yet saved'}).waitFor();
+  assert.match(await p.getByRole('row',{name:/WAZ/}).innerText(),/WAZ\s+[-+]?\d/);
   await p.getByRole('button',{name:'Finalize new visit'}).click();
   await p.getByText('Visit finalized with a separate ID. Earlier records are unchanged.').waitFor();console.log('care smoke: finalized');
   await p.getByRole('heading',{name:'Saved analysis vs current calculation'}).waitFor();
@@ -76,6 +79,10 @@ test('real browser guided visit, offline-style persisted draft and immutable his
   },childId);
   assert.equal(after.id,check.draft.id);assert.equal(after.count,1);assert.equal(after.draft,null);assert.equal(after.history[0].weightKg,10.5);
   assert.equal(after.h[0].mode,'original');assert.equal(after.h[0].visitRevision,1);
+  await p.getByRole('button',{name:'Back to dashboard',exact:true}).click();
+  await p.getByRole('heading',{name:'Recent assessments'}).waitFor();
+  await p.getByRole('button',{name:childId.slice(0,12),exact:true}).click();
+  await p.getByRole('heading',{name:'Saved analysis vs current calculation'}).waitFor();
   const transfer=await p.evaluate(async(id)=>{
    const {openChildCareTransfer}=await import('./child-care-backup.js');
    const {openMaternalLinkStore}=await import('./child-maternal-link.js');
@@ -120,6 +127,16 @@ test('real browser guided visit, offline-style persisted draft and immutable his
    }finally{optional.close();legacy.close();mother.close();}
   },childId);
   assert.deepEqual(recovery,{invalid:'invalid',backupStillAvailable:true,changedBlocked:true,kept:1,remaining:0,child:true});
+  await p.getByRole('button',{name:'Start a subsequent visit'}).click();
+  await p.getByLabel('Assessment date',{exact:true}).fill('2026-12-04');
+  await p.getByRole('button',{name:'Next',exact:true}).click();
+  await p.getByLabel('Weight (kg)',{exact:true}).fill('10.8');
+  for(let i=0;i<3;i++)await p.getByRole('button',{name:'Next',exact:true}).click();
+  await p.getByRole('button',{name:'Finalize new visit'}).click();
+  await p.getByText('Visit finalized with a separate ID. Earlier records are unchanged.').waitFor();
+  const visits=await p.evaluate(async()=>{const d=await openChildStore();try{return (await d.read()).assessments;}finally{d.close();}});
+  assert.equal(visits.length,2);assert.equal(visits.find(v=>v.id===after.id).weightKg,10.6);
+  assert.equal(visits.find(v=>v.id!==after.id).weightKg,10.8);
   const race=await p.evaluate(async(id)=>{
    const d=await openChildStore(),e=await openChildStore();
    try{

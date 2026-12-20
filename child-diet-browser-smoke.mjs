@@ -32,7 +32,7 @@ const o={assessment:a,assessmentResult:{age,anthro},state,recipes:[],profiles:[]
 const params=new URLSearchParams(location.search);
 if(params.has('public'))delete o.authorizeDietItem;
 if(params.has('referral'))o.hasOpenReferral=true;
-await mountChildDietWorkspace(document.querySelector('#app'),{...o,initialMode:params.get('mode'),lang:params.get('lang')??'en',getFreshAssessment:async()=>o});
+await mountChildDietWorkspace(document.querySelector('#app'),{...o,initialMode:params.get('mode'),lang:params.get('lang')??'en',getFreshAssessment:async()=>o,onAutomaticChart:x=>{window.lastChart=x;}});
 </script>`;
 test('diet workspace actual mounted UI, recall, immutable draft, separate print and Bengali reload', {skip:!pw||!chromiumPath,timeout:200000},async()=>{
  const {chromium}=await import(pathToFileURL(pw).href);
@@ -60,7 +60,25 @@ test('diet workspace actual mounted UI, recall, immutable draft, separate print 
   await p.getByLabel('Breastfed during recalled day/night',{exact:true}).selectOption('yes');
   await p.getByLabel('Supplements reported (not included in totals)').selectOption('no');
   const recalled=p.getByRole('group',{name:'Actual food, drink or unmatched item',exact:true});
-  await recalled.getByLabel('Food or recipe',{exact:true}).selectOption('food|01_0037');
+  assert.equal(await recalled.count(),0);
+  await p.getByRole('button',{name:'Add food or drink',exact:true}).click();
+  assert.equal(await p.getByLabel('Consumed amount',{exact:true}).isVisible(),false);
+  await recalled.getByLabel('Food or recipe',{exact:true}).selectOption('food|02_0015');
+  assert.equal(await p.getByLabel('Consumed amount',{exact:true}).isVisible(),true);
+  await p.getByRole('button',{name:'Remove item',exact:true}).click();
+  await p.getByRole('button',{name:'Record a food not in the list',exact:true}).click();
+  assert.equal(await recalled.getByLabel('Food or recipe',{exact:true}).count(),0);
+  assert.equal(await p.getByLabel('Consumed amount',{exact:true}).isVisible(),false);
+  await p.getByRole('button',{name:'Remove item',exact:true}).click();
+  assert.equal(await p.getByRole('button',{name:'Save actual dietary assessment',exact:true}).count(),0);
+  await p.getByRole('checkbox',{name:/01_0037$/}).check();
+  assert.equal(await recalled.count(),0);
+  await p.getByRole('button',{name:'Add checked foods to amounts',exact:true}).click();
+  assert.equal(await recalled.count(),1);
+  assert.equal(await recalled.getByLabel('Food or recipe',{exact:true}).inputValue(),'food|01_0037');
+  await p.getByRole('checkbox',{name:/01_0037$/}).check();
+  await p.getByRole('button',{name:'Add checked foods to amounts',exact:true}).click();
+  assert.equal(await recalled.count(),1);
   await p.getByLabel('Offered amount').fill('120');
   await p.getByLabel('Consumed amount').fill('100');
   await p.getByLabel('Leftover amount').fill('20');
@@ -73,7 +91,20 @@ test('diet workspace actual mounted UI, recall, immutable draft, separate print 
   await p.getByText('Feeding difficulties, illness, caregiver and WASH observations (reported)',{exact:true}).click();
   for(const label of ['Chewing difficulty','Swallowing concern','Texture concern','Reported allergy','Reported intolerance','vomiting','diarrhoea','illness'])
    await p.getByLabel(label,{exact:true}).selectOption('no');
+  await p.getByText('Food frequency in the past week (context only, not quantity)',{exact:true}).click();
+  await p.getByLabel('grains',{exact:true}).selectOption('two-to-four-times');
   await p.getByLabel('I confirm this is reported intake').check();
+  await p.getByRole('button',{name:'Calculate actual recall preview',exact:true}).click();
+  await p.getByText('Calculated preview · Not saved.',{exact:true}).waitFor();
+  await p.getByRole('heading',{name:'Reported weekly habits only',exact:true}).waitFor();
+  await p.getByRole('cell',{name:'109 kcal',exact:true}).waitFor();
+  assert.equal(await p.locator('[data-child-diet-workspace] a[href^="https:"]').count(),0);
+  await p.getByText('Saved dietary and intervention history',{exact:true}).click();
+  await p.getByText('No local record yet.',{exact:true}).waitFor();
+  await p.getByLabel('Consumed amount',{exact:true}).fill('110');
+  assert.equal(await p.getByRole('button',{name:'Save actual dietary assessment',exact:true}).count(),0);
+  await p.getByLabel('Consumed amount',{exact:true}).fill('100');
+  await p.getByRole('button',{name:'Calculate actual recall preview',exact:true}).click();
   await p.getByRole('button',{name:'Save actual dietary assessment'}).click();
   await p.getByText('Actual recall saved as a new immutable record.',{exact:true}).waitFor();
   console.log('IndexedDB recall saved');
@@ -114,8 +145,10 @@ test('diet workspace actual mounted UI, recall, immutable draft, separate print 
   await p.getByRole('button',{name:'Generate diet chart',exact:true}).click();
   await p.getByRole('heading',{name:'Automatic meal chart · draft',exact:true}).waitFor();
   await p.getByRole('cell',{name:'100',exact:true}).waitFor();
+  assert.equal(await p.evaluate(()=>window.lastChart?.status),'preview');
   assert.equal(await p.getByRole('button',{name:'Save reviewed intervention as a new record'}).isVisible(),false);
   await p.getByLabel('Automatic chart length',{exact:true}).selectOption('7');
+  assert.equal(await p.evaluate(()=>window.lastChart),null);
   await p.getByRole('button',{name:'Generate diet chart',exact:true}).click();
   await p.getByRole('heading',{name:/^Day 7/}).waitFor();
   const autoPopup=p.waitForEvent('popup');
@@ -127,7 +160,8 @@ test('diet workspace actual mounted UI, recall, immutable draft, separate print 
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   const direct=await b.newPage({viewport:{width:390,height:844}});
   await direct.goto(url+'/index.html#child-nutrition',{waitUntil:'domcontentloaded'});
-  await direct.getByRole('button',{name:/Child recipe library|শিশুর রেসিপি/,exact:true}).click({timeout:30000});
+  await direct.locator('#workspaceMenuToggle').click();
+  await direct.locator('#childWorkspaceSections').getByRole('button',{name:/Child recipe library|শিশুর রেসিপি/,exact:true}).click({timeout:30000});
   const lib=direct.locator('#childNutrition').locator('details').first();
   assert.equal(await lib.locator('select option').count(),11);
   await lib.getByRole('spinbutton',{name:/Cooked quantity to look up|রান্না-করা খাবারের যে পরিমাণ/}).fill('25');
