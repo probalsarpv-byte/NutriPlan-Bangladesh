@@ -25,6 +25,7 @@ rows[0].nutrition=[
  {groupIndex:1,group:'Children <cohort>',count:2,key:'iron_mg',label:'Iron',unit:'mg',amount:null,knownSubtotal:1,dailyReference:null,dailyProgress:{percent:null,remaining:null}},
 ];
 rows[0].blockedEvents=[{date:dates[0],meal:'dinner',recipeName:'Dish & invalid',error:'Unknown cooked energy'}];
+rows[0].events.push(...rows[0].blockedEvents);
 rows[0].partialMeals=['dinner'];
 const input={days:rows,shopping:[{code:'BD01',name:'Rice',quantity:null,knownSubtotal:1200,unknownCount:1,dates:{[dates[0]]:{quantity:0,used:false},[dates[1]]:{quantity:122.5,used:true},[dates[7]]:{quantity:null,knownSubtotal:1200,unknownCount:1}}}]};
 const report=renderBatchProgramReport(input,{language:'en'});
