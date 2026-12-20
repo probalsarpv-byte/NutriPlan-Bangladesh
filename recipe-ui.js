@@ -3,7 +3,7 @@ import {formulationNutrition,defaultIngredientWeight} from './formulation-core.j
 import {QUICK,METHODS,foodState,suggestedProfile,ingredientWeights,autoYield,templateDraft,templateMatches,templateFoodMatches,templateProcessSignature} from './smart-recipe-core.js';
 import {getPopulationConfig,fixedPopulationForRecipe} from './guideline-ui.js';
 import {recipeBatchPlan,batchServingAtActual,MEAL_NUTRIENT_KEYS} from './recipe-batch-core.js';
-import {FIELDS} from './guideline-core.js';
+import {FIELDS,groupRequirements} from './guideline-core.js';
 import {MEALS} from './unified-menu-core.js';
 import {getFoodState} from './app.js';
 import {nameOf,bnOf,csvText} from './core.js';
@@ -95,13 +95,19 @@ function batchInvalidate(reason){
  $('recipeBatchComparison').replaceChildren();
  if(had&&reason)batchMessage(reason);
 }
+function batchDailyEnergy(guide,g){
+ const v=groupRequirements(guide,g).energy_kcal;
+ if(!v.range)return 'দৈনিক kcal অনির্ধারিত / Daily target unresolved';
+ const amount=v.range[0]===v.range[1]?fmt(v.range[0]):v.range.map(fmt).join('–');
+ return amount+' kcal/জন/দিন'+(g.energyMode==='reference'?' · অনুমোদিত FAO estimate'+(v.pages.length?' + BD NDG':''):'');
+}
 function batchPopulate(){
  const fixed=fixedPopulationForRecipe(),c=fixed.config;
  batchPopulation=fixed;
  const current=$('recipeBatchMeal').value||c.schedule.slots.find(s=>s.id==='lunch')?.id||c.schedule.slots[0].id;
  $('recipeBatchMeal').innerHTML=c.schedule.slots.map(s=>option(s.id,batchMealLabel(s.id)+' · '+s.share+'% daily kcal',current)).join('');
  $('recipeBatchPopulation').textContent=c.schedule.name+' · '+c.groups.length+' দল / groups · '+fmt(c.groups.reduce((n,g)=>n+g.count,0))+' জন / people';
- $('recipeBatchPortions').innerHTML=c.groups.map((g,i)=>`<div class="batch-portion-row"><strong>${esc(g.label)} · ${fmt(g.count)} জন</strong><label>পদ্ধতি / Portion method<select data-batch-mode="${i}"><option value="energy">ক্যালরি লক্ষ্য অনুযায়ী / Energy</option><option value="manual">নিজস্ব গ্রাম / Enter grams</option></select></label><label hidden>রান্না করা গ্রাম/জন / Served g/person<input inputmode="decimal" type="number" min="0.001" max="10000" step="any" data-batch-grams="${i}"></label></div>`).join('');
+ $('recipeBatchPortions').innerHTML=c.groups.map((g,i)=>`<div class="batch-portion-row"><strong>${esc(g.label)} · ${fmt(g.count)} জন</strong><p class="muted">${esc(batchDailyEnergy(fixed.guide,g))}</p><label>পদ্ধতি / Portion method<select data-batch-mode="${i}"><option value="energy">ক্যালরি লক্ষ্য অনুযায়ী / Energy</option><option value="manual">নিজস্ব গ্রাম / Enter grams</option></select></label><label hidden>রান্না করা গ্রাম/জন / Served g/person<input inputmode="decimal" type="number" min="0.001" max="10000" step="any" data-batch-grams="${i}"></label></div>`).join('');
  $('recipeBatchControls').hidden=false;
  batchInvalidate();batchMessage('রেসিপি ও রান্না-শেষের ওজন দেখে হিসাব করুন।');
 }
