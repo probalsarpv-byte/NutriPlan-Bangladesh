@@ -4,7 +4,7 @@ import {maternalLinkPanel} from './child-maternal-link-ui.js';
 import {compareRecentChildMeasurements,childGrowthComparisonPanel} from './child-growth-comparison.js';
 import {findChildCareProfiles,childCareVisitHistory,buildChildCareFollowUps,getCareComparisonPair,CARE_ALLERGENS,CARE_FEEDING_HISTORY,CARE_PROFILE_STATUSES,childCareDuplicateWarnings,captureCareGrowth} from './child-care-core.js';
 
-export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedChildId='',selectedVisitId='',onOpenChild,onRegistryChanged,getDietHistory,demo=false,initialPage='dashboard',embeddedInWorkspace=false,onSelectionChange,storeFactory=openChildStore}={}){
+export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedChildId='',selectedVisitId='',onOpenChild,onRegistryChanged,getDietHistory,demo=false,initialPage='dashboard',focusProfileEditor=false,embeddedInWorkspace=false,onSelectionChange,storeFactory=openChildStore}={}){
  const t=(en,bn)=>language==='bn'?bn:en;
  const nf=new Intl.NumberFormat(language==='bn'?'bn-BD':'en',{maximumFractionDigits:2});
  const fmt=v=>v==null?'—':Number.isFinite(v)?nf.format(v):String(v);
@@ -205,7 +205,7 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
    if(!Object.hasOwn(sexLabels,sex))return;
    const matches=childCareDuplicateWarnings(await db.listCareProfiles(),{name:displayName,sex,dateOfBirth});
    if(matches.length&&!globalThis.confirm(t('Possible duplicate found. Only continue for a different child. No records will be merged.','সম্ভাব্য একই শিশুর রেকর্ড আছে। আলাদা শিশু হলে এগোন। কোনো রেকর্ড একত্র হবে না।')))return;
-   const saved=await db.registerCareChild({sex,dateOfBirth},{displayName,status:'active'},snapshot.revision,{consent:d.get('consent')==='on'});
+   const saved=await db.registerCareChild({sex,dateOfBirth},{displayName,status:'active',allergenStatus:d.get('initialAllergens')==='none-reported'?'none-reported':'unknown'},snapshot.revision,{consent:d.get('consent')==='on'});
    await load(saved.createdId);page='visit';draw();
    say(t('Local profile saved. Start this child’s first visit below.','স্থানীয় প্রোফাইল সেভ হয়েছে। নিচে এই শিশুর প্রথম মূল্যায়ন শুরু করুন।'));
    await onRegistryChanged?.();
@@ -213,7 +213,8 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
   f.addEventListener('input',()=>{dirty=true;});
   f.append(grp(label(t('Optional local name','ঐচ্ছিক স্থানীয় নাম'),input('displayName','text',null,{maxlength:80,autocomplete:'off'})),
    label(t('Sex for growth reference','বৃদ্ধি রেফারেন্সের জন্য লিঙ্গ'),select('sex',[['',t('Select','বাছুন')],...Object.entries(sexLabels)],'')),
-   label(labels.dateOfBirth,input('dateOfBirth','date',null,{max:date()}))),
+   label(labels.dateOfBirth,input('dateOfBirth','date',null,{max:date()})),
+   label(t('Food allergy history','খাবারে অ্যালার্জির ইতিহাস'),select('initialAllergens',[["unknown",t('Unknown or not yet fully reviewed','অজানা বা পূর্ণ যাচাই হয়নি')],["none-reported",t('None reported after asking','জিজ্ঞেস করে কোনো অ্যালার্জির তথ্য পাওয়া যায়নি')]],'unknown'))),
    label(t('I have permission to keep these details on this private browser','এই ব্যক্তিগত ব্রাউজারে তথ্য রাখার প্রয়োজনীয় অনুমতি আছে'),input('consent','checkbox',null,{required:''})),
    submit(t('Save profile and start first visit','প্রোফাইল সেভ করে প্রথম মূল্যায়ন শুরু করুন')));
   f.elements.sex.required=true;
@@ -236,7 +237,7 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
   s.append(table([t('Field','তথ্য'),t('Value','মান')],[['ID',c.id],[labels.dateOfBirth,c.dateOfBirth],[t('Sex for growth reference','বৃদ্ধি রেফারেন্সের জন্য লিঙ্গ'),sexLabels[c.sex]],
    [t('Registration date, if recorded','নথিভুক্ত থাকলে নিবন্ধনের তারিখ'),profile?.registeredOn],[t('Saved visit count','সেভ করা মূল্যায়নের সংখ্যা'),history().length],
    [t('Profile revision','প্রোফাইল সংস্করণ'),profile?.revision]]));
-  const edit=n('details',null,{class:'cn-box'});edit.append(n('summary',t('Edit optional profile information','ঐচ্ছিক প্রোফাইল তথ্য সম্পাদনা')));
+  const edit=n('details',null,{class:'cn-box'});if(focusProfileEditor)edit.open=true;edit.append(n('summary',t('Edit optional profile information','ঐচ্ছিক প্রোফাইল তথ্য সম্পাদনা')));
   const ef=formButtons(makeForm(async d=>{
    const meta=profileData(d);
    const matches=childCareDuplicateWarnings(await db.listCareProfiles(),{name:meta.displayName,sex:c.sex,dateOfBirth:c.dateOfBirth},childId);
@@ -402,9 +403,16 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
   const options=visits.map(x=>[x.visit.id,x.visit.assessmentDate+' · '+localCode(x.visit.id)]);
   const pick=select('visit',options,item.visit.id);
   pick.addEventListener('change',()=>{visitId=pick.value;draw();});
-  s.append(label(t('Visit ID and date','মূল্যায়ন আইডি ও তারিখ'),pick),n('p',item.visit.id),
+  s.append(addActions(),label(t('Visit ID and date','মূল্যায়নের তারিখ'),pick),
    button(t('Open current assessment or enter a correction','বর্তমান মূল্যায়ন খুলুন বা সংশোধন করুন'),()=>openExternal('assessment',item.visit)),
    button(t('Open observed feeding recall','প্রকৃত খাওয়ানোর তথ্য খুলুন'),()=>openExternal('feeding',item.visit)));
+  function addActions(){
+   const actions=n('div',null,{class:'cn-actions'});
+   if(typeof onOpenChild==='function')actions.append(
+    button(t('See integrated report','সমন্বিত রিপোর্ট দেখুন'),()=>openExternal('reports',item.visit)),
+    button(t('Review actual food intake','প্রকৃত খাদ্যগ্রহণ দেখুন'),()=>openExternal('analysis',item.visit)));
+   return actions;
+  }
   const v=select('revision',item.revisions.map(r=>[String(r.revision),'v'+r.revision]),String(item.visit.revision)),out=n('div');
   function paint(){
    const row=item.revisions.find(x=>String(x.revision)===v.value)??item.visit;
