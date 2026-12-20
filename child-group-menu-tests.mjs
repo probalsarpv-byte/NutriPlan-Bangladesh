@@ -40,3 +40,49 @@ test('changed recipes are rejected and curated foods do not silently substitute 
  const missing={...state,foods:state.foods.filter(x=>x.code!=='01_0037')};
  assert.ok(!childGroupMenuSources(missing).some(x=>x.entryId==='food:01_0037'));
 });
+
+test('group Calendar values feed canonical Production and Procurement, still no authoritative review',async()=>{
+ const {childGroupOperationalPreviews,authorizeExactChildGroupOperations}=await import('./child-group-menu-ui.js');
+ const scenario=createChildGroupMenuPreview(state,[],input);
+ const p=childGroupOperationalPreviews(scenario);
+ assert.deepEqual(p.production.map(x=>x.plannedProductionG),[310,40]);
+ const rice=p.procurement.rows.find(x=>x.code==='01_0037');
+ assert.equal(rice.edibleKg,.31);
+ assert.equal(rice.grossKg,null);
+ assert.equal(childGroupOperationalPreviews(scenario,{start:'2027-01-01'}).production.length,1);
+ await assert.rejects(()=>authorizeExactChildGroupOperations(scenario),/no-independent-review/);
+ await assert.rejects(()=>authorizeExactChildGroupOperations(scenario, async()=>({plan:{}})),/no-independent-review/);
+});
+
+test('only independently reviewed exact group programme can cross into canonical institution adapter',async()=>{
+ const {authorizeExactChildGroupOperations}=await import('./child-group-menu-ui.js');
+ const {reviewChildProgramme,previewChildProgramme}=await import('./child-programme-adapter.js');
+ const {prepareChildInstitutionalReview}=await import('./child-unified-operations-core.js');
+ const scenario=createChildGroupMenuPreview(state,[],{...input,programmeId:'child_synthetic_authority'});
+ const source={registryRevision:2,screeningFrom:'2026-12-20',screeningTo:'2026-12-26',foodVersion:'synthetic',referenceVersion:'synthetic'};
+ async function verifier({foodState,profiles,plan},wrong=false){
+  plan.groups.forEach(g=>g.eligibilityRecordRef='selected-reviewed-assessments');
+  if(wrong)plan.groups[0].count++;
+  const reviewed=reviewChildProgramme(foodState,profiles,plan,previewChildProgramme(foodState,profiles,plan),{confirmed:true});
+  return {plan,reviewed,source,verifyCurrent:()=>true};
+ }
+ const authoritative=await authorizeExactChildGroupOperations(scenario,verifier);
+ const d=prepareChildInstitutionalReview(authoritative.input);
+ assert.equal(d.programmeId,'child_synthetic_authority');
+ await assert.rejects(()=>authorizeExactChildGroupOperations(scenario,x=>verifier(x,true)),/changed-approved-group/);
+});
+
+test('saved books have one exact child or general scope; old hybrid/unknown plans are quarantined',async()=>{
+ const {operationsWorkspaceScope}=await import('./child-operations-scope.js');
+ const age=(min,max,unit='months',type='child')=>({type,age:{min,max,unit}});
+ const mixed=(...rows)=>({institutional:{kind:'mixed',reviews:rows.map(cohorts=>({plan:{cohorts}}))}});
+ assert.equal(operationsWorkspaceScope({institutional:{kind:'child'}}),'child');
+ assert.equal(operationsWorkspaceScope({institutional:{kind:'migrated-child'}}),'child');
+ assert.equal(operationsWorkspaceScope(mixed([age(6,59),age(3,4,'years')])),'child');
+ assert.equal(operationsWorkspaceScope(mixed([age(5,10,'years'),age(21,30,'years','adult')])),'general');
+ assert.equal(operationsWorkspaceScope(mixed([age(6,59),age(21,30,'years','adult')])),'quarantine');
+ assert.equal(operationsWorkspaceScope(mixed([age(59,60)])),'quarantine');
+ assert.equal(operationsWorkspaceScope(mixed([age(6,59)],[age(60,120)])),'quarantine');
+ assert.equal(operationsWorkspaceScope(mixed([])),'quarantine');
+ assert.equal(operationsWorkspaceScope(mixed([age(1,2,'')])),'quarantine');
+});

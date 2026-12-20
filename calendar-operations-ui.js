@@ -5,6 +5,7 @@ import {registerRows,previewRegister,postRegister,stockTotals,logisticsPeriod} f
 import {assertInstitutionalCanWrite} from './child-unified-operations-core.js';
 import {csvText,nameOf} from './core.js';
 import {newOperationsBook,captureOperationsDay,addSnapshot,postTransaction,undoTransaction,saveService,operationsDay,operationsHistory,transactionHistory,validateOperationsBook,dishKey,setDayClosed,refreshUnrecordedSnapshot,EXTENDED_STOCK_KINDS,operationsMealName} from './calendar-operations-core.js';
+import {operationsWorkspaceScope} from './child-operations-scope.js';
 import {listOperationsBooks,commitOperationsBook,OPS_KEY} from './calendar-operations-store.js';
 const $=id=>document.getElementById(id),esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=x=>x==null?'—':Number(x).toLocaleString('en',{maximumFractionDigits:3});
@@ -15,21 +16,32 @@ const num=id=>$(id).value.trim()===''?null:Number($(id).value);
 let book=null,day=null,bookSignature=null,regRows=[],regResult=null,rangeResult=null,currentMode=true,renderedDate=null,tab='stock';
 function status(s){$('coStatus').textContent=s;}
 function action(fn){try{const r=fn();if(r?.catch)r.catch(e=>status(e.message||String(e)));}catch(e){status(e.message||String(e));}}
-let attachment=null,pendingWrite=false;
+let attachment=null,pendingWrite=false,childPortal=null;
+const childDrafts=new Map();
+const childAccount=b=>operationsWorkspaceScope(b)==='child';
+function newScopedGeneralBook(p){
+ const ages=p?.groups?.map(g=>g.profile)??[];
+ if(!ages.length||ages.some(g=>!Number.isInteger(g?.minAge)||!Number.isInteger(g.maxAge)||g.minAge<5||g.maxAge<g.minAge||g.maxAge>120))throw Error('A verified 5+ Population programme is required');
+ return {...newOperationsBook(p.id,p.name),generalScope:{kind:'general-5plus-v1',minAgeYears:Math.min(...ages.map(x=>x.minAge)),maxAgeYears:Math.max(...ages.map(x=>x.maxAge))}};
+}
+const requirePortalScope=id=>{if(childPortal&&childPortal.programmeId!==id)throw Error('This panel only operates on the selected Child Nutrition programme');};
 const readOnly=()=>!!book?.institutional&&(!attachment||attachment.programmeId!==book.programmeId||book.institutional.kind==='migrated-child'||$('coDate').value>today()||!book.snapshots.some(s=>s.date===$('coDate').value));
-function library(){const books=listOperationsBooks(),old=book?.programmeId||$('coBooks').value;$('coBooks').innerHTML=option('','Select programme ledger / কর্মসূচি')+books.map(b=>option(b.programmeId,b.name)).join('');if(books.some(b=>b.programmeId===old))$('coBooks').value=old;return books;}
+function library(){const books=listOperationsBooks().filter(b=>childPortal?b.programmeId===childPortal.programmeId:operationsWorkspaceScope(b)==='general'),old=book?.programmeId||$('coBooks').value;$('coBooks').innerHTML=option('','Select programme ledger / কর্মসূচি')+books.map(b=>option(b.programmeId,b.name)).join('');if(books.some(b=>b.programmeId===old))$('coBooks').value=old;return books;}
 function setBook(b){book=b?structuredClone(b):null;bookSignature=book?JSON.stringify(listOperationsBooks().find(x=>x.programmeId===book.programmeId)??null):null;library();render();}
 async function persist(next){
  if(pendingWrite)throw Error('Another operations save is still running');
  pendingWrite=true;
  try{
+  const scope=childPortal;requirePortalScope(next.programmeId);if(operationsWorkspaceScope(next)!==(scope?'child':'general'))throw Error('Ledger age scope is not verified for this workspace');
   const previous=listOperationsBooks().find(x=>x.programmeId===next.programmeId)??null;
   if(book?.programmeId!==next.programmeId||JSON.stringify(previous)!==bookSignature)throw Error('Ledger changed in another tab. Reopen it before posting.');
   if(previous?.institutional){
     if(readOnly())throw Error('Institutional operations are read-only without a reviewed programme and valid service date');
     await assertInstitutionalCanWrite(attachment,previous);
   }
+  if(scope!==childPortal||scope&&!scope.host.isConnected)throw Error('The Child Nutrition panel changed before saving');
   await commitOperationsBook(next,previous);
+  if(scope!==childPortal)return;
   book=structuredClone(next);bookSignature=JSON.stringify(book);library();
   document.dispatchEvent(new CustomEvent('nutriplan:operations-changed',{detail:{programmeId:book.programmeId}}));render();
  }finally{pendingWrite=false;}
@@ -43,7 +55,7 @@ function render(){day=null;regRows=[];regResult=null;rangeResult=null;$('coRange
  $('coServiceTable').innerHTML=table(['Meal','Dish','Planned cooked kg','Actual cooked kg','Planned served kg','Actual served kg','Measured consumed kg','Unserved waste kg','Plate waste kg','Remaining unserved kg','Cooked variance kg','Served variance kg','Total waste kg','Recorded'],day.services.map(x=>[operationsMealName(x.slot),x.recipe,fmt(x.plannedCookedKg),fmt(x.cooked),fmt(x.plannedServedKg),fmt(x.served),fmt(x.consumed),fmt(x.unservedWaste),fmt(x.plateWaste),fmt(x.remaining),fmt(x.cookedVarianceKg),fmt(x.servedVarianceKg),fmt(x.totalWaste),x.recorded?'Yes':'No']));
  const prev=$('coDish').value;$('coDish').innerHTML=option('','Select scheduled dish / খাবার')+day.services.map(x=>option(dishKey(x.slot,x.recipeId),operationsMealName(x.slot)+' · '+x.recipe)).join('');if(day.services.some(x=>dishKey(x.slot,x.recipeId)===prev))$('coDish').value=prev;renderService();renderFoods();$('coUndo').disabled=!!book.institutional||!book.transactions.length;
  const history=operationsHistory(book);$('coHistoryTable').innerHTML=table(['Date','Day status','Plan captured','Missing meals','Planned dishes','Kitchen logs','Transactions','Known cost BDT','Posted cost BDT'],history.map(x=>[x.date,x.dayStatus,x.captured?'Yes':'No',x.missingMeals,x.plannedDishes,x.recordedDishes,x.transactions,x.knownCost,x.cost]));$('coHistoryDate').innerHTML=option('','Jump to date / তারিখ')+history.map(x=>option(x.date,x.date)).join('');renderRegister();setTab(tab);}
-async function capture(){if(book?.institutional)throw Error('Approve the institutional programme before changing snapshots');if(hasDraft()&&!confirm('Discard unposted register entries?'))return;const p=getUnifiedProgramme(),result=getCalculatedProgramme(),d=$('coDate').value;if(!result)throw Error('Calculate programme calendar first');const existing=listOperationsBooks().find(b=>b.programmeId===p.id);if(existing?.snapshots.some(x=>x.date===d)){setBook(existing);status('This date already has an immutable historical plan. Existing snapshot kept.');return;}const next=addSnapshot(existing||newOperationsBook(p.id,p.name),captureOperationsDay(result,p,d));if(book&&book.programmeId===p.id&&JSON.stringify(existing??null)!==bookSignature)throw Error('Reopen changed ledger before capture');await persist(next);status('Plan snapshot saved. No stock movement was posted.');}
+async function capture(){if(book?.institutional)throw Error('Approve the institutional programme before changing snapshots');if(hasDraft()&&!confirm('Discard unposted register entries?'))return;const p=getUnifiedProgramme(),result=getCalculatedProgramme(),d=$('coDate').value;if(!result)throw Error('Calculate programme calendar first');const existing=listOperationsBooks().find(b=>b.programmeId===p.id);if(existing&&operationsWorkspaceScope(existing)!=='general')throw Error('This ID belongs to untouched historical data. Start a new 5+ programme.');if(existing?.snapshots.some(x=>x.date===d)){setBook(existing);status('This date already has an immutable historical plan. Existing snapshot kept.');return;}const next=addSnapshot(existing||newScopedGeneralBook(p),captureOperationsDay(result,p,d));if(book&&book.programmeId===p.id&&JSON.stringify(existing??null)!==bookSignature)throw Error('Reopen changed ledger before capture');await persist(next);status('Plan snapshot saved. No stock movement was posted.');}
 async function post(){if(currentMode&&regResult&&JSON.stringify(getCalculatedProgramme())!==JSON.stringify(regResult))throw Error('Calendar changed. Reopen current programme before posting.');if(hasDraft())throw Error('Save or clear pending stock register entries first');if(!book)throw Error('Select a programme ledger');const code=$('coFood').value,name=currentFoods().get(code),kind=$('coKind').value;if(!name)throw Error('Select a food');const kg=num('coKg'),price=kind==='purchase'?num('coPrice'):null;if(!confirm(`Post ${kind}: ${name}, ${kg??'—'} kg, ${$('coDate').value}?`))return;await persist(postTransaction(withSnapshot(book,$('coDate').value,regResult),{id:crypto.randomUUID(),date:$('coDate').value,code,name,kind,kg,price,note:$('coNote').value}));$('coKg').value='';$('coPrice').value='';$('coNote').value='';status('Transaction posted. Ledger balance updated.');}
 async function kitchen(){if(hasDraft())throw Error('Save or clear pending stock register entries first');if(currentMode&&regResult&&JSON.stringify(getCalculatedProgramme())!==JSON.stringify(regResult))throw Error('Calendar changed. Reopen current programme before saving.');const [slot,recipeId]=JSON.parse($('coDish').value||'[]');if(!slot)throw Error('Select scheduled dish');const x={date:$('coDate').value,slot,recipeId,cooked:num('coCooked'),served:num('coServed'),consumed:num('coConsumed'),...(book.institutional?{recordedAt:new Date().toISOString(),reviewRevision:attachment?.reviewRevision??null}:{}),unservedWaste:num('coUnserved'),plateWaste:num('coPlate'),note:$('coKitchenNote').value};if([x.cooked,x.served,x.consumed,x.unservedWaste,x.plateWaste].every(v=>v===null))throw Error('Enter at least one measured quantity');if(!confirm('Save actual kitchen measurements? This does not deduct raw stock.'))return;await persist(saveService(withSnapshot(book,x.date,regResult),x));status('Kitchen log saved. Stock is unchanged; post raw issues separately.');}
 function download(name,content,type='text/csv;charset=utf-8'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
@@ -66,9 +78,9 @@ $('coBackup').onclick=()=>action(()=>{
  }
  download('operations-'+book.programmeId+'.json',JSON.stringify(book,null,2),'application/json');
 });
-$('coImport').onclick=async()=>{try{const f=$('coImportFile').files[0];if(hasDraft())throw Error('Save or clear pending register entries before importing');if(!f||f.size>5e6)throw Error('Select an operations JSON backup under 5 MB');const next=validateOperationsBook(JSON.parse(await f.text()));const old=listOperationsBooks().find(x=>x.programmeId===next.programmeId);if(old?.institutional)throw Error('Existing institutional history cannot be replaced by import');if(old&&!confirm('Replace the saved ledger for '+old.name+'? Download its backup first.'))return;await commitOperationsBook(next,old??null);attachment=null;currentMode=next.programmeId===getUnifiedProgramme().id;setBook(next);document.dispatchEvent(new CustomEvent('nutriplan:operations-changed',{detail:{programmeId:next.programmeId}}));status('Validated operations backup restored.');}catch(e){status(e.message);}};
+$('coImport').onclick=async()=>{try{if(childPortal)throw Error('Institutional backup import is not available in the child-scoped panel');const f=$('coImportFile').files[0];if(hasDraft())throw Error('Save or clear pending register entries before importing');if(!f||f.size>5e6)throw Error('Select an operations JSON backup under 5 MB');const next=validateOperationsBook(JSON.parse(await f.text()));if(operationsWorkspaceScope(next)!=='general')throw Error('Only general programme backups may be imported here');const old=listOperationsBooks().find(x=>x.programmeId===next.programmeId);if(old?.institutional)throw Error('Existing institutional history cannot be replaced by import');if(old&&!confirm('Replace the saved ledger for '+old.name+'? Download its backup first.'))return;await commitOperationsBook(next,old??null);attachment=null;currentMode=next.programmeId===getUnifiedProgramme().id;setBook(next);document.dispatchEvent(new CustomEvent('nutriplan:operations-changed',{detail:{programmeId:next.programmeId}}));status('Validated operations backup restored.');}catch(e){status(e.message);}};
 $('coCloseDay').onclick=()=>action(()=>saveRegister(true));$('coReopenDay').onclick=()=>action(async()=>{if(hasDraft())throw Error('Save or clear pending stock register entries first');if(confirm('Reopen this day for corrections?'))await persist(setDayClosed(book,$('coDate').value,false));});
-$('coCapture').onclick=()=>action(capture);$('coRefreshPlan').onclick=()=>action(async()=>{if(hasDraft())throw Error('Save or clear unposted stock entries first');if(!currentMode||book?.programmeId!==getUnifiedProgramme().id)throw Error('Open current programme first');const date=$('coDate').value;const r=ensureCalculatedProgramme();const snapshot=captureOperationsDay(r,getUnifiedProgramme(),date);if(!confirm('Refresh this date’s provisional plan? Only allowed before actual activity.'))return;await persist(refreshUnrecordedSnapshot(book,snapshot));status('Provisional plan refreshed. No actual records changed.');});$('coOpen').onclick=()=>action(()=>{if(hasDraft()&&!confirm('Discard unposted register entries?'))return;const b=listOperationsBooks().find(x=>x.programmeId===$('coBooks').value);if(!b)throw Error('Select programme ledger');currentMode=false;if(attachment?.programmeId!==b.programmeId)attachment=null;setBook(b);status('Saved ledger opened.');});$('coDate').onchange=()=>action(()=>{if(hasDraft()&&!confirm('Discard unposted register entries?')){$('coDate').value=renderedDate;return;}render();});$('coSearch').oninput=()=>action(renderFoods);$('coDish').onchange=renderService;$('coKind').onchange=()=>{$('coPrice').disabled=$('coKind').value!=='purchase';};$('coPost').onclick=()=>action(post);$('coUndo').onclick=()=>action(async()=>{if(hasDraft())throw Error('Save or clear pending stock register entries first');if(book&&confirm('Undo the most recently posted transaction? This changes stock history.')){await persist(undoTransaction(book));status('Last posted transaction removed.');}});$('coKitchenSave').onclick=()=>action(kitchen);$('coHistoryDate').onchange=()=>action(()=>{if(hasDraft()&&!confirm('Discard unposted register entries?'))return;if($('coHistoryDate').value){$('coDate').value=$('coHistoryDate').value;render();}});
+$('coCapture').onclick=()=>action(capture);$('coRefreshPlan').onclick=()=>action(async()=>{if(hasDraft())throw Error('Save or clear unposted stock entries first');if(!currentMode||book?.programmeId!==getUnifiedProgramme().id)throw Error('Open current programme first');const date=$('coDate').value;const r=ensureCalculatedProgramme();const snapshot=captureOperationsDay(r,getUnifiedProgramme(),date);if(!confirm('Refresh this date’s provisional plan? Only allowed before actual activity.'))return;await persist(refreshUnrecordedSnapshot(book,snapshot));status('Provisional plan refreshed. No actual records changed.');});$('coOpen').onclick=()=>action(()=>{if(childPortal)throw Error('Select a child book within Child Nutrition');if(hasDraft()&&!confirm('Discard unposted register entries?'))return;const b=listOperationsBooks().find(x=>x.programmeId===$('coBooks').value&&operationsWorkspaceScope(x)==='general');if(!b)throw Error('Select a Population or mixed programme ledger; use Child Nutrition for child-only accounts');currentMode=false;if(attachment?.programmeId!==b.programmeId)attachment=null;setBook(b);status('Saved ledger opened.');});$('coDate').onchange=()=>action(()=>{if(hasDraft()&&!confirm('Discard unposted register entries?')){$('coDate').value=renderedDate;return;}render();});$('coSearch').oninput=()=>action(renderFoods);$('coDish').onchange=renderService;$('coKind').onchange=()=>{$('coPrice').disabled=$('coKind').value!=='purchase';};$('coPost').onclick=()=>action(post);$('coUndo').onclick=()=>action(async()=>{if(hasDraft())throw Error('Save or clear pending stock register entries first');if(book&&confirm('Undo the most recently posted transaction? This changes stock history.')){await persist(undoTransaction(book));status('Last posted transaction removed.');}});$('coKitchenSave').onclick=()=>action(kitchen);$('coHistoryDate').onchange=()=>action(()=>{if(hasDraft()&&!confirm('Discard unposted register entries?'))return;if($('coHistoryDate').value){$('coDate').value=$('coHistoryDate').value;render();}});
 window.addEventListener('storage',e=>{if(e.key===OPS_KEY){action(()=>{if(hasDraft()){status('Ledger changed in another tab. Unposted inputs kept; copy them, clear and reopen before posting.');return;}const id=book?.programmeId;setBook(listOperationsBooks().find(x=>x.programmeId===id)||null);status('Operations ledger refreshed after another tab changed it.');});document.dispatchEvent(new CustomEvent('nutriplan:operations-changed',{detail:{programmeId:null}}));}});document.addEventListener('nutriplan:foods-changed',()=>action(renderFoods));
 $('coDate').value=today();$('coPrice').disabled=true;
 const consume=document.createElement('label'),consumeInput=document.createElement('input');
@@ -77,10 +89,10 @@ $('coServed').closest('label').after(consume);
 for(const key of EXTENDED_STOCK_KINDS){const o=document.createElement('option');o.value=key;o.textContent=key.replace('-', ' ');$('coKind').append(o);}
 action(()=>{library();render();});
 
-document.addEventListener('nutriplan:production-to-operations',e=>action(()=>{const x=e.detail;if(hasDraft())throw Error('Save or clear pending stock register entries before transferring kitchen measurements');document.querySelector('[data-view="calendarOperations"]')?.click();$('coDate').value=x.date;openCurrent(false);if(book?.programmeId!==x.programmeId||!day?.services.some(d=>d.slot===x.slot&&d.recipeId===x.recipeId))throw Error('Scheduled dish unavailable in current or historical plan');if((book.closedDays||[]).includes(x.date))throw Error('Reopen closed day before editing measurements');setTab('kitchen');$('coDish').value=dishKey(x.slot,x.recipeId);renderService();$('coCooked').value=x.cookedKg;status('Measured cooked weight copied. Review and Save; no actual stock or kitchen record has been posted.');}));
+document.addEventListener('nutriplan:production-to-operations',e=>action(()=>{if(childPortal)throw Error('Close the child-scoped panel before importing a general kitchen measurement');const x=e.detail;if(hasDraft())throw Error('Save or clear pending stock register entries before transferring kitchen measurements');document.querySelector('[data-view="calendarOperations"]')?.click();$('coDate').value=x.date;openCurrent(false);if(book?.programmeId!==x.programmeId||!day?.services.some(d=>d.slot===x.slot&&d.recipeId===x.recipeId))throw Error('Scheduled dish unavailable in current or historical plan');if((book.closedDays||[]).includes(x.date))throw Error('Reopen closed day before editing measurements');setTab('kitchen');$('coDish').value=dishKey(x.slot,x.recipeId);renderService();$('coCooked').value=x.cookedKg;status('Measured cooked weight copied. Review and Save; no actual stock or kitchen record has been posted.');}));
 
 function withSnapshot(b,date,r){if(!b||b.institutional||b.snapshots.some(s=>s.date===date)||!r?.days.includes(date))return b;return addSnapshot(b,captureOperationsDay(r,getUnifiedProgramme(),date));}
-function openCurrent(selectDate=true){const p=getUnifiedProgramme();if(!p?.groups?.length)throw Error('Calculate Population Planner first');currentMode=true;attachment=null;const stored=listOperationsBooks().find(b=>b.programmeId===p.id);if(selectDate&&(!$('coDate').value||$('coDate').value<p.start||$('coDate').value>p.end))$('coDate').value=calendarSelection().date||p.start;setBook(stored||newOperationsBook(p.id,p.name));}
+function openCurrent(selectDate=true){if(childPortal)throw Error('Population Planner is not available inside the child-scoped panel');const p=getUnifiedProgramme();if(!p?.groups?.length)throw Error('Calculate Population Planner first');currentMode=true;attachment=null;const stored=listOperationsBooks().find(b=>b.programmeId===p.id);if(stored&&operationsWorkspaceScope(stored)!=='general')throw Error('This ID belongs to untouched historical data. Start a new 5+ programme.');if(selectDate&&(!$('coDate').value||$('coDate').value<p.start||$('coDate').value>p.end))$('coDate').value=calendarSelection().date||p.start;setBook(stored||newScopedGeneralBook(p));}
 function hasDraft(){return [...$('coRegister').querySelectorAll('input')].some(el=>el.value.trim()!=='');}
 function setTab(v){tab=v;for(const b of $('coTabs').querySelectorAll('[data-co-tab]')){const active=b.dataset.coTab===v;b.classList.toggle('primary',active);b.setAttribute('aria-pressed',String(active));}for(const [k,id] of [['stock','coStockPanel'],['kitchen','coKitchenPanel'],['summary','coOutput']])$(id).classList.toggle('co-tab-hidden',v!==k);}
 function inputCell(i,k,disabled,label){return `<input type="number" step="any" min="0" max="1000000000" data-reg-index="${i}" data-reg-field="${k}" aria-label="${esc(label)}" ${disabled?'disabled':''} placeholder="—">`;}
@@ -92,19 +104,98 @@ async function saveRegister(close=false){if(currentMode&&regResult&&JSON.stringi
 function rangeDates(){const d=$('coDate').value,m=$('coRangeMode').value;const add=(x,n)=>new Date(Date.parse(x)+n*86400000).toISOString().slice(0,10);if(m==='custom')return [$('coRangeStart').value,$('coRangeEnd').value];if(m==='day')return [d,d];if(m==='week')return [d,add(d,6)];const first=d.slice(0,7)+'-01',next=new Date(Date.UTC(Number(d.slice(0,4)),Number(d.slice(5,7)),1)).toISOString().slice(0,10);return [first,add(next,-1)];}
 function renderRange(){if(!book)throw Error('Open ledger first');const [start,end]=rangeDates();$('coRangeStart').value=start;$('coRangeEnd').value=end;rangeResult=logisticsPeriod(book,start,end);$('coRangeStatus').textContent=`${start} – ${end} · ${rangeResult.closedCount}/${rangeResult.days} dates closed. Movement totals are posted subtotals; open or unrecorded dates are not confirmed zero.`;$('coRangeTable').innerHTML=table(['Food','Opening kg','Purchased posted kg','Issued posted kg','Raw waste posted kg','Closing posted kg','Known cost BDT','Confirmed cost BDT','Complete'],rangeResult.rows.map(r=>[r.name,fmt(r.openingKg),fmt(r.purchasedPostedKg),fmt(r.issuedPostedKg),fmt(r.wastePostedKg),fmt(r.closingPostedKg),fmt(r.knownCost),fmt(r.cost),r.complete?'Yes':'No']));$('coRangeCSV').disabled=bookSignature==='null';}
 $('coTabs').onclick=e=>{const b=e.target.closest('[data-co-tab]');if(b)setTab(b.dataset.coTab);};$('coRegister').oninput=renderRegisterPreview;$('coRegisterSave').onclick=()=>action(()=>saveRegister());$('coRegisterClose').onclick=()=>action(()=>saveRegister(true));$('coRegisterClear').onclick=()=>{if(confirm('Clear unsaved entries only?'))renderRegister();};$('coCurrent').onclick=()=>action(()=>{if(!hasDraft()||confirm('Discard unposted entries?'))openCurrent();});$('coRangeCalc').onclick=()=>action(renderRange);for(const id of ['coRangeMode','coRangeStart','coRangeEnd'])$(id).onchange=()=>{rangeResult=null;$('coRangeCSV').disabled=true;$('coRangeTable').replaceChildren();$('coRangeStatus').textContent='Calculate selected period.';};$('coRangeCSV').onclick=()=>action(()=>{fresh();if(!rangeResult)throw Error('Calculate selected period');const r=rangeResult;csv('operations-logistics-period.csv',['programme_id','start','end','days','closed_days','food_id','food','opening_kg','purchased_posted_kg','issued_posted_kg','waste_posted_kg','closing_posted_kg','known_cost_BDT','confirmed_cost_BDT','complete'],r.rows.map(x=>[book.programmeId,r.start,r.end,r.days,r.closedCount,x.code,x.name,x.openingKg,x.purchasedPostedKg,x.issuedPostedKg,x.wastePostedKg,x.closingPostedKg,x.knownCost,x.cost,x.complete]));});
-document.addEventListener('nutriplan:view-changed',e=>{if(e.detail==='calendarOperations')action(()=>{if(!hasDraft()){if(book?.institutional)render();else openCurrent();}else status('Unposted register entries retained; save or clear before refreshing.');});});
+document.addEventListener('nutriplan:before-view-change',e=>{
+ if(childPortal&&(pendingWrite||hasDraft())){
+  e.preventDefault();
+  status('Save or clear the unposted child stock register before leaving. / বের হওয়ার আগে সেভ না করা শিশু মজুত তথ্য সেভ বা পরিষ্কার করুন।');
+ }
+});
+document.addEventListener('nutriplan:view-changed',e=>{
+ if(childPortal&&e.detail!=='childNutrition')releaseChildOperationsPortal(childPortal,{show:e.detail==='calendarOperations'});
+ if(e.detail==='calendarOperations')action(()=>{if(!hasDraft()){if(book?.institutional)render();else openCurrent();}else status('Unposted register entries retained; save or clear before refreshing.');});
+});
+const portalHide=['coBooks','coOpen','coCurrent','coCapture','coRefreshPlan','coImportFile','coImport','coUndo','legacyChildArchiveMigration'];
+function releaseChildOperationsPortal(scope,{show=false}={}){
+ if(childPortal!==scope)return;
+ if(hasDraft()&&book?.programmeId===scope.programmeId){
+  // A pane repaint can detach the element before lifecycle callbacks. Hold
+  // exact unposted text in memory, never store it or expose it in General.
+  const fields=new Map([...$('coRegister').querySelectorAll('[data-reg-field]')].filter(x=>x.value!=='').map(x=>[JSON.stringify([regRows[Number(x.dataset.regIndex)]?.code,x.dataset.regField]),x.value]));
+  if(childDrafts.size>=4&&!childDrafts.has(scope.programmeId))childDrafts.delete(childDrafts.keys().next().value);
+  childDrafts.set(scope.programmeId,{date:$('coDate').value,bookSignature,fields});
+ }
+ childPortal=null;scope.observer.disconnect();attachment=null;
+ for(const [control,display] of scope.hidden)control.style.display=display;
+ scope.panel.classList.toggle('view',scope.wasView);
+ scope.panel.removeAttribute('data-child-scoped-operations');
+ // Its identity and handlers are unchanged; only one canonical panel exists.
+ scope.anchor.replaceWith(scope.panel);scope.panel.hidden=!show;
+ // The original view must not retain any child programme details after
+ // leaving scope, even if General has no configured current programme.
+ for(const key of ['coStockTable','coTransactionTable','coServiceTable','coHistoryTable','coRegister','coRegisterTotals','coRegisterError','coRegisterNotice','coRangeTable','coDish','coFood','coHistoryDate','coPlan','coDayStatus','coCost','coDishPlan'])
+  $(key)?.replaceChildren();
+ for(const key of ['coKg','coPrice','coNote','coSearch','coCooked','coServed','coConsumed','coUnserved','coPlate','coKitchenNote'])$(key).value='';
+ setBook(null);
+}
+export function releaseScopedChildProgrammeOperations(){if(childPortal)releaseChildOperationsPortal(childPortal);}
+export function mountChildProgrammeOperationsPortal(host,{programmeId,reviewAttachment=null,date=null}={}){
+ if(!host?.isConnected||host.closest('#calendarOperations')||!host.closest('#childNutrition:not([hidden])')||$('childNutritionApp').dataset.childMode!=='group')throw Error('Mount inside the active Child Nutrition Group-based workspace');
+ const b=listOperationsBooks().find(x=>x.programmeId===programmeId);
+ if(!childAccount(b))throw Error('Only a saved child-only programme or historical child archive can open here');
+ if(reviewAttachment&&reviewAttachment.programmeId!==programmeId)throw Error('The review belongs to a different programme');
+ if(hasDraft()||pendingWrite)throw Error('Clear existing unposted entries or wait for the active save before attaching a child programme');
+ if(childPortal)releaseChildOperationsPortal(childPortal);
+ const panel=$('calendarOperations'),anchor=document.createComment('Canonical Calendar Operations portal');
+ panel.before(anchor);
+ const elements=[...new Set(portalHide.map(id=>{const control=$(id);return control?.closest('label')??control;}).filter(Boolean))];
+ const hidden=elements.map(x=>[x,x.style.display]);
+ const wasView=panel.classList.contains('view');
+ const scope={programmeId,host,panel,anchor,hidden,wasView,observer:null};
+ scope.observer=new MutationObserver(()=>{if(!host.isConnected)releaseChildOperationsPortal(scope);});
+ childPortal=scope;
+ try{
+  for(const [control] of hidden)control.style.display='none';
+  panel.setAttribute('data-child-scoped-operations','');panel.hidden=false;
+  host.append(panel);
+  scope.observer.observe(document.body,{childList:true,subtree:true});
+  const pending=childDrafts.get(programmeId);
+  openInstitutionalOperations(programmeId,{reviewAttachment,date:date??(reviewAttachment?pending?.date:null),show:false});
+  if(pending&&reviewAttachment&&pending.bookSignature===bookSignature&&!readOnly()&&pending.date===$('coDate').value){
+   for(const el of $('coRegister').querySelectorAll('[data-reg-field]')){
+    const saved=pending.fields.get(JSON.stringify([regRows[Number(el.dataset.regIndex)]?.code,el.dataset.regField]));
+    if(saved!=null)el.value=saved;
+   }
+   childDrafts.delete(programmeId);renderRegisterPreview();
+   status('Unposted child register draft reopened in this tab. Review before saving.');
+  }
+ }catch(e){releaseChildOperationsPortal(scope);throw e;}
+ return {close:()=>releaseChildOperationsPortal(scope)};
+}
 
 // Entry points from approved Population programmes and historical migration.
 export function openInstitutionalOperations(programmeId,{reviewAttachment=null,date=null,show=true}={}){
+ if(show&&childPortal)releaseChildOperationsPortal(childPortal);
+ requirePortalScope(programmeId);
  if(hasDraft())throw Error('Save or clear unposted stock inputs before opening a different ledger');
  const b=listOperationsBooks().find(x=>x.programmeId===programmeId);
  if(!b?.institutional)throw Error('Institutional operations book not found');
+ if(!childPortal&&operationsWorkspaceScope(b)!=='general')throw Error('This saved book is outside the General workspace; use the appropriate Child Nutrition or historical export route');
  if(reviewAttachment&&reviewAttachment.programmeId!==programmeId)throw Error('Review belongs to a different inventory account');
  if(show)document.querySelector('[data-view="calendarOperations"]')?.click();
  currentMode=false;attachment=reviewAttachment;
  $('coDate').value=b.snapshots.some(s=>s.date===date)?date:b.snapshots.find(s=>s.date===today())?.date??b.snapshots[0].date;
  setBook(b);setTab('stock');status(b.institutional.kind==='migrated-child'?'Historical archive opened. Original child records unchanged.':'Institutional programme opened in canonical Calendar Operations.');
  return b;
+}
+export function listScopedOperationsBooks(scope,storage=globalThis.localStorage){
+ if(!['child','general','quarantine'].includes(scope))return [];
+ return listOperationsBooks(storage).filter(b=>operationsWorkspaceScope(b)===scope).map(b=>({programmeId:b.programmeId,name:b.name,kind:b.institutional?.kind??null}));
+}
+export function exportQuarantinedOperationsBook(programmeId,{confirmed=false,storage=globalThis.localStorage}={}){
+ if(confirmed!==true)throw Error('Confirm export of this sensitive full unencrypted local backup');
+ const b=listOperationsBooks(storage).find(x=>x.programmeId===programmeId&&operationsWorkspaceScope(x)==='quarantine');
+ if(!b)throw Error('This book is not available as quarantined historical data');
+ return JSON.stringify(b,null,2);
 }
 export function notifyInstitutionalOperationsChanged(programmeId){
  document.dispatchEvent(new CustomEvent('nutriplan:operations-changed',{detail:{programmeId}}));library();

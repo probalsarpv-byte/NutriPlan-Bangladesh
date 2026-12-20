@@ -42,6 +42,10 @@ test('mobile child group menu actual module uses local exact food choices withou
    await p.getByRole('button',{name:'Add group',exact:true}).click();
   }
   await addGroup('6-8',3,'yes');await addGroup('24-35',2);
+  await p.getByRole('button',{name:'Show example menus by age group',exact:true}).click();
+  const examples=p.locator('[data-child-group-protocol-examples]');
+  assert.equal(await examples.locator('table').count(),2);
+  await examples.getByText('Preparation for this age',{exact:true}).first().waitFor();
   await p.getByLabel('Start date',{exact:true}).fill('2026-12-26');
   async function addDish(group,grams,texture,day=1,src='food:01_0037'){
    await p.getByLabel('Group',{exact:true}).selectOption(group);
@@ -60,6 +64,14 @@ test('mobile child group menu actual module uses local exact food choices withou
   await p.getByRole('heading',{name:'Group meal plan · preview only',exact:true}).waitFor();
   await p.getByRole('heading',{name:'2027-01-01',exact:true}).waitFor();
   await p.getByRole('cell',{name:'150',exact:true}).waitFor();await p.getByRole('cell',{name:'160',exact:true}).waitFor();
+  await p.getByRole('button',{name:'Production',exact:true}).click();
+  await p.getByRole('heading',{name:'Planned production by dish',exact:true}).waitFor();
+  await p.getByRole('cell',{name:'0.31',exact:true}).waitFor();
+  await p.getByRole('button',{name:'Procurement',exact:true}).click();
+  await p.getByRole('heading',{name:'Planned procurement · all entered dates',exact:true}).waitFor();
+  await p.getByRole('cell',{name:'01_0037',exact:true}).waitFor();
+  assert.equal(await p.getByRole('button',{name:'Review and open shared child operations',exact:true}).count(),0);
+  assert.equal(await p.getByRole('button',{name:'Open child programme operations',exact:true}).isDisabled(),true);
   await p.getByLabel('Start date',{exact:true}).fill('2026-12-27');
   await p.getByText('Plan changed. Calculate again.',{exact:true}).waitFor();
   assert.equal(await p.getByRole('checkbox',{name:/^I checked distinct counts/}).isChecked(),false);

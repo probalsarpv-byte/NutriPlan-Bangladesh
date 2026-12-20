@@ -34,7 +34,7 @@ test('canonical operations real entry, exact review after reload, and non-destru
    const [
     {dhakaDateISO},{childRecipeReviewSignature,previewChildProgramme,reviewChildProgramme},
     {mountLegacyChildArchiveMigration,transferReviewedInstitutionalOperations,reopenReviewedInstitutionalOperations,getInstitutionalReviewPlan},
-    {captureChildProgrammeArchive},{newOperationsBook},{storeOperationsBook}, {openInstitutionalOperations}
+    {captureChildProgrammeArchive},{newOperationsBook},{storeOperationsBook}, {mountChildProgrammeOperationsPortal}
    ]=await Promise.all(['completion-core.js','child-programme-adapter.js','child-unified-operations-ui.js','child-persistence-core.js',
     'calendar-operations-core.js','calendar-operations-store.js','calendar-operations-ui.js'].map(f=>import('./'+f)));
    const [foodState,profiles]=await Promise.all(['fct-2013.json','retention-factors.json'].map(f=>fetch('./data/'+f).then(r=>r.json())));
@@ -47,21 +47,32 @@ test('canonical operations real entry, exact review after reload, and non-destru
     meals:[{date,slot:'snack',dishes:[{recipeId:'r',allocations:[{cohortId:'a',mode:'reviewed-grams',grams:50,review:details}],buffer:0}]}]};
    const reviewed=reviewChildProgramme(foodState,profiles,plan,previewChildProgramme(foodState,profiles,plan),{confirmed:true});
    const input={foodState,profiles,plan,reviewed,source},opts={confirmed:true,verifyCurrent:()=>window.reviewIsFresh!==false};
+   if(location.hash!=='#child-nutrition-group'){
+    location.hash='#child-nutrition-group';
+    await new Promise((res,rej)=>{const timer=setTimeout(()=>rej(Error('Child Group route did not activate')),5000);document.addEventListener('nutriplan:view-changed',()=>{clearTimeout(timer);res();},{once:true});});
+   }
+   let portal=document.getElementById('ops-fixture-child-portal');
+   if(!portal){portal=document.createElement('div');portal.id='ops-fixture-child-portal';document.getElementById('childNutrition').append(portal);}
    if(mode==='migrate'){
     const archive=captureChildProgrammeArchive(reviewed,{confirmed:true});window.originalFixture=JSON.stringify(archive);
-    const host=document.createElement('div');host.id='legacy-fixture';document.querySelector('#calendarOperations').append(host);
-    await mountLegacyChildArchiveMigration(host,{ledger:{list:async()=>[{programmeId:id,dates:[date],capturedAt:archive.capturedAt}],get:async()=>archive}});
+    const host=document.createElement('div');host.id='legacy-fixture';document.querySelector('#childNutrition').append(host);
+    await mountLegacyChildArchiveMigration(host,{onOpen:programmeId=>mountChildProgrammeOperationsPortal(portal,{programmeId}),ledger:{list:async()=>[{programmeId:id,dates:[date],capturedAt:archive.capturedAt}],get:async()=>archive}});
     return;
    }
-   if(mode==='history'){openInstitutionalOperations(id);return;}
-   if(mode==='reattach'){await reopenReviewedInstitutionalOperations(input,opts);return;}
-   storeOperationsBook(newOperationsBook('adult_unrelated','Unrelated adult programme'));
-   await transferReviewedInstitutionalOperations(input,opts);
+   if(mode==='history'){mountChildProgrammeOperationsPortal(portal,{programmeId:id});return;}
+   if(mode==='reattach'){const attached=await reopenReviewedInstitutionalOperations(input,{...opts,open:false});mountChildProgrammeOperationsPortal(portal,{programmeId:id,reviewAttachment:attached.attachment});return;}
+   storeOperationsBook({...newOperationsBook('adult_unrelated','Unrelated adult programme'),generalScope:{kind:'general-5plus-v1',minAgeYears:19,maxAgeYears:70}});
+   const attached=await transferReviewedInstitutionalOperations(input,{...opts,open:false});mountChildProgrammeOperationsPortal(portal,{programmeId:id,reviewAttachment:attached.attachment});
   };
   await page.evaluate(procure,'start');
   const panel=page.locator('#calendarOperations');
   await panel.getByText('Institutional programme opened in canonical Calendar Operations.',{exact:true}).waitFor();
   assert.equal(await panel.locator('#coSource').innerText().then(s=>s.includes('child_canonical_demo')),true);
+  assert.match(page.url(),/#child-nutrition-group$/);
+  assert.equal(await page.locator('#ops-fixture-child-portal #calendarOperations').count(),1);
+  assert.equal(await panel.locator('#coBooks').isVisible(),false);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('nutriplan-calendar-operations-v085')).find(x=>x.programmeId==='child_canonical_demo').transactions.length),0);
+  await panel.locator('[data-reg-field=opening]').first().waitFor().catch(async e=>{console.log('register',await panel.locator('#coRegisterNotice').innerText(),await panel.locator('#coSource').innerText(),await panel.locator('#coDate').inputValue());throw e;});
   await panel.locator('[data-reg-field=opening]').first().fill('0');
   await panel.locator('[data-reg-field=purchase]').first().fill('1');
   await panel.locator('#coRegisterSave').click();
@@ -69,6 +80,13 @@ test('canonical operations real entry, exact review after reload, and non-destru
   let records=await page.evaluate(()=>JSON.parse(localStorage.getItem('nutriplan-calendar-operations-v085')));
   assert.equal(records.find(b=>b.programmeId==='adult_unrelated').transactions.length,0);
   assert.equal(records.find(b=>b.programmeId==='child_canonical_demo').transactions.length,2);
+  await page.evaluate(()=>document.querySelector('[data-view="calendarOperations"]').click());
+  await panel.waitFor({state:'visible'});
+  assert.match(page.url(),/#view=calendarOperations$/);
+  assert.equal(await page.locator('#ops-fixture-child-portal #calendarOperations').count(),0);
+  assert.equal(await panel.locator('#coBooks option[value="child_canonical_demo"]').count(),0);
+  assert.equal(await panel.locator('#coBooks option[value="adult_unrelated"]').count(),1);
+  assert.doesNotMatch(await panel.innerText(),/child_canonical_demo/);
   await page.reload();await panel.locator('#coBooks').waitFor({state:'attached'});
   await page.evaluate(procure,'history');
   assert.equal(await panel.locator('#coRegisterSave').isDisabled(),true);

@@ -7,7 +7,7 @@ import {childToday} from './child-age-core.js';
 import {MEALS} from './unified-menu-core.js';
 import {childRecipeReviewSignature} from './child-programme-adapter.js';
 import {collectMixedRegistryCohorts,previewMixedProgramme,reviewMixedProgramme,mixedProcurement,
- compareMixedPreparations,readReviewedMixedProgramme,readReviewedMixedProgrammePlan,readReviewedMixedProgrammeSource,mixedChildStage,MIXED_PROGRAMME_SCHEMA} from './mixed-programme-core.js';
+ compareMixedPreparations,readReviewedMixedProgramme,readReviewedMixedProgrammePlan,readReviewedMixedProgrammeSource,mixedChildStage,MIXED_PROGRAMME_SCHEMA,mixedCohortAllowed,MIXED_COHORT_POLICIES} from './mixed-programme-core.js';
 const E=(tag,word=null,attrs={})=>{const x=document.createElement(tag);if(word!=null)x.textContent=word;for(const [k,v] of Object.entries(attrs))if(v!=null)x.setAttribute(k,String(v));return x;};
 const plus=(x,...children)=>{x.append(...children);return x;};
 const input=(name,type='text',attr={})=>E('input',null,{name,type,...attr});
@@ -39,10 +39,12 @@ const defaultProviders={getFoodState,getRecipeProfiles,getRecipeLibrary,areSaved
  getInstitutionalReviewPlan:async id=>(await import('./child-unified-operations-ui.js')).getInstitutionalReviewPlan(id),
  loadGuide:async()=>{const r=await fetch('./data/guidelines-2025.json');if(!r.ok)throw Error('Guideline references are unavailable');return r.json();}};
 let lastMount=null;
-/** Mount on the Meal Planner route. On transfer use the supplied callback, never a legacy auto-save.
+/** Mount with the explicit cohort policy of the active route. On transfer use the supplied callback, never a legacy auto-save.
  * When no integration callback is available, an explicit DOM event is emitted;
  * the UI reports the authorised handoff or lack of a registered receiver. */
-export function mountMixedProgramme(host,{lang=document.documentElement.lang,providers=defaultProviders,onReviewedTransfer=null}={}){
+export function mountMixedProgramme(host,{lang=document.documentElement.lang,providers=defaultProviders,onReviewedTransfer=null,cohortPolicy='child-workspace'}={}){
+ if(!MIXED_COHORT_POLICIES.includes(cohortPolicy))throw Error('Invalid mixed cohort policy');
+ const adults=cohortPolicy==='adult-only',underFive=cohortPolicy==='under-five-only';
  providers={...defaultProviders,...providers};
  const state={cohorts:[],meals:[],recipes:new Map(),registry:null,current:null,previous:null,id:uuid(),name:'',guide:null,restored:false,distinct:false};
  lastMount=state;
@@ -56,9 +58,9 @@ export function mountMixedProgramme(host,{lang=document.documentElement.lang,pro
  };
  const cohortNames={child:t('Child','শিশু'),general:t('General adult profile','সাধারণ প্রাপ্তবয়স্ক'),adult:t('Adult','প্রাপ্তবয়স্ক'),
   maternal:t('Pregnancy or lactation','গর্ভাবস্থা বা স্তন্যদান'),'older-adult':t('Older adult','বয়স্ক'),mixed:t('Mixed adult profile','মিশ্র প্রাপ্তবয়স্ক')};
- const headings=Object.entries(cohortNames);
+ const headings=Object.entries(cohortNames).filter(([key])=>adults?key!=='child':underFive?key==='child':true);
  const say=E('p',null,{role:'status','aria-live':'polite'}),controls=E('div'),report=E('div');
- host.replaceChildren(E('h2',t('Mixed-cohort meal planning','মিশ্র দলের খাবার পরিকল্পনা')),E('p',t(
+ host.replaceChildren(E('h2',adults?t('Adult-cohort meal planning','প্রাপ্তবয়স্ক দলের খাবার পরিকল্পনা'):underFive?t('Child group meal planning','শিশু দলের খাবার পরিকল্পনা'):t('Mixed-cohort meal planning','মিশ্র দলের খাবার পরিকল্পনা')),E('p',t(
   'Use separate age and life-stage requirements. The recipes, portions and stock estimates are models, not clinical clearance or observed intake. Do not enter names or identifying information.',
   'বয়স ও জীবনের ধাপের রেফারেন্স আলাদা। রেসিপি, পরিবেশন ও মজুতের পরিমাণ হিসাবমাত্র; চিকিৎসাগত ছাড়পত্র বা প্রকৃত খাওয়ার মাপ নয়। নাম বা পরিচয় শনাক্ত করার মতো তথ্য লিখবেন না।')),say,controls,report);
  const sayText=s=>{if(alive)say.textContent=s;};
@@ -130,6 +132,8 @@ export function mountMixedProgramme(host,{lang=document.documentElement.lang,pro
    const name=first(data,'name').trim(),sx=first(data,'sex'),ms=first(data,'maternal');
    if(!name||!Number.isSafeInteger(count)||count<=0||!Number.isSafeInteger(lo)||!Number.isSafeInteger(hi)||lo<0||lo>hi)
     throw Error(t('Enter cohort name, a valid age range and headcount.','দলের নাম, বয়সসীমা ও সদস্যসংখ্যা দিন।'));
+   if(adults&&!mixedCohortAllowed({type,age:{min:lo,max:hi,unit}},cohortPolicy))throw Error(t('Child cohorts belong in Child Nutrition.','শিশুদের দল শিশু পুষ্টি অংশে যোগ করুন।'));
+   if(underFive&&!mixedCohortAllowed({type,age:{min:lo,max:hi,unit}},cohortPolicy))throw Error(t('Select a child cohort under five years.','পাঁচ বছরের কম বয়সী শিশুদের দল বাছুন।'));
    const min=unit==='months'?lo:lo*12,max=unit==='months'?hi:hi*12+11;
    if(child?(max>=216||mixedChildStage(min)!==mixedChildStage(max)):unit!=='years'||lo<18||hi>120)throw Error(t('Choose one child feeding stage, or completed adult years.','একটি শিশু খাওয়ানোর ধাপ অথবা প্রাপ্তবয়স্কদের পূর্ণ বয়স বেছে নিন।'));
    if(type==='maternal'&&(sx!=='F'||ms==='base'))throw Error(t('Select female and a maternal stage.','নারী ও মাতৃত্বের ধাপ বাছুন।'));
@@ -144,13 +148,13 @@ export function mountMixedProgramme(host,{lang=document.documentElement.lang,pro
    sayText(t('Cohort added to this draft.','এই খসড়ায় দল যোগ হয়েছে।'));invalidate();redraw();
   }));
   const g=grid(), add=(a,b)=>appendField(g,a,b);
-  add(t('Cohort type','দলের ধরন'),select('type',headings,'child'));add(t('Cohort label (no names)','দলের নাম (কারও ব্যক্তিগত নাম নয়)'),input('name','text',{required:'',maxlength:100}));
+  add(t('Cohort type','দলের ধরন'),select('type',headings,adults?'general':'child'));add(t('Cohort label (no names)','দলের নাম (কারও ব্যক্তিগত নাম নয়)'),input('name','text',{required:'',maxlength:100}));
   add(t('Headcount','সদস্যসংখ্যা'),input('count','number',{required:'',min:1,max:1e7,step:1}));
-  add(t('Minimum completed age','সর্বনিম্ন পূর্ণ বয়স'),input('minAge','number',{required:'',min:0,step:1}));
-  add(t('Maximum completed age','সর্বোচ্চ পূর্ণ বয়স'),input('maxAge','number',{required:'',min:0,step:1}));
-  add(t('Age unit','বয়সের একক'),select('unit',[['months',t('Months','মাস')],['years',t('Years','বছর')]],'months'));
-  add(t('Reference sex','রেফারেন্সে লিঙ্গ'),select('sex',sex,'mixed'));add(t('Feeding status (children)','বুকের দুধের অবস্থা (শিশু)'),select('breastfeeding',feeding,'unknown'));
-  add(t('Maternal stage (if applicable)','মাতৃত্বের ধাপ (প্রযোজ্য হলে)'),select('maternal',stage,'base'));
+  add(t('Minimum completed age','সর্বনিম্ন পূর্ণ বয়স'),input('minAge','number',{required:'',min:adults?18:0,step:1}));
+  add(t('Maximum completed age','সর্বোচ্চ পূর্ণ বয়স'),input('maxAge','number',{required:'',min:adults?18:0,step:1}));
+  add(t('Age unit','বয়সের একক'),select('unit',adults?[['years',t('Years','বছর')]]:[['months',t('Months','মাস')],['years',t('Years','বছর')]],adults?'years':'months'));
+  add(t('Reference sex','রেফারেন্সে লিঙ্গ'),select('sex',adults?sex.filter(([k])=>k!=='unknown'):sex,'mixed'));if(!adults)add(t('Feeding status (children)','বুকের দুধের অবস্থা (শিশু)'),select('breastfeeding',feeding,'unknown'));
+  if(!underFive)add(t('Maternal stage (if applicable)','মাতৃত্বের ধাপ (প্রযোজ্য হলে)'),select('maternal',stage,'base'));
   add(t('Coverage scope','পরিকল্পনার পরিধি'),select('coverage',cover,'selected-meals'));
   add(t('Optional exact age:sex:count strata, comma separated','সুনির্দিষ্ট বয়স:লিঙ্গ:সংখ্যা, কমা দিয়ে (ঐচ্ছিক)'),input('split','text',{placeholder:'18:F:12, 18:M:8'}));
   add(t('Restricted canonical food IDs, comma separated','বাদ দেওয়া খাবারের মূল ID, কমা দিয়ে'),input('restricted'));
@@ -158,15 +162,19 @@ export function mountMixedProgramme(host,{lang=document.documentElement.lang,pro
   add(t('Assumptions, comma separated (no names)','অনুমান, কমা দিয়ে (কারও নাম নয়)'),input('assumptions'));
   f.append(g,btn(t('Add direct cohort','সরাসরি দল যোগ করুন'),null,'submit'));p.append(f);
   const registryFrom=input('registryFrom','date',{value:childToday(),max:childToday()});
-  p.append(field(t('Screening period start','স্ক্রিনিং শুরুর দিন'),registryFrom),btn(t('Read screened cohort totals','স্ক্রিনিং থেকে দলের মোট সংখ্যা নিন'),e=>run(async()=>{
+  if(!adults)p.append(field(t('Screening period start','স্ক্রিনিং শুরুর দিন'),registryFrom),btn(t('Read screened cohort totals','স্ক্রিনিং থেকে দলের মোট সংখ্যা নিন'),e=>run(async()=>{
    const db=await providers.openChildStore();let snapshot;
    try{snapshot=await db.read();}finally{db.close();}
    const today=childToday(),reg=collectMixedRegistryCohorts({snapshot,from:registryFrom.value,to:today,tables:await providers.loadChildAnthroReferences(),language:lang,today});
    if(!alive)return;
    if(state.meals.length)throw Error(t('Remove drafted meals before rebuilding registry cohorts.','স্ক্রিনিং দল আবার তৈরির আগে বেলার খসড়া সরান।'));
-   state.registry=reg;state.cohorts=[...state.cohorts.filter(g=>g.source!=='screened-registry'),...reg.groups];
-   sayText(t('Assessed / held: ','মূল্যায়িত / পরিকল্পনার বাইরে: ')+reg.assessed+' / '+reg.held);invalidate();redraw();
-  },e)),btn(t('Use saved adult/maternal Population groups','Population-এর সেভ করা প্রাপ্তবয়স্ক বা মাতৃত্বকালীন দল নিন'),e=>run(async()=>{
+   const allowed=reg.groups.filter(g=>mixedCohortAllowed(g,cohortPolicy));
+   const ageExcluded=reg.groups.filter(g=>!mixedCohortAllowed(g,cohortPolicy)).reduce((sum,g)=>sum+g.count,0);
+   state.registry=reg;state.cohorts=[...state.cohorts.filter(g=>g.source!=='screened-registry'),...allowed];
+   sayText(t('Assessed / held: ','মূল্যায়িত / পরিকল্পনার বাইরে: ')+reg.assessed+' / '+reg.held+
+    (ageExcluded?t('; outside this age scope: ','; এই বয়সসীমার বাইরে: ')+ageExcluded:''));invalidate();redraw();
+  },e)));
+  if(!underFive)p.append(btn(t('Use saved adult/maternal Population groups','Population-এর সেভ করা প্রাপ্তবয়স্ক বা মাতৃত্বকালীন দল নিন'),e=>run(async()=>{
    const {config}=providers.fixedPopulationForRecipe(),selected=config.groups.filter(g=>g.minAge>=18);
    if(!selected.length)throw Error(t('Save an adult or maternal Population group first.','আগে Population-এ প্রাপ্তবয়স্ক বা মাতৃত্বকালীন দল সেভ করুন।'));
    if(state.meals.length)throw Error(t('Remove drafted meals before importing groups.','দল আনার আগে বেলার খসড়া সরান।'));
@@ -185,7 +193,8 @@ export function mountMixedProgramme(host,{lang=document.documentElement.lang,pro
  }
  function makeDraft(){
   const p=box(t('2. Preparation and servings','২. প্রস্তুতি ও পরিবেশন'));
-  if(!state.cohorts.some(g=>g.type==='child'))return plus(p,note(t('Add at least one child cohort; adult/maternal groups are optional.','অন্তত একটি শিশু দল যোগ করুন; প্রাপ্তবয়স্ক বা মাতৃত্বকালীন দল ঐচ্ছিক।')));
+  if(adults&&!state.cohorts.length)return plus(p,note(t('Add an adult cohort before drafting meals.','বেলার খসড়া তৈরির আগে প্রাপ্তবয়স্কদের দল যোগ করুন।')));
+  if(!adults&&!state.cohorts.some(g=>g.type==='child'))return plus(p,note(underFive?t('Add at least one child cohort from birth through 59 completed months.','জন্ম থেকে ৫৯ পূর্ণ মাস বয়সের অন্তত একটি শিশু দল যোগ করুন।'):t('Add at least one child cohort; adult/maternal groups are optional.','অন্তত একটি শিশু দল যোগ করুন; প্রাপ্তবয়স্ক বা মাতৃত্বকালীন দল ঐচ্ছিক।')));
   const lib=providers.getRecipeLibrary(),choices=[['',t('Choose a recipe','একটি রেসিপি বাছুন')],...lib.map(r=>[r.id,r.recipe.name])];
   if(!lib.length)return plus(p,note(t('Save canonical recipes in Recipe Studio, then return or refresh the recipe list.','রেসিপি স্টুডিওতে রেসিপি সেভ করে ফিরে আসুন বা তালিকা আবার পড়ুন।')),btn(t('Refresh saved recipes','সেভ করা রেসিপি আবার পড়ুন'),()=>redraw()));
   const strategy=select('strategy',Object.entries(modeNames),'portion'), panel=E('div'), y=childToday();
@@ -291,7 +300,7 @@ export function mountMixedProgramme(host,{lang=document.documentElement.lang,pro
    try{snapshot=await db.read();}finally{db.close();}
    if(snapshot.revision!==state.registry.revision||state.registry.to!==today)throw Error(t('Registry date or records changed. Rebuild and review the screened cohorts.','রেজিস্ট্রির দিন বা রেকর্ড বদলেছে। দল নতুন করে তৈরি ও যাচাই করুন।'));
   }
-  return {foodState:providers.getFoodState(),profiles:providers.getRecipeProfiles(),guide:state.guide,registry:state.registry,today,
+  return {foodState:providers.getFoodState(),profiles:providers.getRecipeProfiles(),guide:state.guide,registry:state.registry,today,cohortPolicy,
    plan:{kind:'mixed-programme',schema:MIXED_PROGRAMME_SCHEMA,id:state.id,name:state.name,distinctMembershipReviewed:state.distinct,
     cohorts:state.cohorts,meals:state.meals.map(m=>m.data),recipes:selected,referenceOnly:!state.meals.length},
    authorizeChild:x=>proofAllowed(evaluate,marks.get([x.date,x.slot,x.cohortId].join('|')),x),
@@ -362,10 +371,10 @@ export function mountMixedProgramme(host,{lang=document.documentElement.lang,pro
   confirmPanel.append(btn(t('Confirm and transfer reviewed plan','যাচাইকৃত পরিকল্পনা নিশ্চিত করে পাঠান'),e=>run(async()=>{
    if(state.current!==out||!approve.checked||out.unresolved.length&&!misses.checked)throw Error(t('Explicit review of this exact preview is required.','এই নির্দিষ্ট হিসাব স্পষ্টভাবে যাচাই করুন।'));
    const approved=reviewMixedProgramme(await currentOpts(),out,{confirmed:true,acknowledgeUnresolved:misses.checked});
-   const reviewed=readReviewedMixedProgramme(approved),plan=readReviewedMixedProgrammePlan(reviewed),source=readReviewedMixedProgrammeSource(reviewed);
+   const reviewed=readReviewedMixedProgramme(approved,{cohortPolicy}),plan=readReviewedMixedProgrammePlan(reviewed,{cohortPolicy}),source=readReviewedMixedProgrammeSource(reviewed,{cohortPolicy});
    const verifyCurrent=async()=>{try{if(!alive||state.current!==out)return false; reviewMixedProgramme(await currentOpts(),out,{confirmed:true,acknowledgeUnresolved:misses.checked});return true;}catch{return false;}};
-   if(onReviewedTransfer){await onReviewedTransfer(reviewed,{plan,source,verifyCurrent});sayText(t('Reviewed plan transferred without posting stock.','পর্যালোচিত পরিকল্পনা পাঠানো হয়েছে; মজুত লেনদেন হয়নি।'));return;}
-   let result;const ev=new CustomEvent('nutriplan:mixed-programme-reviewed',{cancelable:true,detail:{reviewed,plan,source,verifyCurrent,accept:p=>{result=p;}}});
+   if(onReviewedTransfer){await onReviewedTransfer(reviewed,{plan,source,verifyCurrent,cohortPolicy});sayText(t('Reviewed plan transferred without posting stock.','পর্যালোচিত পরিকল্পনা পাঠানো হয়েছে; মজুত লেনদেন হয়নি।'));return;}
+   let result;const ev=new CustomEvent('nutriplan:mixed-programme-reviewed',{cancelable:true,detail:{reviewed,plan,source,verifyCurrent,cohortPolicy,accept:p=>{result=p;}}});
    document.dispatchEvent(ev);
    if(result!==undefined){await result;sayText(t('Reviewed plan transferred without posting stock.','পর্যালোচিত পরিকল্পনা পাঠানো হয়েছে; মজুত লেনদেন হয়নি।'));}
    else sayText(t('Plan reviewed in this session. No Calendar destination is connected; no data saved.','পরিকল্পনা এই সেশনে যাচাই হয়েছে। ক্যালেন্ডার গন্তব্য যুক্ত নেই; কিছু সেভ হয়নি।'));
@@ -378,14 +387,23 @@ export function mountMixedProgramme(host,{lang=document.documentElement.lang,pro
   report.replaceChildren(p);
  }
  function reopenPanel(){
-  const p=box(t('Saved mixed programme review','সেভ করা মিশ্র কর্মসূচি যাচাই')), code=input('programmeId','text',{maxlength:90});
-  p.append(note(t('Use the programme ID from Calendar Operations. Saved quantities are never authority to plan or post; recheck sources and repeat child review. Existing actuals are untouched.',
+  const p=box(t('Saved mixed programme review','সেভ করা মিশ্র কর্মসূচি যাচাই')), code=input('programmeId','text',{maxlength:90}),historical=E('div');
+  p.append(note(adults?t('Use the programme ID from Calendar Operations. Recheck current sources and quantities; historical actuals are unchanged.','ক্যালেন্ডার থেকে কর্মসূচির আইডি নিন। বর্তমান উৎস ও পরিমাণ আবার যাচাই করুন। আগে নথিভুক্ত বাস্তব মাপ বদলাবে না।'):t('Use the programme ID from Calendar Operations. Saved quantities are never authority to plan or post; recheck sources and repeat child review. Existing actuals are untouched.',
    'ক্যালেন্ডার থেকে কর্মসূচি আইডি নিন। সেভ করা পরিমাণ দিয়ে আবার পরিকল্পনা বা মজুত নথিভুক্ত হবে না; বর্তমান উৎস ও শিশুর জন্য আবার যাচাই করুন। আগের বাস্তব মাপ বদলাবে না।')),
    field(t('Reviewed programme ID','পর্যালোচিত কর্মসূচির আইডি'),code),btn(t('Open saved aggregate draft','সেভ করা সমষ্টিগত খসড়া খুলুন'),e=>run(async()=>{
      const id=code.value.trim();if(!/^mixed_[A-Za-z0-9_-]{1,75}$/.test(id))throw Error(t('Enter the exact mixed programme ID.','মিশ্র কর্মসূচির সঠিক আইডি দিন।'));
-     if((state.cohorts.length||state.meals.length)&&!confirm(t('Replace this unsaved draft?','সেভ না হওয়া খসড়াটি বদলাবেন?')))return;
      const record=await providers.getInstitutionalReviewPlan(id),p=record?.plan,today=childToday();
      if(record?.kind!=='mixed'||p?.id!==id||!Array.isArray(p.cohorts)||!Array.isArray(p.meals)||!Array.isArray(p.recipes))throw Error(t('No saved mixed aggregate plan for this ID.','এই আইডিতে সেভ করা মিশ্র সমষ্টিগত পরিকল্পনা নেই।'));
+     if((adults||underFive)&&!p.cohorts.every(g=>mixedCohortAllowed(g,cohortPolicy))){
+      historical.replaceChildren(E('p',adults?t('This historic programme is outside General Meal Planner. Its original is unchanged. Open Child Nutrition for archive records.',
+       'এই পুরোনো কর্মসূচি সাধারণ মিল প্ল্যানারের বাইরে। মূল রেকর্ড অক্ষত আছে; পুরোনো নথির জন্য শিশু পুষ্টি খুলুন।'):
+       t('Saved historical mixed programme · read only. Its original remains unchanged.',
+       'পুরোনো মিশ্র কর্মসূচি · শুধু দেখার জন্য। মূল রেকর্ড অপরিবর্তিত আছে।')));
+      if(!adults)historical.append(tbl([t('Cohort','দল'),t('Count','সংখ্যা')],p.cohorts.map(g=>[g.label,tx(g.count)])));
+      return;
+     }
+     if((state.cohorts.length||state.meals.length)&&!confirm(t('Replace this unsaved draft?','সেভ না হওয়া খসড়াটি বদলাবেন?')))return;
+     historical.replaceChildren();
      let reg=null;
      if(p.cohorts.some(g=>g.source==='screened-registry')){
       const db=await providers.openChildStore();let snapshot;
@@ -408,7 +426,7 @@ export function mountMixedProgramme(host,{lang=document.documentElement.lang,pro
      state.recipes=new Map(p.recipes.map(r=>[r.id,r.recipe]));state.distinct=false;state.previous=null;invalidate();redraw();
      sayText(t('Saved draft re-opened. Repeat the ingredient and serving checks below; no operations were changed.','সেভ করা খসড়া খোলা হয়েছে। নিচে উপকরণ ও পরিবেশন আবার যাচাই করুন; কোনো বাস্তব হিসাব বদলায়নি।'));
    },e)));
-  p.append(note(t('Current programme ID: ','চলতি কর্মসূচির আইডি: ')+state.id));
+  p.append(historical,note(t('Current programme ID: ','চলতি কর্মসূচির আইডি: ')+state.id));
   if(state.restored){
    p.append(btn(t('Use this aggregate draft as a new programme','এই সমষ্টিগত খসড়া দিয়ে নতুন কর্মসূচি তৈরি করুন'),()=>{
     state.id=uuid();state.restored=false;invalidate();redraw();sayText(t('New account ID created for this draft. No older records changed.','খসড়ার নতুন কর্মসূচি আইডি হয়েছে। আগের রেকর্ড বদলায়নি।'));

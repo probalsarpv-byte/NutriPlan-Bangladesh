@@ -1,31 +1,20 @@
-import {mountChildGuidelineLibrary} from './child-guideline-library-ui.js';
-import {mountLegacyChildArchiveMigration,transferReviewedInstitutionalOperations} from './child-unified-operations-ui.js';
+import {transferReviewedInstitutionalOperations} from './child-unified-operations-ui.js';
 import {readReviewedMixedProgramme,readReviewedMixedProgrammePlan} from './mixed-programme-core.js';
 import {mountMixedProgramme} from './mixed-programme-ui.js';
 const locale=()=>document.documentElement.lang==='bn'?'bn':'en';
-const place=(id,parent)=>{let e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id;e.setAttribute('data-no-translate','');parent.append(e);}return e;};
-const target=id=>document.getElementById(id);
-let mixedReady=false, archiveLang='';
-function mount(view,{force=false}={}){
- if(view==='mealPlanner'){
-  const parent=target('mealPlanner');if(!parent)return;
-  if(!mixedReady){
-   mountMixedProgramme(place('mixedPopulationWorkspace',parent),{lang:locale(),onReviewedTransfer:(reviewed,{plan,source,verifyCurrent})=>
-    transferReviewedInstitutionalOperations({kind:'mixed',plan,reviewed,source,
-     readReviewed:readReviewedMixedProgramme,readReviewedPlan:readReviewedMixedProgrammePlan},
-     {confirmed:true,verifyCurrent,open:true})});
-   mixedReady=true;
-  }
- }
- if(view==='recipe'){
-  const parent=target('recipe');if(parent)mountChildGuidelineLibrary(place('canonicalChildRecipeSources',parent),{lang:locale()});
- }
- if(view==='calendarOperations'){
-  const parent=target('calendarOperations');if(parent&&(force||locale()!==archiveLang)){
-   archiveLang=locale();const panel=place('legacyChildArchiveMigration',parent);void mountLegacyChildArchiveMigration(panel,{lang:locale()});
-  }
- }
+const policy={cohortPolicy:'adult-only'};
+let mountedLanguage=null;
+function mountAdultProgramme(){
+ const target=document.getElementById('mealPlanner');
+ if(!target||target.hidden||mountedLanguage===locale())return;
+ let host=document.getElementById('mixedPopulationWorkspace');
+ if(!host){host=document.createElement('div');host.id='mixedPopulationWorkspace';host.setAttribute('data-no-translate','');target.append(host);}
+ mountMixedProgramme(host,{lang:locale(),...policy,onReviewedTransfer:(reviewed,{plan,source,verifyCurrent})=>
+  transferReviewedInstitutionalOperations({kind:'mixed',plan,reviewed,source,
+   readReviewed:value=>readReviewedMixedProgramme(value,policy),readReviewedPlan:value=>readReviewedMixedProgrammePlan(value,policy)},
+   {confirmed:true,verifyCurrent,open:true})});
+ mountedLanguage=locale();
 }
-document.addEventListener('nutriplan:view-changed',e=>mount(e.detail,{force:e.detail==='calendarOperations'}));
-document.addEventListener('nutriplan:language-changed',()=>{const open=document.querySelector('.view:not([hidden])');if(open)mount(open.id);});
-const open=document.querySelector('.view:not([hidden])');if(open)mount(open.id);
+document.addEventListener('nutriplan:view-changed',e=>{if(e.detail==='mealPlanner')mountAdultProgramme();});
+document.addEventListener('nutriplan:language-changed',mountAdultProgramme);
+mountAdultProgramme();
