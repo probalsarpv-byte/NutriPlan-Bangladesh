@@ -43,3 +43,6 @@
 
 
 .bp-dish-options label{margin:.5rem 0}.bp-dish-options summary{overflow-wrap:anywhere}
+/* Compact navigation hides arrow spans, not the bilingual route label. */
+html[lang="bn"] nav button[data-view="recipeBatch"] .ux-bn,
+html:not([lang="bn"]) nav button[data-view="recipeBatch"] .ux-en{display:inline}
