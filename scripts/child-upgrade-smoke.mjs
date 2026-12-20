@@ -41,9 +41,19 @@ await new Promise(r=>srv.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM,args:['--no-sandbox']});
 const onlineOnly=process.argv.includes('--online-only');
 const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:onlineOnly?'block':'allow'});
-const ready=page=>page.waitForFunction(async()=>(await navigator.serviceWorker.getRegistration())?.active?.state==='activated',null,{timeout:30000});
-const controlled=page=>page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:12000,polling:200});
-const waiting=page=>page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting,null,{timeout:30000});
+// In some Playwright builds an async predicate resolves to a JS handle even
+// when it evaluates to false. Poll a real awaited boolean from the browser.
+async function poll(page,check,arg=null,timeout=45000){
+ const deadline=Date.now()+timeout;
+ while(Date.now()<deadline){
+  if(await page.evaluate(check,arg)===true)return;
+  await new Promise(resolve=>setTimeout(resolve,160));
+ }
+ throw Error('Expected worker state not reached within '+timeout+' ms');
+}
+const ready=page=>poll(page,async()=>(await navigator.serviceWorker.getRegistration())?.active?.state==='activated');
+const controlled=page=>page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:15000,polling:200});
+const waiting=page=>poll(page,async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting);
 const keys=Object.keys(seed);
 const snapshot=page=>page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),keys);
 const label=async(page,v)=>assert.equal(await page.locator('.version').textContent(),'v'+v);
@@ -51,12 +61,12 @@ const scope=url+'/NutriPlan-Bangladesh/';
 const oldURL=scope+'#recipe-studio';
 let neutral;
 const activeBuild=async version=>{
- await neutral.waitForFunction(async({scope,version})=>{
+ await poll(neutral,async({scope,version})=>{
   const reg=await navigator.serviceWorker.getRegistration(scope);
   const cachesForApp=(await caches.keys()).filter(k=>k.startsWith('nutriplan-'));
   return reg?.active?.state==='activated'&&!reg.waiting&&!reg.installing&&
    cachesForApp.length===1&&cachesForApp[0].startsWith('nutriplan-v'+version+'-');
- },{scope,version},{timeout:25000,polling:100});
+ },{scope,version});
 };
 let navigationNonce=0;
 const navigateBuild=async (tab,version)=>{
