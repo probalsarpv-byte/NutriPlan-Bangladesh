@@ -10,7 +10,7 @@ function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('nutripl
 function readDB(){return new Promise((res,rej)=>{const r=db.transaction('data').objectStore('data').get('state');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function save(next,backupKey=null){validateState(next);if(db){await writeFoodState(db,next,persistedSignature,backupKey);persistedSignature=foodStateSignature(next);}state=next;syncPlan=null;syncControls();page=1;renderAll();if(!db)notice('Storage unavailable; changes are session-only. Export a backup before leaving.','error');}
 function download(name,contents,type='text/csv;charset=utf-8'){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([contents],{type}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-const routeHash={home:'',population:'#population',recipe:'#recipe-studio',recipeBatch:'#batch-serving'};
+const routeHash={home:'',mealPlanner:'#meal-planner',childNutrition:'#child-nutrition',population:'#population',recipe:'#recipe-studio',recipeBatch:'#batch-serving'};
 function routeHashFor(id){return Object.hasOwn(routeHash,id)?routeHash[id]:'#view='+id;}
 function currentRoute(){
  const hash=window.location.hash;
@@ -33,6 +33,7 @@ function setActiveRoute(route){
  });
 }
 function go(route,recipeTab,writeHistory=true){
+ const inside=[...document.querySelectorAll('#mealRoutes [data-view]')].some(e=>e.dataset.view===route);if(inside||route==='mealPlanner') $('mealRoutes').open=true;
  if(route==='unifiedMenu'){const adv=$('uxAdvanced');if(adv)adv.open=true;}
  if(route==='recipe'&&recipeTab==='batch')route='recipeBatch';
  const id=route==='recipeBatch'?'recipe':route;
@@ -56,6 +57,12 @@ if(window.location.hash)document.addEventListener('DOMContentLoaded',goToLocatio
 const stat=(n,v)=>`<div class="stat"><small>${esc(n)}</small><strong>${esc(v)}</strong></div>`;
 const fmt=v=>status(v)==='numeric'?new Intl.NumberFormat('en',{maximumFractionDigits:8}).format(v):v==='Tr'?'Trace':'—';
 export const getFoodState=()=>state;
+// Read-only check for durable derived operations. Another tab may have
+// replaced the database while this tab still holds the previous snapshot.
+export async function isFoodStatePersistedCurrent(expected){
+ if(!db||busy||state!==expected)return false;
+ try{return foodStateSignature(await readDB())===persistedSignature&&state===expected&&!busy;}catch{return false;}
+}
 function renderAll(){const count=state.foods.length,groups=[...new Set(state.foods.map(f=>f.category))].sort();$('stats').innerHTML=stat('Food records',count)+stat('Categories',groups.length)+stat('Composition fields',Object.keys(state.registry).length)+stat('Duplicate IDs',count-new Set(state.foods.map(f=>f.code)).size);const src=state.source;$('sourceInfo').innerHTML=`<p><strong>${count?esc(src?.name||'Imported dataset'):'Database not loaded'}</strong></p><p class="muted">${src?.commit?'Source revision: '+esc(src.commit.slice(0,12))+' · ':''}${src?.version?'Version: '+esc(src.version)+' · ':''}${src?.modified?'Locally modified · ':''}${db?'IndexedDB storage':'Session only'}. Original reference: Food Composition Table for Bangladesh (2013), INFS/CARS, University of Dhaka.</p><p><a href="https://probalsarpv-byte.github.io/bangladesh-food-composition-blogger/" target="_blank" rel="noopener noreferrer">Original food database</a></p>`;const prev=$('category').value;$('category').innerHTML='<option value="">All categories</option>'+groups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('');$('category').value=groups.includes(prev)?prev:'';renderFoods();renderAudit();document.dispatchEvent(new Event('nutriplan:foods-changed'));}
 function renderFoods(){const q=$('search').value.trim().toLocaleLowerCase(),g=$('category').value,sort=$('sort').value;let rows=state.foods.filter(f=>(!g||f.category===g)&&(!q||[f.code,nameOf(f),bnOf(f),f.english,f.bengali,f.bengali_roman,f.category,f.scientific].join(' ').toLocaleLowerCase().includes(q)));rows.sort((a,b)=>sort==='name'?nameOf(a).localeCompare(nameOf(b)):sort==='code'?a.code.localeCompare(b.code):(val(b[sort])??-Infinity)-(val(a[sort])??-Infinity)||a.code.localeCompare(b.code));const max=Math.max(1,Math.ceil(rows.length/SIZE));page=Math.min(max,Math.max(1,page));$('results').textContent=`${rows.length} food records · per 100 g edible portion`;$('foodList').innerHTML=rows.slice((page-1)*SIZE,page*SIZE).map(f=>`<button class="food-row" data-food="${esc(f.code)}"><span><strong>${esc(nameOf(f))}</strong><small>${esc(bnOf(f))} · ${esc(f.code)} · ${esc(f.category)}</small></span><span class="metrics">${fmt(f.energy_kcal)} kcal<br>${fmt(f.protein_g)} g protein</span></button>`).join('')||'<p class="muted">No foods found. Load the source or import CSV.</p>';$('page').textContent=`Page ${page} / ${max}`;$('prev').disabled=page<=1;$('next').disabled=page>=max;}
 function table(head,rows){return `<table><thead><tr>${head.map(v=>`<th scope="col">${esc(v)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}

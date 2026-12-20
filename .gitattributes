@@ -1,2 +1,5 @@
 # Service worker validates exact deployed bytes.
 *.csv text eol=lf
+
+# Keep the synthetic WHO oracle's trailing empty TSV columns byte-exact.
+scripts/child-anthro-oracle-fixtures.tsv -text -diff

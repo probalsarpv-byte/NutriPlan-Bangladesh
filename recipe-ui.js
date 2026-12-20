@@ -384,3 +384,14 @@ document.addEventListener('nutriplan:recipe-tab',e=>setRecipeSection(e.detail,fa
 updateLive();
 
 initBatchProgram({getRecipeLibrary,getProfiles:()=>cookingReady?profiles:null});
+// Never use a stale in-memory recipe for durable derived operations.
+export function areSavedChildRecipesCurrent(snapshots){
+ try{
+  const persisted=JSON.parse(localStorage.getItem(STORE)??'null');
+  return Array.isArray(persisted)&&snapshots.every(x=>{
+   const matches=persisted.filter(row=>row?.id===x.id);
+   return matches.length===1&&JSON.stringify(matches[0].recipe)===JSON.stringify(x.recipe);
+  });
+ }catch{return false;}
+}
+export const getRecipeProfiles=()=>cookingReady?structuredClone(profiles):null;

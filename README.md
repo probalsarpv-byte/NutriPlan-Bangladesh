@@ -138,3 +138,22 @@ Daily Operations now opens the current programme's Excel-style stock register. E
 
 ## Phase 09.7 (v0.9.7)
 Workflow audit fixes for archive restoration, Population synchronization, meal share editing and provisional operations plans. See `PHASE-09.7-AUDIT.md`. Not a stable release: live browser and independent scientific verification pending. Combined update excludes data files.
+
+## 0.10.1 Child Nutrition Part A expanded review candidate
+
+See [the current scope and release gates](CHILD-PART-A-0.10.1.md). The original engineering notes below describe the 0.10.0 baseline.
+
+## 0.10.0 Child Nutrition Part A review candidate
+
+Home now links to existing Meal Planner tools and a separate Child Nutrition
+workspace. See [pre-implementation audit](CHILD-NUTRITION-PREIMPLEMENTATION-AUDIT.md),
+[release status](CHILD-NUTRITION-RELEASE-REVIEW.md), [user manual](USER-MANUAL.md),
+[anthropometry validation](CHILD-ANTHRO-VALIDATION.md), and
+[WHO reference manifest](data/child-anthro-reference-manifest.json).
+The local build is not a clinical release and must not be merged or published as
+one. Child and legacy databases are separate and no health data is sent externally.
+
+Baseline is v0.9.20 at `b5d4e13df65bd3448e07c0375f6d83d60cf6b234`.
+From the candidate: `node --test *tests.mjs scripts/test-child-anthro.mjs`;
+`node scripts/refresh-release-cache.mjs --check`. Browser smoke commands
+are in the release review and use localhost with synthetic data.

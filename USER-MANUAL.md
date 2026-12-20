@@ -167,3 +167,38 @@ Population: মোট calendar days এবং খাদ্য বিতরণে
 - Loading a programme archive also restores Population settings. If the programme and saved Population differ, review and calculate Population before proceeding. Reload if another tab edited the programme. Use one editing tab.
 - Operations: Refresh provisional plan is available only before any actual movement, kitchen log or day closure. It never rewrites actual history.
 - New programme starts with a new programme ID, current population and schedule, and an empty menu; archive the previous programme first if needed.
+
+## Child Nutrition / শিশু পুষ্টি (0.10.0 review candidate)
+
+- **Home → Meal Planner / হোম → মিল প্ল্যানার** keeps the existing Population,
+  Recipe Studio, Batch & Serving, Cooking & Serving, procurement and calendar views.
+  Stored recipes and previous plans are unchanged. / পুরোনো রেসিপি ও পরিকল্পনা অপরিবর্তিত।
+- **Home → Child Nutrition / হোম → শিশু পুষ্টি → একজন শিশু:** Try sample records.
+  The samples display measured growth with WHO curves and a referral example, but
+  are never saved or counted. / নমুনাগুলো সেভ হয় না ও রিপোর্টে গণনা হয় না।
+- Register with a locally generated ID. Enter an exact birth date where known,
+  the assessment date, weight, length/height and position, MUAC where appropriate,
+  oedema and feeding. Save additional encounters; use **Correct this assessment**
+  to preserve past versions. / স্থানীয় আইডি দিয়ে নিবন্ধন, মাপ ও মূল্যায়ন সেভ,
+  প্রয়োজন হলে সংশোধিত সংস্করণ রাখুন।
+- **Growth / বৃদ্ধি:** Chart selector and data table. A rounded display near the
+  threshold may differ from the unrounded screening decision. No observed length
+  change alone is treated as confirmed growth faltering.
+- **Feeding recall / খাওয়ানোর তথ্য:** Record the preceding day and night.
+  An indicator differs from a planned menu and is not a diagnosis. / আগের দিন
+  ও রাতে সত্যি কী খেয়েছে লিখুন; পরিকল্পিত মেনু নয়।
+- **Referral / রেফারাল:** Record urgency, reviewed destination and follow-up.
+  A printout is not an appointment or completed referral. / প্রিন্ট করলেই
+  অ্যাপয়েন্টমেন্ট বা রেফারাল সম্পন্ন হয় না।
+- **Programme / কর্মসূচি:** Review current eligibility, build unique child cohorts,
+  select saved recipes by day and meal, confirm appropriate texture, preparation,
+  allergens and reviewed cooked grams, then calculate planned production and
+  shopping. No legacy plan or stock transaction is written. / পর্যালোচিত পরিমাণ
+  থেকে আলাদা রান্না ও কেনাকাটার হিসাব; মজুত বা পুরোনো পরিকল্পনায় লেখা হয় না।
+- **References & data quality / উৎস ও তথ্যের মান:** Explicitly consent before
+  downloading a backup. It is not encrypted and contains dates and measurements.
+  Preview incoming files; import merges only non-duplicate records. Clear a
+  specific local child only after confirming the permanent deletion. / ব্যাকআপে
+  জন্মতারিখ ও স্বাস্থ্যতথ্য আছে; নিরাপদে রাখুন। এতে এনক্রিপশন নেই।
+- Privately test with synthetic data only until qualified clinical and field review.
+  / পেশাগত ও মাঠপর্যায়ের যাচাইয়ের আগে শুধু কৃত্রিম ডাটা দিয়ে পরীক্ষা করুন।
