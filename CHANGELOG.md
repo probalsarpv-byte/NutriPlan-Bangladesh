@@ -249,3 +249,10 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 - Child dashboard shows local activity and opens registration, draft resumption, new visits, and follow-up. Growth can be previewed before saving a separate encounter and compared against prior records.
 - IYCF questions and indicators only appear when eligible for the selected visit. The previous-day/night assessment is analysed without writing, then saved separately; prior-week habits are a separate dietary context. Age-ineligible visits retain general dietary assessment.
 - Child diet intake forms support quick selections and known amounts. Integrated reports combine the visit's growth, recalled feeding and food, applicable plan, and referral/follow-up. Source and local record controls are grouped under Nutrient references.
+
+## 0.10.7 · New age-based child menus after the report
+
+- Fixed six mismatches found while walking real mobile visits: analysis history stopped before reports, reports stopped before planning, missing safety inputs had no next action, automatic charts repeated recall, child group planning/outcomes appeared under Meal Planner, and the print surface included the local picker.
+- Added a direct path from the assessment and dietary analysis into the integrated report, then a Bangladesh NDG age-based day/week menu with named meals, stage-appropriate texture, optional snacks and independently selectable alternatives. Actual food intake is not copied into the protocol menu or overwritten.
+- Moved child-only group meal previews and aggregate outcomes into Child Nutrition; mixed institutional planning, calendars and stock remain canonical.
+- Integrated reports open a detached sanitized print view with no local child or visit IDs. Growth/referral, current-age and documented feeding safety gates are retained. Historical and unsupported cases are not treated as clinically approved. Example raw weights and infant mL guidance are not represented as individual grams or required consumption.

@@ -451,7 +451,7 @@ export async function mountChildDietWorkspace(host,options={}){
     else throw Error(t('This recall belongs to an older visit revision. It is retained but not reinterpreted using a newer visit.','এই খাওয়ার তথ্য পুরোনো মূল্যায়ন সংস্করণের। রেকর্ড রাখা আছে, নতুন সংস্করণ দিয়ে আবার বিচার করা হয়নি।'));
    }))))));
  }
- renderHistory();panel.append(planner,history);updateEligibility();
+ renderHistory();if(options.showPlanning!==false)panel.append(planner);panel.append(history);updateEligibility();
  if(initialMode==='plan')planner.open=true;
  else if(initialMode==='analysis'){
   observe.open=true;

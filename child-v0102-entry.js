@@ -1,12 +1,11 @@
 import {mountChildGuidelineLibrary} from './child-guideline-library-ui.js';
 import {mountLegacyChildArchiveMigration,transferReviewedInstitutionalOperations} from './child-unified-operations-ui.js';
 import {readReviewedMixedProgramme,readReviewedMixedProgrammePlan} from './mixed-programme-core.js';
-import {mountObservedPopulationReports} from './child-nutrition-ui.js';
 import {mountMixedProgramme} from './mixed-programme-ui.js';
 const locale=()=>document.documentElement.lang==='bn'?'bn':'en';
 const place=(id,parent)=>{let e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id;e.setAttribute('data-no-translate','');parent.append(e);}return e;};
 const target=id=>document.getElementById(id);
-let mixedReady=false, archiveLang='', monitoringReady=false;
+let mixedReady=false, archiveLang='';
 function mount(view,{force=false}={}){
  if(view==='mealPlanner'){
   const parent=target('mealPlanner');if(!parent)return;
@@ -17,8 +16,6 @@ function mount(view,{force=false}={}){
      {confirmed:true,verifyCurrent,open:true})});
    mixedReady=true;
   }
-  mountChildGuidelineLibrary(place('mixedChildRecipeSources',parent),{lang:locale()});
-  if(!monitoringReady){mountObservedPopulationReports(place('observedPopulationReports',parent));monitoringReady=true;}
  }
  if(view==='recipe'){
   const parent=target('recipe');if(parent)mountChildGuidelineLibrary(place('canonicalChildRecipeSources',parent),{lang:locale()});
