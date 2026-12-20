@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.19 · Day-by-day Batch & Serving
+
+- Start with the saved Population schedule and its feeding dates and meal slots, or choose manual dates. Select one or more dishes per meal, optionally repeat a menu over a date range, or copy matching Calendar snapshots without modifying Calendar or Population.
+- Shopping shows gross kg by date and whole-period totals. Edible ingredients for cooking and cooked serving quantities remain separate. Unknowns are shown explicitly; selected-meal coverage is not a claim about a complete day.
+- Compare daily per-person amounts, percentages, remaining and above-reference amounts by group. The Batch report uses Bangladesh NDG first; verified blanks may use IOM 1998 riboflavin RDA or NASEM 2019 potassium AI for applicable healthy groups only, without replacing conflicts, unverified sodium values or incompatible composition definitions.
+- Bilingual Batch & Serving labels and tables. The former single-dish tools remain available separately within the tab.
+
 ## v0.1.1 — Phase 01.1
 - Reconstructed main FCT and annex 1–5 by code and PDF coordinates. Added 67 composition fields, 94 total. Bundled source JSON/CSV and cell-level provenance. Preserved reported zero, trace, bracket and missing values.
 - Recovered EP, minerals and vitamins; audit missing EP and anomalous proximate totals. No silent imputation.

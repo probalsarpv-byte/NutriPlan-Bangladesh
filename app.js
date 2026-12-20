@@ -1,3 +1,4 @@
+import {RIBO_RDA,POTASSIUM_AI} from './nutrient-fallback.js';
 import {EDITORIAL_RECIPES} from './recipe-library-additions.js';
 import {foodStateSignature,writeFoodState} from './food-storage-core.js';
 import {UPSTREAM,verifyUpstream,normalizeFct,diffFct,syncFiles} from './food-sync-core.js';
@@ -85,6 +86,8 @@ if(referenceOverview){
  ['National Nutrition Services: Plain Khichuri','https://www.nnsop.gov.bd/storage/files/file-2023-08-29-64edb938b6b57.pdf#page=47'],
  ['FAO/INFOODS recipe calculation','https://www.fao.org/fileadmin/templates/food_composition/documents/Guidelines_data_checking_02.pdf#page=14'],
  ['National Dietary Guidelines for Bangladesh','https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf'],
+ ['IOM 1998: riboflavin RDA (verified NDG gaps only)',RIBO_RDA],
+ ['NASEM 2019: potassium AI (verified NDG gaps only)',POTASSIUM_AI],
  ...EDITORIAL_RECIPES.map(r=>[r.name,r.source_url,r.sourceNotes])];
  for(const [label,url,note] of links){const li=document.createElement('li'),a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';li.append(a);if(note){const p=document.createElement('small');p.className='muted';p.textContent=' · '+note;li.append(p);}ul.append(li);}
  block.append(ul);referenceOverview.append(block);
