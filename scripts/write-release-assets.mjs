@@ -12,7 +12,7 @@ const assets=Object.fromEntries([...new Set(['sw.js',...Object.keys(pinned),...m
  if(pinned[name]&&pinned[name]!==sha256)throw Error('Cache does not pin the packaged bytes for '+name);
  return [name,{bytes:bytes.length,sha256,cache:pinned[name]?'pinned':mutable.includes(name)?'mutable':'worker'}];
 }));
-const output=JSON.stringify({schema:1,version,baseline:'4aab776e7fc169dae9ebc3345a5bdb23810802e4',workerCache:sw.match(/^const CACHE='([^']+)';$/m)[1],assets},null,2)+'\n';
+const output=JSON.stringify({schema:1,version,baseline:'2dd803960ad4bfc2f1d2da5f6f654e8c59e98449',workerCache:sw.match(/^const CACHE='([^']+)';$/m)[1],assets},null,2)+'\n';
 const target=new URL('RELEASE-ASSET-MANIFEST.json',root);
 if(process.argv.includes('--check')){
  if(readFileSync(target,'utf8')!==output)throw Error('Release asset manifest is stale');
