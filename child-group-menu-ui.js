@@ -9,6 +9,8 @@ import {productionPlan} from './production-core.js';
 import {listOperationsBooks} from './calendar-operations-store.js';
 import {operationsWorkspaceScope} from './child-operations-scope.js';
 import {buildChildProtocolMenu} from './child-protocol-menu-core.js';
+import {GUIDELINE_RECIPE_FACTS} from './guideline-recipe-data.js';
+import {prepareGuidelineRecipe} from './guideline-recipe-core.js';
 
 const BANDS=Object.freeze({'6-8':[6,8],'9-11':[9,11],'12-23':[12,23],'24-35':[24,35],'36-59':[36,59]});
 const SLOTS=['breakfast','morning_snack','lunch','afternoon_snack','dinner','snack'];
@@ -34,7 +36,7 @@ const NAME={'breakfast':['Breakfast','সকাল'],'morning_snack':['Mid-morni
  'modified-family':['Modified family food','শিশুর উপযোগী করে বদলানো পারিবারিক খাবার'],'reviewed-family':['Reviewed family food','যাচাই করা পারিবারিক খাবার'],
  yes:['Breastfed','বুকের দুধ খায়'],no:['Not breastfed','বুকের দুধ খায় না'],unknown:['Not used in this comparison','এই তুলনায় ব্যবহার হয়নি']};
 const id=k=>typeof k==='string'&&/^[A-Za-z0-9_-]{1,75}$/.test(k);
-const sourceId=k=>typeof k==='string'&&/^(food|recipe):[A-Za-z0-9_-]{1,75}$/.test(k);
+const sourceId=k=>typeof k==='string'&&/^(food|recipe|guideline):[A-Za-z0-9_-]{1,75}$/.test(k);
 const day=(start,i)=>{
  const d=parseChildDate(start);
  if(!d||!Number.isInteger(i)||i<1||i>7)fail('date');
@@ -46,7 +48,7 @@ const fail=(k)=>{throw Object.assign(Error(k),{groupMenuCode:k});};
 const groupScenarios=new WeakMap();
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const NUMBERS={cohort:12,rows:120,portions:3000,headcount:100000};
-export function childGroupMenuSources(state,saved=[],language='en'){
+export function childGroupMenuSources(state,saved=[],language='en',profiles=null){
  const unique=new Map();
  for(const f of state?.foods??[]){
   if(!Object.hasOwn(EXAMPLES,f.code)||!EXAMPLES[f.code].test(nameOf(f)))continue;
@@ -55,10 +57,25 @@ export function childGroupMenuSources(state,saved=[],language='en'){
    yieldMode:'factor',yieldFactor:1,yieldSource:'Prepared edible weight as listed; planning basis only. No further cooking or water change.'};
   unique.set('food:'+f.code,{entryId:'food:'+f.code,recipeId:'food_'+f.code,label:language==='bn'&&bnOf(f)||nameOf(f),recipe:canonical});
  }
+ // Keep all references in the library. Only linked source recipes with a
+ // resolved cooked model are selectable. Historical added-sugar recipes
+ // are not eligible for the 6–23-month complementary-feeding bands.
+ if(Array.isArray(profiles))for(const fact of GUIDELINE_RECIPE_FACTS){
+  try{
+   const p=prepareGuidelineRecipe(fact.id,state,profiles,{lang:language});
+   if(!p.draft||p.missing.length||!(p.result?.finalWeight>0))continue;
+   const prefix=language==='bn'?'নির্দেশিকার রেসিপি: ':'Guideline recipe: ';
+   const warning=fact.addedSugar?(language==='bn'?' · ঐতিহাসিক রেসিপি, যোগ করা চিনি/গুড়; শুধু ২৪+ মাসের পরিকল্পনায় পর্যালোচনার জন্য':' · historical, added sugar; review for 24+ months only'):'';
+   unique.set('guideline:'+fact.id,{entryId:'guideline:'+fact.id,recipeId:'guide_'+fact.id,label:prefix+p.draft.name+warning,recipe:p.draft,minAgeMonths:fact.addedSugar?24:Number(fact.ageBand.split('–')[0])});
+  }catch{/* References with unresolved ingredient or yield data stay in the cookbook. */}
+ }
  for(const x of saved??[]){
   if(!id(x?.id)||typeof x.recipe?.name!=='string'||!x.recipe.name.trim()||x.recipe.name.length>150||!Array.isArray(x.recipe.ingredients)||!x.recipe.ingredients.length)continue;
   const prefix=language==='bn'?'সেভ করা রেসিপি: ':'Saved recipe: ';
-  unique.set('recipe:'+x.id,{entryId:'recipe:'+x.id,recipeId:'saved_'+x.id,label:prefix+x.recipe.name,recipe:structuredClone(x.recipe)});
+  const fact=GUIDELINE_RECIPE_FACTS.find(f=>f.id===x.recipe.guidelineReference?.id);
+  const flaggedAddedSugar=fact?.addedSugar&&x.recipe.ingredients.some(i=>['15_0005','15_0008'].includes(i.code));
+  unique.set('recipe:'+x.id,{entryId:'recipe:'+x.id,recipeId:'saved_'+x.id,label:prefix+x.recipe.name,
+   recipe:structuredClone(x.recipe),minAgeMonths:flaggedAddedSugar?24:fact?Number(fact.ageBand.split('–')[0]):6});
  }
  return [...unique.values()];
 }
@@ -83,7 +100,7 @@ export function createChildGroupMenuPreview(state,profiles,options={}){
  for(const x of rows){
   const g=groupById.get(x?.cohortId),rawGroup=cohorts.find(item=>item.id===x?.cohortId),source=catalog.get(x?.entryId),date=day(start,x?.day);
   if(!g||!sourceId(x.entryId)||!source||!SLOTS.includes(x.slot)||!Number.isFinite(x.grams)||x.grams<.001||x.grams>NUMBERS.portions)fail('row');
-  if(x.reviewed!==true||!TEXTURES[rawGroup.band].includes(x.texture))fail('food-review');
+  if(x.reviewed!==true||!TEXTURES[rawGroup.band].includes(x.texture)||(source.minAgeMonths??6)>g.minAgeMonths)fail('food-review');
   const signature=childRecipeReviewSignature(source.recipe);
   if(x.recipeSignature!==signature)fail('changed-recipe');
   const distinct=JSON.stringify([date,x.slot,x.entryId,x.cohortId]);
@@ -110,12 +127,12 @@ export function createChildGroupMenuPreview(state,profiles,options={}){
  groupScenarios.set(scenario,{plan:p,preview:result,foodState:structuredClone(state),profiles:structuredClone(profiles),rows:structuredClone(rows),cohorts:structuredClone(cohorts)});
  return scenario;
 }
-export function childGroupOperationalPreviews(scenario,{start,end=start}={}){
+export function childGroupOperationalPreviews(scenario,{start,end=start,prices,budgets,budgetScope}={}){
  const exact=groupScenarios.get(scenario);
  if(!exact)fail('sources');
  const source=exact.preview;
  const first=start??source.feedingDays[0],last=end??source.feedingDays.at(-1);
- const procurement=calendarProcurement(source,{start:first,end:last});
+ const procurement=calendarProcurement(source,{start:first,end:last,prices,budgets,budgetScope});
  const production=source.details.filter(r=>r.date>=first&&r.date<=last).map(r=>productionPlan(source,{date:r.date,slot:r.slot,recipeId:r.recipeId}));
  return {production,procurement};
 }
@@ -136,7 +153,7 @@ export async function authorizeExactChildGroupOperations(scenario,authorize){
  return {input:{kind:'child',plan:supplied.plan,reviewed:supplied.reviewed,source:supplied.source,foodState:exact.foodState,profiles:exact.profiles},verifyCurrent:supplied.verifyCurrent};
 }
 
-export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,getRecipeLibrary=()=>[],getRecipeProfiles=()=>[],authorizeOperations=null}={}){
+export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,getRecipeLibrary=()=>[],getRecipeProfiles=()=>[],authorizeOperations=null,initialStep='groups',onStep=null}={}){
  const bn=language==='bn',t=(a,b)=>bn?b:a,l=k=>NAME[k]?.[bn?1:0]??k;
  const d=host.ownerDocument,n=(tag,text)=>{const e=d.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
  const add=(p,...kids)=>{p.append(...kids);return p;};
@@ -180,7 +197,7 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
   try{await f();}catch(error){status.textContent=message(error?.groupMenuCode??error?.message)??(t('No change. Check the selected recipe, dates or review.','কিছু বদলায়নি। বাছা রেসিপি, তারিখ বা পর্যালোচনা যাচাই করুন।')+' '+(bn?'':error.message));}
   finally{if(c)c.disabled=false;}
  };}
- let nextCohort=1,activeScenario=null,draftId='child_'+crypto.randomUUID(),activePortal=null,portalFromDraft=false;
+ let nextCohort=1,activeScenario=null,draftId='child_'+crypto.randomUUID(),activePortal=null,portalFromDraft=false,currentStep=null,disposed=false;
  const archive=box(t('Shared operations for this child programme','এই শিশু কর্মসূচির যৌথ কার্যক্রম'));
  const portal=n('div');portal.setAttribute('data-child-group-canonical-portal','');
  const savedSelector=select([]);
@@ -220,10 +237,11 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
  const choice=select([['',t('Choose group','দল বাছুন')]]),daySelect=select(Array.from({length:7},(_,i)=>[String(i+1),t('Day ','দিন ')+fmt(i+1)]),'1');
  const slot=select(SLOTS.map(k=>[k,l(k)]),'lunch'),recipe=select([]),weight=numeric(NUMBERS.portions,'any');weight.min='0.001';
  const texture=select([]),foodChecked=input('checkbox');
- const catalog=()=>childGroupMenuSources(getFoodState(),getRecipeLibrary(),language);
+ const catalog=()=>childGroupMenuSources(getFoodState(),getRecipeLibrary(),language,getRecipeProfiles()??[]);
  function syncFoods(){
   const old=recipe.value;
-  options(recipe,[['',t('Choose listed food or saved recipe','তালিকার খাবার বা সেভ করা রেসিপি বাছুন')],...catalog().map(s=>[s.entryId,s.label])],old);
+  const g=groups.find(x=>x.id===choice.value),age=g?BANDS[g.band][0]:null;
+  options(recipe,[['',t('Choose listed food or saved recipe','তালিকার খাবার বা সেভ করা রেসিপি বাছুন')],...catalog().filter(x=>age===null||(x.minAgeMonths??6)<=age).map(s=>[s.entryId,s.label])],old);
   return recipe.options.length>1;
  }
  const syncTexture=()=>{const g=groups.find(x=>x.id===choice.value),old=texture.value;options(texture,[['',t('Choose reviewed texture','যাচাই করা গঠন বাছুন')],...(g?TEXTURES[g.band].map(k=>[k,l(k)]):[])],old);};
@@ -237,7 +255,7 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
   exampleMenus.replaceChildren();
   const old=choice.value;
   options(choice,[['',t('Choose group','দল বাছুন')],...groups.map(g=>[g.id,g.label])],old);syncTexture();
-  if(!groups.length){cohortList.replaceChildren(n('p',t('No groups added.','কোনো দল যোগ হয়নি।')));return;}
+  if(!groups.length){nextRecipe.disabled=nextMenu.disabled=true;cohortList.replaceChildren(n('p',t('No groups added.','কোনো দল যোগ হয়নি।')));return;}
   cohortList.replaceChildren(table([t('Group','দল'),t('Children','শিশু'),t('Feeding status','খাওয়ানোর অবস্থা'),t('Action','কাজ')],groups.map(g=>[g.label,fmt(g.count),l(g.breastfeeding),
    button(t('Remove group','দল সরান'),()=>{groups.splice(groups.indexOf(g),1);for(let i=rows.length-1;i>=0;i--)if(rows[i].cohortId===g.id)rows.splice(i,1);syncGroups();syncRows();invalidate(true);foodChecked.checked=false;})])));
  }
@@ -247,9 +265,9 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
   rows.map(x=>[fmt(x.day),l(x.slot),groups.find(g=>g.id===x.cohortId)?.label,x.label,fmt(x.grams),
    button(t('Remove item','খাবার সরান'),()=>{rows.splice(rows.indexOf(x),1);syncRows();invalidate();})])));
  }
- choice.addEventListener('change',()=>{syncTexture();foodChecked.checked=false;});
+ choice.addEventListener('change',()=>{syncTexture();syncFoods();foodChecked.checked=false;});
  for(const f of [recipe,texture,daySelect,slot,weight])f.addEventListener('input',()=>{foodChecked.checked=false;});
- syncFoods();syncGroups();syncRows();start.addEventListener('change',()=>{invalidate(true);foodChecked.checked=false;});confirmed.addEventListener('change',()=>invalidate());
+ syncFoods();syncRows();start.addEventListener('change',()=>{invalidate(true);foodChecked.checked=false;});confirmed.addEventListener('change',()=>invalidate());
  const groupsBox=box(t('1. Child groups by age','১. বয়স অনুযায়ী শিশুদের দল'));
  groupsBox.append(n('p',t('Do not enter names or use this screen for a child with feeding concerns or an open referral. Split children with different age bands or feeding statuses.','নাম লিখবেন না। খাওয়াতে উদ্বেগ বা রেফারাল থাকলে এই অংশ ব্যবহার করবেন না। বয়সের ধাপ বা খাওয়ানোর অবস্থা আলাদা হলে ভিন্ন দল করুন।')),
   add(grid(),field(t('Age band','বয়সের ধাপ'),band),field(t('Number of children','শিশুর সংখ্যা'),count),bfField),
@@ -261,7 +279,7 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
    if(feeding==='')fail('breastfeeding');
    const seq=nextCohort++;
    groups.push({id:'group_'+seq,label:t('Group ','দল ')+fmt(seq)+' · '+ageLabel(band.value),band:band.value,count:number,breastfeeding:feeding});
-   count.value='';syncGroups();invalidate(true);status.textContent='';choice.value='group_'+seq;syncTexture();foodChecked.checked=false;
+   count.value='';syncGroups();invalidate(true);status.textContent='';choice.value='group_'+seq;syncTexture();syncFoods();foodChecked.checked=false;nextRecipe.disabled=nextMenu.disabled=false;
   })),cohortList,button(t('Show example menus by age group','বয়সদল অনুযায়ী উদাহরণ মেনু দেখুন'),()=>{
    exampleMenus.replaceChildren(n('p',t('Bangladesh guideline examples by age group. These ideas do not assume each child tolerates a food and are not quantities, orders or approved menu allocations.','বাংলাদেশি নির্দেশিকা অনুযায়ী বয়সদলের উদাহরণ। কোনো শিশু খাবারটি সহ্য করে ধরে নেওয়া হয়নি; এগুলো পরিমাণ, কেনাকাটার আদেশ বা অনুমোদিত মেনু নয়।')));
    if(!groups.length){exampleMenus.append(n('p',t('Add a group first.','আগে একটি দল যোগ করুন।')));return;}
@@ -275,6 +293,14 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
     ])));
    }
   }),exampleMenus);
+ const nextRecipe=button(t('Next: child recipes','পরের ধাপ: শিশু রেসিপি'),()=>{
+  if(groups.length&&typeof onStep==='function')onStep('recipes');
+ });
+ const nextMenu=button(t('Use a recipe in the group menu','দলের মেনুতে রেসিপি দিন'),()=>go('menu'));
+ nextRecipe.dataset.childGroupGo='recipes';nextMenu.dataset.childGroupGo='menu';
+ nextRecipe.disabled=nextMenu.disabled=true;
+ if(typeof onStep==='function')groupsBox.append(nextRecipe);
+ groupsBox.append(nextMenu);
  const menu=box(t('2. Foods for each group and meal','২. দল ও বেলা অনুযায়ী খাবার'));
  menu.append(n('p',t('Enter a known portion, not a suggested one. Use the exact preparation as served, or choose a saved recipe with a resolved cooked weight. You can plan any day from 1 to 7 without repeating other days.','জানা পরিমাণ লিখুন, প্রস্তাবিত পরিমাণ নয়। ঠিক যেভাবে পরিবেশন করবেন সেই প্রস্তুতি বাছুন, অথবা রান্না-করা ওজন জানা সেভ করা রেসিপি নিন। অন্য দিন কপি না করে ১ থেকে ৭ দিনের যেকোনো দিন সাজাতে পারবেন।')),
   add(grid(),field(t('Start date','শুরুর তারিখ'),start),field(t('Plan day','পরিকল্পনার দিন'),daySelect),field(t('Meal','বেলা'),slot),field(t('Group','দল'),choice),
@@ -285,7 +311,7 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
    if(rows.length>=NUMBERS.rows)fail('capacity');
    const g=groups.find(x=>x.id===choice.value),s=catalog().find(x=>x.entryId===recipe.value),grams=weight.valueAsNumber;
    if(!g||!s||!Number.isFinite(grams)||grams<.001||grams>NUMBERS.portions)fail('row');
-   if(!foodChecked.checked||!TEXTURES[g.band].includes(texture.value))fail('food-review');
+   if(!foodChecked.checked||!TEXTURES[g.band].includes(texture.value)||(s.minAgeMonths??6)>BANDS[g.band][0])fail('food-review');
    const item={day:Number(daySelect.value),slot:slot.value,cohortId:g.id,entryId:s.entryId,grams,texture:texture.value,reviewed:true,
     recipeSignature:childRecipeReviewSignature(s.recipe),label:s.label};
    if(rows.some(x=>x.day===item.day&&x.slot===item.slot&&x.cohortId===item.cohortId&&x.entryId===item.entryId))fail('duplicate');
@@ -293,17 +319,17 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
   })),rowList);
  function sameCurrentScenario(scenario){
   if(!host.isConnected||activeScenario!==scenario||!confirmed.checked)return false;
-  const exact=groupScenarios.get(scenario),current=getFoodState(),next=childGroupMenuSources(current,getRecipeLibrary(),language);
+  const exact=groupScenarios.get(scenario),current=getFoodState(),next=catalog();
   if(!same(current,exact.foodState)||!same(getRecipeProfiles()??[],exact.profiles)||!same(rows,exact.rows)||!same(groups,exact.cohorts)||start.value!==scenario.startDate)
    return false;
   return rows.every(r=>next.some(s=>s.entryId===r.entryId&&r.recipeSignature===childRecipeReviewSignature(s.recipe)));
  }
- function drawPreviews(result){
-  const preview=n('section'),out=n('div');
-  preview.setAttribute('data-child-group-operational-preview','');
+ function drawPreviews(result,step){
+  const preview=n('section');
+  preview.setAttribute('data-child-group-operational-preview',step);
   function calendar(){
-   out.replaceChildren(n('h4',t('Planned child meals by date','তারিখ অনুযায়ী পরিকল্পিত শিশুদের খাবার')));
-   for(const date of result.dates)out.append(n('h5',date),table([
+   preview.append(n('h4',t('Planned child meals by date','তারিখ অনুযায়ী পরিকল্পিত শিশুদের খাবার')));
+   for(const date of result.dates)preview.append(n('h5',date),table([
     t('Meal','বেলা'),t('Group','দল'),t('Food','খাবার'),t('Reviewed texture','যাচাই করা গঠন'),t('Age-stage texture reference','বয়সের ধাপের খাবারের গঠন'),t('Children','শিশু'),
     t('Planned g/child','পরিকল্পিত গ্রাম/শিশু'),t('Planned g/group','পরিকল্পিত গ্রাম/দল'),t('Estimated kcal/child','আনুমানিক kcal/শিশু')],
     result.rows.filter(r=>r.date===date).map(r=>{
@@ -316,31 +342,64 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
   }
   function production(){
    const {production}=childGroupOperationalPreviews(result);
-   out.replaceChildren(n('h4',t('Planned production by dish','পদভিত্তিক পরিকল্পিত রান্না')),
-    n('p',t('This projection uses the same batch engine as Operations. No measured output, attendance, or shortage redistribution is recorded.','কার্যক্রমের একই ব্যাচ হিসাব ব্যবহার করা হয়েছে। রান্নার বাস্তব ওজন, উপস্থিতি বা কম খাবার পুনর্বণ্টন লেখা হয়নি।')),
+   preview.append(n('h4',t('Planned production by dish','পদভিত্তিক পরিকল্পিত রান্না')),
+    n('p',t('The same batch engine calculates these amounts. Planned quantities are not measured cooking or actual service.','একই ব্যাচ ইঞ্জিনে পরিমাণ হিসাব হয়েছে। পরিকল্পিত পরিমাণ রান্নার মাপ বা বাস্তব পরিবেশনের রেকর্ড নয়।')),
     table([t('Date','তারিখ'),t('Meal','বেলা'),t('Dish','পদ'),t('Planned final kg','পরিকল্পিত রান্না-করা কেজি'),t('Recipe batches (equivalent)','রেসিপি ব্যাচের সমতুল্য')],
      production.map(x=>[x.date,l(x.slot),x.recipe,fmt(x.plannedProductionG===null?null:x.plannedProductionG/1000),fmt(x.productionScale)])));
+   if(step==='cooking')for(const p of production){
+    preview.append(n('h5',[p.date,l(p.slot),p.recipe].join(' · ')),table(
+     [t('Food','খাদ্য'),t('Edible kg','ভোজ্য কেজি'),t('Purchase kg','কেনার কেজি')],
+     p.food.map(x=>[x.name,fmt(x.edible_g/1000),fmt(x.purchase_g==null?null:x.purchase_g/1000)])));
+   }
   }
   function procurement(){
-   const {procurement}=childGroupOperationalPreviews(result);
-   out.replaceChildren(n('h4',t('Planned procurement · all entered dates','পরিকল্পিত কেনাকাটা · লেখা সব তারিখ')),
-    n('p',t('One consolidated list from the same procurement engine. Unknown purchase weights stay unknown. No prices, deduction, or stock changes are assumed.','একই ক্রয় হিসাব থেকে একত্রিত তালিকা। কেনার অজানা ওজন অজানাই থাকবে। দাম, মজুত থেকে বাদ বা মজুত পরিবর্তন ধরে নেওয়া হয়নি।')),
-    table([t('Food','খাদ্য'),t('Food ID','খাদ্যের আইডি'),t('Edible kg','ভোজ্য কেজি'),t('Purchase kg','কেনার কেজি')],
-     procurement.rows.map(x=>[x.name,x.code,fmt(x.edibleKg),fmt(x.grossKg)])));
+   const first=result.dates[0],last=result.dates.at(-1);
+   const dates=input('date',first),end=input('date',last),budget=numeric(1e12,'any'),priceTable=n('div'),out=n('div');
+   budget.min='0';dates.min=end.min=first;dates.max=end.max=last;
+   const unitPrices=new Map();
+   const fields=new Map();
+   budget.addEventListener('input',()=>out.replaceChildren());
+   const sync=()=>{
+    try{
+     for(const [code,input] of fields)unitPrices.set(code,input.value);
+     const {procurement:r}=childGroupOperationalPreviews(result,{start:dates.value,end:end.value});
+     fields.clear();
+     priceTable.replaceChildren(table([t('Food','খাদ্য'),t('Food ID','খাদ্যের আইডি'),t('Edible kg','ভোজ্য কেজি'),t('Purchase kg','কেনার কেজি'),t('Optional BDT/kg','ঐচ্ছিক টাকা/কেজি')],
+      r.rows.map(x=>{
+       const price=numeric(1e12,'any');price.min='0';price.value=unitPrices.get(x.code)??'';
+       price.setAttribute('aria-label',x.name+' · '+t('BDT/kg','টাকা/কেজি'));price.addEventListener('input',()=>out.replaceChildren());fields.set(x.code,price);
+       return [x.name,x.code,fmt(x.edibleKg),fmt(x.grossKg),price];
+      })));
+     out.replaceChildren();
+    }catch(error){out.replaceChildren(n('p',error.message));}
+   };
+   const calculate=button(t('Calculate cost and budget','খরচ ও বাজেট হিসাব করুন'),action(()=>{
+    const prices=Object.fromEntries([...fields].map(([code,el])=>[code,{price:el.value===''?null:el.valueAsNumber}]));
+    const key=dates.value+' – '+end.value,budgets=budget.value===''?{}:{[key]:budget.valueAsNumber};
+    const {procurement:r}=childGroupOperationalPreviews(result,{start:dates.value,end:end.value,prices,budgets,budgetScope:'period'});
+    const comparison=r.comparisons[0];
+    out.replaceChildren(n('p',t('Known cost subtotal (BDT): ','জানা খরচের উপমোট (টাকা): ')+fmt(r.gross.knownSubtotal)),
+      n('p',t('Full planned cost (BDT): ','সম্পূর্ণ পরিকল্পিত খরচ (টাকা): ')+fmt(r.gross.total)),
+      n('p',t('Budget balance (BDT): ','বাজেটের অবশিষ্ট (টাকা): ')+fmt(comparison?.balance??null)),
+      n('p',t('Missing prices: ','দাম লেখা নেই: ')+fmt(r.rows.filter(x=>x.price===null).length)),
+      table([t('Food','খাদ্য'),t('Known cost (BDT)','জানা খরচ (টাকা)'),t('Complete cost (BDT)','সম্পূর্ণ খরচ (টাকা)')],
+       r.rows.map(x=>[x.name,fmt(x.knownGrossCost),fmt(x.grossCost)])));
+   }));
+   dates.addEventListener('change',sync);end.addEventListener('change',sync);
+   preview.append(n('h4',t('Calendar procurement and budget','ক্যালেন্ডারভিত্তিক ক্রয় ও বাজেট')),
+    n('p',t('Unknown purchase weights and prices stay unknown. Only entered meals are included. No stock or payments change.','অজানা ক্রয়-ওজন ও মূল্য অজানাই থাকবে। শুধু লেখা বেলা অন্তর্ভুক্ত। মজুত বা অর্থ পরিশোধে পরিবর্তন হয় না।')),
+    add(grid(),field(t('Procurement start','ক্রয়ের শুরুর তারিখ'),dates),field(t('Procurement end','ক্রয়ের শেষ তারিখ'),end),field(t('Optional period budget (BDT)','নির্বাচিত সময়ের ঐচ্ছিক বাজেট (টাকা)'),budget)),
+    priceTable,calculate,out);
+   sync();
   }
-  preview.append(button(t('Calendar','ক্যালেন্ডার'),calendar),button(t('Production','রান্নার হিসাব'),production),button(t('Procurement','কেনাকাটা'),procurement),out);
-  calendar();return preview;
+  if(step==='batch'){calendar();production();}
+  if(step==='cooking')production();
+  if(step==='procurement')procurement();
+  return preview;
  }
- const calc=button(t('Calculate group meal plan','দলের খাবারের পরিকল্পনা হিসাব করুন'),action(()=>{
-  report.replaceChildren();
-  const foodState=getFoodState(),sourceRows=childGroupMenuSources(foodState,getRecipeLibrary(),language);
-  const result=createChildGroupMenuPreview(foodState,getRecipeProfiles()??[],{start:start.value,cohorts:groups,rows,sources:sourceRows,confirmed:confirmed.checked,programmeId:draftId});
-  result.startDate=start.value;
-  activeScenario=result;
-  const h=heading(t('Group meal plan · preview only','দলের খাবারের পরিকল্পনা · শুধু প্রিভিউ'));
-  report.append(h,n('p',t('Only the meals and amounts entered are included. This is planned food, not intake, a complete diet, or clinical clearance. No source, stock or person’s record changed.','শুধু লেখা বেলা ও পরিমাণ ধরা হয়েছে। এটি পরিকল্পিত খাবার, খাওয়ার মাপ, পূর্ণ খাদ্যতালিকা বা ক্লিনিক্যাল ছাড়পত্র নয়। কোনো উৎস, মজুত বা ব্যক্তির রেকর্ড বদলায়নি।')),drawPreviews(result));
-  if(typeof authorizeOperations!=='function')report.append(n('p',t('A current independent programme review is not connected. You can use these Calendar, Production and Procurement previews; actual stock and kitchen entries cannot be opened for this new plan.','হালনাগাদ স্বাধীন কর্মসূচি পর্যালোচনা সংযুক্ত নেই। ক্যালেন্ডার, রান্না ও কেনাকাটার প্রিভিউ ব্যবহার করতে পারবেন, তবে এই নতুন পরিকল্পনার বাস্তব মজুত ও রান্নার তথ্য লেখা যাবে না।')));
-  else report.append(button(t('Review and open shared child operations','পর্যালোচনা করে যৌথ শিশু কার্যক্রম খুলুন'),action(async()=>{
+ function checkedReview(result){
+  if(typeof authorizeOperations!=='function')return n('p',t('A current independent programme review is required before actual stock or kitchen entries can be opened for this plan.','এই পরিকল্পনার বাস্তব মজুত বা রান্নার নথি খোলার আগে হালনাগাদ স্বাধীন কর্মসূচি পর্যালোচনা প্রয়োজন।'));
+  return button(t('Review and open shared child operations','পর্যালোচনা করে যৌথ শিশু কার্যক্রম খুলুন'),action(async()=>{
    if(!sameCurrentScenario(result))fail('changed-approved-group');
    const approved=await authorizeExactChildGroupOperations(result,authorizeOperations);
    if(!sameCurrentScenario(result))fail('changed-approved-group');
@@ -353,11 +412,61 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
    if(!sameCurrentScenario(result))return;
    activePortal=mountChildProgrammeOperationsPortal(portal,{programmeId:saved.book.programmeId,reviewAttachment:saved.attachment});
    portalFromDraft=true;status.textContent=t('Approved child programme opened here. No stock posted.','পর্যালোচিত শিশু কর্মসূচি এখানেই খোলা হয়েছে। কোনো মজুত লেনদেন হয়নি।');
-  })));
-  status.textContent=t('Preview calculated. Nothing was saved.','প্রিভিউ হিসাব হয়েছে। কিছু সেভ হয়নি।');h.focus();
+  }));
+ }
+ const previewSteps=['batch','cooking','procurement'];
+ const stepLabels={batch:[t('Batch & Serving','ব্যাচ ও পরিবেশন'),'cooking'],cooking:[t('Cooking & Serving','রান্না ও পরিবেশন'),'procurement'],procurement:[t('Calendar procurement & budget','ক্যালেন্ডারভিত্তিক ক্রয় ও বাজেট'),null]};
+ function renderStepResult(){
+  report.replaceChildren();
+  if(!previewSteps.includes(currentStep))return;
+  const [title,next]=stepLabels[currentStep];
+  report.append(heading(title));
+  if(!activeScenario||!sameCurrentScenario(activeScenario)){
+   report.append(n('p',t('Add meals and calculate the group plan first; modified plans must be recalculated.','আগে খাবার যোগ করে দলের পরিকল্পনা হিসাব করুন; পরিকল্পনা বদলালে আবার হিসাব করুন।')),
+    button(t('Open group menu','দলের মেনু খুলুন'),()=>go('menu')));
+   return;
+  }
+  const result=activeScenario;
+  report.append(n('p',t('Group meal plan · preview only','দলের খাবারের পরিকল্পনা · শুধু প্রিভিউ')),
+    n('p',t('Only the meals and amounts entered are included. This is planned food, not intake, a complete diet, or clinical clearance.','শুধু লেখা বেলা ও পরিমাণ ধরা হয়েছে। এটি পরিকল্পিত খাবার, খাওয়ার মাপ, পূর্ণ খাদ্যতালিকা বা ক্লিনিক্যাল ছাড়পত্র নয়।')),
+    drawPreviews(result,currentStep));
+  if(currentStep==='cooking')report.append(checkedReview(result));
+  if(next){const nextBtn=button(t('Next: ','পরের ধাপ: ')+stepLabels[next][0],()=>go(next));nextBtn.dataset.childGroupGo=next;report.append(nextBtn);}
+ }
+ function showStep(step){
+  if(disposed||!['groups','menu',...previewSteps].includes(step))return false;
+  if(step==='menu')syncFoods();
+  if(step==='cooking')refreshSaved();
+  if(step===currentStep){if(previewSteps.includes(step)&&activeScenario&&!sameCurrentScenario(activeScenario))renderStepResult();return true;}
+  currentStep=step;
+  panel.dataset.childGroupStep=step;
+  groupsBox.hidden=step!=='groups';menu.hidden=step!=='menu';
+  archive.hidden=step!=='cooking';report.hidden=!previewSteps.includes(step);
+  if(step==='menu')foodChecked.checked=false;
+  renderStepResult();
+  return true;
+ }
+ function go(step){
+  if(showStep(step)){onStep?.(step);report.querySelector('h3')?.focus();}
+ }
+ const calc=button(t('Calculate group meal plan','দলের খাবারের পরিকল্পনা হিসাব করুন'),action(()=>{
+  const foodState=getFoodState();
+  const result=createChildGroupMenuPreview(foodState,getRecipeProfiles()??[],{start:start.value,cohorts:groups,rows,sources:catalog(),confirmed:confirmed.checked,programmeId:draftId});
+  result.startDate=start.value;
+  activeScenario=result;
+  go('batch');
+  status.textContent=t('Preview calculated. Nothing was saved.','প্রিভিউ হিসাব হয়েছে। কিছু সেভ হয়নি।');
  }));
+ menu.append(field(t('I checked distinct counts and the groups remain in the selected age bands and preventive screening scope on these dates.','একই শিশুকে একাধিকবার গোনা হয়নি এবং এসব তারিখে দলের বয়সের ধাপ ও প্রতিরোধমূলক স্ক্রিনিংয়ের পরিধি মিলেছে, তা যাচাই করেছি।'),confirmed),calc);
  panel.append(heading(t('Child group meal planner','শিশুদের দলভিত্তিক খাবার পরিকল্পনা')),
   n('p',t('Anonymous planning for groups aged 6–59 completed months. Previewing does not save a plan or post stock. Not for therapeutic diets or children needing individual clinical assessment.','৬–৫৯ পূর্ণ মাসের শিশুদের জন্য নাম ছাড়া দলভিত্তিক পরিকল্পনা। প্রিভিউ করলে পরিকল্পনা সেভ বা মজুত পোস্ট হয় না। চিকিৎসামূলক খাবার বা ব্যক্তিগত মূল্যায়ন দরকার এমন শিশুর জন্য নয়।')),
-  groupsBox,menu,field(t('I checked distinct counts and the groups remain in the selected age bands and preventive screening scope on these dates.','একই শিশুকে একাধিকবার গোনা হয়নি এবং এসব তারিখে দলের বয়সের ধাপ ও প্রতিরোধমূলক স্ক্রিনিংয়ের পরিধি মিলেছে, তা যাচাই করেছি।'),confirmed),calc,status,report,archive);
+  groupsBox,menu,status,report,archive);
  host.replaceChildren(panel);
+ syncGroups();
+ showStep(initialStep);
+ return {showStep,refreshRecipes:syncFoods,
+  hasDraft:()=>!!(groups.length||rows.length||band.value||weight.value||count.value||activeScenario),
+  dispose(){if(disposed)return;disposed=true;activePortal?.close();activePortal=null;portalFromDraft=false;host.replaceChildren();}
+ };
+
 }

@@ -23,7 +23,7 @@ test('Printable integrated report on Child Nutrition: coverage, privacy, respons
   const p=await browser.newPage({viewport:{width:390,height:850},serviceWorkers:'block'});
   await p.addInitScript(()=>localStorage.setItem('np-language','en'));
   await p.goto('http://127.0.0.1:'+srv.address().port);
-  await p.locator('#home [data-go=childNutrition]').click();
+  await p.locator('#home [data-go=childDashboard]').click();await p.locator('#childNutritionModeTabs [data-view=childNutrition]').click();
   await p.locator('#childNutritionApp').waitFor({state:'visible'});
   await p.evaluate(async()=>{
    const {buildIntegratedChildReport,renderIntegratedChildReport}=await import('/child-integrated-report.js');

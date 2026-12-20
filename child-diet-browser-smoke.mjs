@@ -159,15 +159,15 @@ test('diet workspace actual mounted UI, recall, immutable draft, separate print 
   assert.equal(await p.getByRole('button',{name:'Generate diet chart',exact:true}).isVisible(),false);
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   const direct=await b.newPage({viewport:{width:390,height:844}});
-  await direct.goto(url+'/index.html#child-nutrition',{waitUntil:'domcontentloaded'});
+  await direct.goto(url+'/index.html#child-nutrition-group',{waitUntil:'domcontentloaded'});
   await direct.locator('#workspaceMenuToggle').click();
-  await direct.locator('#childWorkspaceSections').getByRole('button',{name:/Child recipe library|শিশুর রেসিপি/,exact:true}).click({timeout:30000});
-  const lib=direct.locator('#childNutrition').locator('details').first();
+  await direct.locator('#childWorkspaceSections').getByRole('button',{name:/Child recipes|শিশুর রেসিপি/}).click({timeout:30000});
+  const lib=direct.locator('#childNutrition').locator('details').filter({has:direct.getByText(/Guideline recipe calculator and sources|নির্দেশিকাভিত্তিক রেসিপি হিসাব ও উৎস/)}).first();
   assert.equal(await lib.locator('select option').count(),11);
   await lib.getByRole('spinbutton',{name:/Cooked quantity to look up|রান্না-করা খাবারের যে পরিমাণ/}).fill('25');
   await lib.getByText(/Estimated amount in selected weight|বাছা ওজনে জানা উপকরণের আনুমানিক হিসাব/).waitFor();
   assert.equal(await lib.getByRole('button',{name:/Open a copy|কপি খুলুন/}).count(),0);
-  assert.match(direct.url(),/#child-nutrition$/);
+  assert.match(direct.url(),/#child-nutrition-group$/);
 
  }catch(e){console.log('Diet browser failure:',e.message);throw e;}finally{await b.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 });

@@ -281,3 +281,11 @@ For group planning, choose **Child Nutrition → Group child meal planning**. Ad
 - General Meal Planner population authoring starts at exactly five completed years. Older saved groups that cross the boundary are not rounded up or clipped. Start a separate 5+ draft; preserved files remain in Child Nutrition.
 
 বাংলা: **শিশু পুষ্টি → একক শিশু** দিয়ে একজনের মূল্যায়ন ও চার্ট; **দলভিত্তিক** দিয়ে বয়সদল ধরে মেনু, টেক্সচার, পরিমাণ, উৎপাদন ও কেনাকাটার হিসাব দেখুন। একই রেসিপি হলেও ছোটদের অংশের গঠন ও পরিবেশনের গ্রাম আলাদা লিখুন। **শিশু কর্মসূচির নথি** থেকে পুরোনো মূল কপি পাওয়া যাবে। **সাধারণ মিল প্ল্যানার** পূর্ণ পাঁচ বছর থেকে। পুরোনো মিশ্র দলের বয়স বা সংখ্যা স্বয়ংক্রিয়ভাবে বদলানো হয় না।
+
+### v0.10.9 · Child dashboard and group planning / শিশু ড্যাশবোর্ড ও দলগত পরিকল্পনা
+
+Use **Home → Child Nutrition → Individual** for visits, growth, dietary analysis, reports and diet charts. Use **Group Child Nutrition** for: **age groups → child recipes → group meals → Batch & Serving → Cooking & Serving → Calendar procurement & budget**. The Meal Planner overview does not show a separate mixed-cohort workbench.
+
+বাংলা: **হোম → শিশু পুষ্টি → Individual** থেকে বাড়ার মাপ, খাদ্য বিশ্লেষণ, রিপোর্ট ও ডায়েট চার্ট দেখুন। **দলগত শিশু পুষ্টি** থেকে প্রথমে বয়সদল, তারপর রেসিপি ও দলগত মেনু ঠিক করুন। এরপর **ব্যাচ ও পরিবেশন**, **রান্না ও পরিবেশন** ও **ক্যালেন্ডারভিত্তিক ক্রয় ও বাজেট** দেখুন।
+
+The group recipe calculator is the same editor as Recipe Studio. A saved manual recipe or usable guideline recipe can be selected in group meals. Unresolved mappings are drafts, not calculated whole dishes. Actuals require the existing independent review workflow; a budget preview does not affect stock.

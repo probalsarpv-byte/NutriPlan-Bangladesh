@@ -86,3 +86,26 @@ test('saved books have one exact child or general scope; old hybrid/unknown plan
  assert.equal(operationsWorkspaceScope(mixed([])),'quarantine');
  assert.equal(operationsWorkspaceScope(mixed([age(1,2,'')])),'quarantine');
 });
+
+
+test('mapped guideline and saved manual recipes share exact group scope and canonical optional costs',async()=>{
+ const {childGroupOperationalPreviews}=await import('./child-group-menu-ui.js');
+ const profiles=read('retention-factors.json');
+ const saved=[{id:'manual-rice',recipe:{name:'Manual rice',ingredients:[{code:'01_0012',grams:100,basis:'edible',mode:'unadjusted'}],yieldMode:'measured',cookedWeight:200}}];
+ const all=childGroupMenuSources(state,saved,'en',profiles);
+ const guide=all.find(x=>x.entryId==='guideline:egg-suji');
+ assert.equal(guide.minAgeMonths,24);
+ assert.ok(!all.some(x=>x.entryId==='guideline:egg-khichuri'),'unmapped spice mixture must not be excluded silently');
+ const make=(cohort,src)=>createChildGroupMenuPreview(state,profiles,{...input,cohorts:[cohort],sources:all,rows:[
+  {entryId:src.entryId,cohortId:cohort.id,grams:50,day:1,slot:'lunch',texture:'mashed',reviewed:true,recipeSignature:childRecipeReviewSignature(src.recipe)}]});
+ assert.throws(()=>make(cohorts[0],guide),/food-review/);
+ assert.equal(childGroupOperationalPreviews(make(cohorts[1],guide)).production[0].plannedProductionG,100);
+ const result=make(cohorts[1],all.find(x=>x.entryId==='recipe:manual-rice'));
+ const dateKey='2026-12-26 – 2026-12-26';
+ const priceOptions={budgetScope:'period',budgets:{[dateKey]:20}};
+ const unpriced=childGroupOperationalPreviews(result,priceOptions).procurement;
+ assert.equal(unpriced.gross.total,null);assert.equal(unpriced.comparisons[0].balance,null);
+ const priced=childGroupOperationalPreviews(result,{...priceOptions,prices:{'01_0012':{price:100}}}).procurement;
+ assert.equal(priced.gross.total,5);assert.equal(priced.comparisons[0].balance,15);
+ assert.equal(priced.stockMode,false);
+});

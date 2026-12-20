@@ -1,8 +1,10 @@
 # Changelog
 
-## 0.10.9 · Meal Planner overview cleanup
+## 0.10.9 · Child Nutrition dashboard and group workflow
 
 - Removes the mixed-cohort workbench from the Meal Planner overview. Group-based child programmes remain in Child Nutrition. Existing general planning tools and saved programmes are unchanged.
+- Child Nutrition opens on a dashboard with separate Individual and Group choices. The Group sidebar guides users from ages to recipes, meal portions, batch, cooking, and calendar procurement/budget.
+- Child recipes reuse the exact canonical Recipe Studio editor for manual drafts and guideline copies; plans still require age-specific suitability checks.
 
 ## 0.10.1 · Child Nutrition Part A expanded review candidate
 
