@@ -1,7 +1,7 @@
 import {dhakaDateISO} from './completion-core.js';
 import {programmeRequirements,validateSchedule,scheduleFromLegacy,PLANNING_PRESETS} from './programme-requirements-core.js';
 import {MEALS,ALL_WEEKDAYS} from './unified-menu-core.js';
-import {AGE_CATEGORIES,maternalReferenceSupported,stageIncrement,menarcheApplicable,menopauseApplicable,energyReferencePreview,supportsReferencePlan,canUseReferenceGroup} from './energy-core.js';
+import {AGE_CATEGORIES,energyFor,stageIncrement,menarcheApplicable,menopauseApplicable,energyReferencePreview,supportsReferencePlan,canUseReferenceGroup} from './energy-core.js';
 import {FIELDS,GROUP_KEYS,STAGES,PREGNANCY_STAGES,LACTATION_STAGES,validateGuideline,validateGroup,calculate,groupRequirements} from './guideline-core.js';
 import {parseCSV,csvText} from './core.js';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -40,10 +40,10 @@ function countInput(x){const value=x.value.trim()===''?0:Number(x.value);if(!Num
 function refreshCohortTotal(){try{const n=[...$('popCohortCounts').querySelectorAll('[data-cohort-count]')].reduce((sum,x)=>sum+countInput(x),0);$('popCohortTotal').textContent='এই বাছাইয়ে মোট / Total selected: '+fmt(n);}catch(e){$('popCohortTotal').textContent=e.message;}}
 function renderCohortBuilder(){
  const t=$('popCohortType').value,tween=t==='adolescent',both=t==='overlap';
- $('popCohortAge').hidden=tween;$('popCohortIron').hidden=!tween;$('popCohortBaseline').hidden=tween||both;$('popCohortOverlap').hidden=!both;
+ $('popCohortAge').hidden=tween;$('popCohortIron').hidden=!tween;$('popCohortOverlap').hidden=!both;
  $('popCohortCounts').innerHTML=cohortRows().map(([id,name])=>`<label>${esc(name)}<input aria-label="${esc(name+' · People')}" inputmode="numeric" type="number" min="0" max="10000000" step="1" placeholder="0" data-cohort-count="${id}"></label>`).join('');
  $('popCohortOverlap').innerHTML=both?`<label>গর্ভাবস্থার ত্রৈমাসিক / Trimester<select id="popOverlapPregnancy">${stageOptions(PREGNANCY_STAGES).map(([id,label])=>option(id,label,'pregUnknown')).join('')}</select></label><label>স্তন্যদানের ধাপ / Lactation stage<select id="popOverlapLactation">${stageOptions(LACTATION_STAGES).map(([id,label])=>option(id,label,'lacUnknown')).join('')}</select></label>`:'';
- $('popCohortHint').textContent=tween?'Annex 8.3-এ ১১–১৪ বছরে মাসিক শুরুর আগে/পরে আলাদা আয়রন মান আছে। অন্য বয়সে বয়সভিত্তিক রেফারেন্স দেখানো হয়, মাসিক হয়েছে ধরে নেওয়া হয় না।':both?'একই ব্যক্তির দুই অবস্থার জন্য NDG-তে যৌথ সূত্র নেই। দল যোগ করার পর নথিভুক্ত মোট kcal থাকলে তা দিন; দুটি বৃদ্ধি যোগ হয় না।':'প্রতিটি সারির সংখ্যা আলাদা মানুষের। বয়সসীমা বা ধাপ ভিন্ন হলে যোগ করার পর দলটি সম্পাদনা করুন।';
+ $('popCohortHint').textContent=tween?'Annex 8.3-এ ১১–১৪ বছরে মাসিক শুরুর আগে/পরে আলাদা আয়রন মান আছে। অন্য বয়সে বয়সভিত্তিক রেফারেন্স দেখানো হয়, মাসিক হয়েছে ধরে নেওয়া হয় না।':both?'একই ব্যক্তির দুই অবস্থার জন্য NDG-তে যৌথ সূত্র নেই। দল যোগ করার পর একজনের দৈনিক kcal দিন; দুটি বৃদ্ধি যোগ হয় না।':'প্রতিটি সারির সংখ্যা আলাদা মানুষের। বয়সসীমা বা ধাপ ভিন্ন হলে যোগ করার পর দলটি সম্পাদনা করুন।';
  $('popCohortStatus').textContent='';refreshCohortTotal();
 }
 function addCohorts(){
@@ -56,19 +56,14 @@ function addCohorts(){
  if(existing.length-(example?1:0)+selected.length>30)throw Error('ক্যালেন্ডারে সর্বোচ্চ ৩০টি দল / Calendar supports up to 30 cohorts.');
  const taken=new Set(existing.map(el=>groupObject(el).label.trim().normalize('NFC').toLowerCase()));
  const unique=s=>{let n=s,i=2;while(taken.has(n.trim().normalize('NFC').toLowerCase()))n=s+' ('+(i++)+')';taken.add(n.trim().normalize('NFC').toLowerCase());return n;};
- const base=!tween&&!both&&$('popCohortBaseKcal').value.trim()!==''?parseNum($('popCohortBaseKcal').value):null;
- const ref=$('popCohortSource').value.trim();
  const min=tween?null:parseNum($('popCohortMinAge').value),max=tween?null:parseNum($('popCohortMaxAge').value);
  if(!tween&&(!Number.isSafeInteger(min)||!Number.isSafeInteger(max)||min<10||max>120||min>max))throw Error('দলের প্রকৃত বয়সসীমা দিন / Enter actual minimum and maximum ages.');
- if(base!==null&&(!Number.isFinite(base)||base<=0||!ref))throw Error('ভিত্তি ও তার নথি দুটোই দিন / Provide the baseline and its documented reference.');
  const groups=selected.map(([id,name,lo,hi,menarche])=>{
    const stage=tween?'base':id,args={...def(),label:unique(tween?'কিশোরী · '+name.split(' / ')[0]:stageNames[stage].split(' / ')[0]),sex:'F',count:inputs.get(id),minAge:tween?lo:min,maxAge:tween?hi:max,stage,menarche,iron:tween?$('popCohortIronValue').value:''};
    if(both){args.overlapPregnancy=$('popOverlapPregnancy').value;args.overlapLactation=$('popOverlapLactation').value;}
-   if(base!==null&&maternalReferenceSupported(args)){args.energyMode='baseline';args.energy=base;args.energySource=ref;}
-   return validateGroup(args);
+   const valid=validateGroup({...args,energyMode:"auto"});
+   return {...valid,energyMode:supportsReferencePlan(valid)?"reference":"custom"};
  });
- const based=groups.filter(g=>g.energyMode==='baseline').length;
- if(base!==null&&!based)throw Error('এই বয়স ও ধাপে স্বয়ংক্রিয় বৃদ্ধি প্রযোজ্য নয়। ভিত্তি মুছে দল যোগ করুন, প্রয়োজন হলে পরে নথিভুক্ত মোট kcal দিন।');
  if(example)existing[0].remove();
  groups.forEach(appendGroup);invalidate();
  for(const el of $('popCohortCounts').querySelectorAll('input'))el.value='';
@@ -77,7 +72,20 @@ function addCohorts(){
 
 const field=(key,label,control,wide=false)=>`<label data-pop-field="${key}" ${wide?'class="wide"':''}><span>${label}</span>${control}</label>`;
 const categoryFor=g=>AGE_CATEGORIES.find(([,lo,hi])=>lo===Number(g.minAge)&&hi===Number(g.maxAge))?.[0]||'custom';
-function appendGroup(g){g={...g,energyMode:g.energyMode||(g.energy==null||g.energy===''?'auto':'custom'),menopause:g.menopause||'unknown'};const div=document.createElement('div');div.className='pop-group';div.innerHTML=`<div class="pop-group-head"><strong>Population group</strong><button class="secondary" data-pop-remove aria-label="Remove group">Remove</button></div><div class="pop-grid">
+const manualBasis='User-entered daily planning energy per person.';
+function editableEnergyGroup(g){
+ const mode=g.energyMode||(g.energy==null||g.energy===''?'auto':'custom');
+ if(mode==='reference'||mode==='custom')return {...g,energyMode:mode};
+ if(mode==='baseline'||(mode==='auto'&&g.energyAverageAccepted&&g.minAge>=60&&g.sex!=='mixed')){
+   const prior=energyFor({...g,energyMode:mode},g.minAge,g.sex);
+   if(prior.range&&prior.range[0]===prior.range[1]){
+     const energySource=(mode==='baseline'?'Previously saved per-person target. '+prior.notes.join(' '):'BD NDG 2025 p. 56 · previously accepted older-adult planning average.').slice(0,300);
+     return {...g,energyMode:'custom',energy:prior.range[0],energySource,energyAverageAccepted:false};
+   }
+ }
+ return {...g,energyMode:supportsReferencePlan(g)?'reference':'custom',energy:null,energySource:'',energyAverageAccepted:false};
+}
+function appendGroup(inputGroup){const g={...editableEnergyGroup(inputGroup),menopause:inputGroup.menopause||'unknown'};const div=document.createElement('div');div.className='pop-group';div.innerHTML=`<div class="pop-group-head"><strong>Population group</strong><button class="secondary" data-pop-remove aria-label="Remove group">Remove</button></div><div class="pop-grid">
 ${field('label','Group name',input('label',g.label,'maxlength="120"'),true)}
 ${field('count','Count (integer)',input('count',g.count,'type="number" min="1" max="10000000" step="1"'))}
 ${field('stage','জীবনপর্যায় / Life stage',select('stage',stageOptions(STAGES),g.stage),true)}
@@ -89,10 +97,10 @@ ${field('overlapPregnancy','গর্ভাবস্থার ত্রৈমা
 ${field('overlapLactation','স্তন্যদানের ধাপ / Lactation stage',select('overlapLactation',stageOptions(LACTATION_STAGES),g.overlapLactation||'lacUnknown'))}
 ${field('menarche','প্রথম মাসিকের অবস্থা / First period status',select('menarche',[['unknown','জানা নেই বা মিশ্র / Unknown or mixed'],['pre','শুরু হয়নি / Before first period'],['post','শুরু হয়েছে / After first period']],g.menarche))}
 ${field('menopause','Menopause status (optional metadata)',select('menopause',[['unknown','Unknown / not applicable'],['pre','Premenopause'],['peri','Perimenopause'],['post','Postmenopause']],g.menopause))}
-${field('energyMode','Energy requirement',select('energyMode',[['auto','আগের গাইডলাইন রেফারেন্স / Guideline range (legacy)'],['reference','ফিক্সড kcal হিসাব / Estimate fixed kcal'],['custom','নথিভুক্ত মোট kcal / Documented total'],['baseline','ভিত্তি + NDG বৃদ্ধি / Baseline + NDG increment']],g.energyMode),true)}
-${field('energy','Energy kcal/person/day (total)',input('energy',g.energy,'type="number" min="0.01" max="10000" step="any"'))}
-${field('energyAverageAccepted','Older-adult average planning acceptance',select('energyAverageAccepted',[['false','Not accepted — automatic portions blocked'],['true','Accept guideline average as planning target']],String(!!g.energyAverageAccepted)),true)}
-${field('energySource','Energy reference / rationale',input('energySource',g.energySource,'maxlength="300" placeholder="Approved programme target or reference"'),true)}
+${field('energyMode','ক্যালোরি নির্ধারণ / Energy',select('energyMode',[['reference','ফিক্সড kcal হিসাব / Estimate fixed kcal'],['custom','জনপ্রতি দৈনিক kcal দিন / Enter kcal per person per day']],g.energyMode),true)}
+${field('energy','একজনের দৈনিক ক্যালোরি / kcal per person per day',input('energy',g.energy,'type="number" min="0.01" max="10000" step="any"'))}
+<div data-manual-daily class="wide muted" aria-live="polite" hidden></div>
+${field('energySource','উৎস বা নোট (ঐচ্ছিক) / Source or note (optional)',input('energySource',g.energySource===manualBasis?'':g.energySource,'maxlength="300" placeholder="পরিকল্পনার উৎস / Planning source"'),true)}
 <div data-energy-reference hidden class="wide energy-reference-panel"><p class="muted">বয়স, লিঙ্গ, কাজের মাত্রা ও জানা লোকসংখ্যা দিন। মিশ্র বা বয়সের রেঞ্জ হলে প্রকৃত উপদল যোগ করুন; মোট যেন দলের লোকসংখ্যার সমান হয়। ১৮+ হলে গড় ওজন দিন। মাতৃত্বের ক্ষেত্রে আগে স্বাভাবিক অবস্থার ওজন ব্যবহার করুন। PAL জানা থাকলে দিন, না হলে বাছা কাজের মাত্রাকে অনুমান হিসেবে দেখানো হবে।</p><div data-energy-rows></div><button type="button" class="secondary" data-energy-add>উপদল যোগ করুন / Add subgroup</button><p class="muted"><a href="https://www.fao.org/4/y5686e/y5686e06.htm" target="_blank" rel="noopener">FAO/WHO/UNU 2004 · বয়স ১–১৭</a> · <a href="https://www.fao.org/4/y5686e/y5686e07.htm" target="_blank" rel="noopener">FAO/WHO/UNU 2004 · বয়স ১৮+</a></p><div data-energy-reference-rows class="muted"></div><p class="muted" data-energy-details></p><p data-energy-reference-result aria-live="polite" class="muted"></p><button type="button" class="secondary" hidden data-energy-split>আলাদা পরিকল্পনার দল বানান / Split into planning groups</button><label class="energy-approval"><input type="checkbox" data-energy-approval> হিসাব ও উপদল পর্যালোচনা করেছি; পরিকল্পনায় ব্যবহার করুন / Approve for planning</label></div><div class="wide muted" data-energy-preview aria-live="polite"></div>
 <details class="wide"><summary>Advanced bioavailability settings</summary><div class="pop-grid">${field('iron','Iron bioavailability',select('iron',[['','Automatic reference range'],...['15','12','10','5'].map(x=>[x,x+'%'])],g.iron))}${field('zinc','Zinc bioavailability',select('zinc',[['','Automatic reference range'],['high','High'],['moderate','Moderate'],['low','Low']],g.zinc))}</div><p class="muted">Bioavailability depends on diet, not age alone. Automatic uses guideline scenario ranges.</p></details></div>`;$('popGroups').append(div);for(const r of (Array.isArray(g.energyStrata)?g.energyStrata:[]))appendEnergyRow(div,r);const approval=div.querySelector('[data-energy-approval]');approval.checked=g.energyReferenceApproved===true;approval.dataset.approvalKey=g.energyReferenceApprovalKey||'';updateBranch(div);}
 
@@ -185,16 +193,16 @@ function updateBranch(el){
  if(!menarcheApplicable(g))get('menarche').value='unknown';
  if(!menopauseApplicable(g))get('menopause').value='unknown';
  show('menarche',menarcheApplicable(g));show('menopause',menopauseApplicable(g));
- const mode=get('energyMode').value,manual=mode==='custom'||mode==='baseline',refMode=mode==='reference',allowBaseline=maternalReferenceSupported(g);
- if(mode==='baseline'&&!allowBaseline){get('energy').setCustomValidity('Baseline + increment needs adult age 19–50 and a supported single stage.');}else{get('energy').setCustomValidity('');}
- const refOpt=get('energyMode').querySelector('[value="reference"]');refOpt.disabled=!supportsReferencePlan(g)&&!refMode;
+ const supported=supportsReferencePlan(g);
+ if(!supported&&get('energyMode').value==='reference')get('energyMode').value='custom';
+ const mode=get('energyMode').value,manual=mode==='custom',refMode=mode==='reference';
+ get('energyMode').querySelector('[value="reference"]').disabled=!supported;
  el.querySelector('[data-energy-reference]').hidden=!refMode;
  if(refMode)updateEnergyRows(el,g);
- const baselineOpt=get('energyMode').querySelector('[value="baseline"]');baselineOpt.disabled=!allowBaseline&&mode!=='baseline';
- el.querySelector('[data-pop-field="energy"] span').textContent=mode==='baseline'?'মাতৃত্ব-পূর্ব ভিত্তি / Non-maternal baseline kcal/person/day':'নথিভুক্ত মোট / Total kcal/person/day';
  show('energy',manual);show('energySource',manual);
- const avg=mode==='auto'&&!maternal&&g.minAge>=60&&g.sex!=='mixed';show('energyAverageAccepted',avg);
- if(!avg)get('energyAverageAccepted').value='false';
+ const total=el.querySelector('[data-manual-daily]'),kcal=parseNum(get('energy').value),count=parseNum(get('count').value);
+ total.hidden=!manual;
+ total.textContent=manual&&kcal>0&&kcal<=10000&&Number.isSafeInteger(count)&&count>0&&count<=10000000?fmt(kcal)+' kcal/জন/দিন × '+fmt(count)+' জন = '+fmt(kcal*count)+' kcal/দিন (পুরো দল)':'পুরো দলের দৈনিক ক্যালোরি = একজনের দৈনিক kcal × দলের লোকসংখ্যা।';
  if(!manual){get('energy').value='';get('energySource').value='';}
  const preview=el.querySelector('[data-energy-preview]');
  if(refMode&&!el.querySelector('[data-energy-approval]').checked){preview.textContent='';return;}
@@ -202,7 +210,7 @@ function updateBranch(el){
  try{const values=groupRequirements(data,groupFrom(groupObject(el))),v=values.energy_kcal,iron=values.iron_mg;preview.textContent=(v.range?rr(v.range)+' kcal/person/day':'শক্তির চাহিদা অনির্ধারিত / Energy unresolved')+(v.pages.length?' · NDG p. '+v.pages.join(', '):'')+' · '+v.notes.join(' · ')+(menarcheApplicable(g)?' | আয়রন / Iron: '+(iron.range?rr(iron.range)+' mg: ':'অনির্ধারিত: ')+iron.notes.join(' · '):maternal?' | মাতৃত্বকালীন আয়রনের লক্ষ্যমাত্রা স্বয়ংক্রিয় নয় / Review maternal iron.':'');}catch(e){preview.textContent=e.message;}
 }
 function parseNum(v){return String(v).trim()===''?NaN:Number(v);}
-function groupFrom(o){return validateGroup({label:o.label,minAge:parseNum(o.minAge),maxAge:parseNum(o.maxAge),sex:o.sex,count:parseNum(o.count),stage:o.stage,iron:o.iron,zinc:o.zinc,menarche:o.menarche,energy:o.energy==null||String(o.energy).trim()===''?null:parseNum(o.energy),energySource:o.energySource??'',energyMode:o.energyMode||(o.energy==null||String(o.energy).trim()===''?'auto':'custom'),menopause:o.menopause||'unknown',energyAverageAccepted:o.energyAverageAccepted===true||o.energyAverageAccepted==='true',overlapPregnancy:o.overlapPregnancy||undefined,overlapLactation:o.overlapLactation||undefined,energyStrata:o.energyMode==='reference'?normalizeEnergyRows(o.energyStrata):undefined,energyReferenceApproved:o.energyReferenceApproved===true||o.energyReferenceApproved==='true',energyReferenceApprovalKey:o.energyReferenceApprovalKey||''});}
+function groupFrom(o){return validateGroup({label:o.label,minAge:parseNum(o.minAge),maxAge:parseNum(o.maxAge),sex:o.sex,count:parseNum(o.count),stage:o.stage,iron:o.iron,zinc:o.zinc,menarche:o.menarche,energy:o.energy==null||String(o.energy).trim()===''?null:parseNum(o.energy),energySource:String(o.energySource??'').trim()||(o.energyMode==='custom'?manualBasis:''),energyMode:o.energyMode||(o.energy==null||String(o.energy).trim()===''?'auto':'custom'),menopause:o.menopause||'unknown',energyAverageAccepted:o.energyAverageAccepted===true||o.energyAverageAccepted==='true',overlapPregnancy:o.overlapPregnancy||undefined,overlapLactation:o.overlapLactation||undefined,energyStrata:o.energyMode==='reference'?normalizeEnergyRows(o.energyStrata):undefined,energyReferenceApproved:o.energyReferenceApproved===true||o.energyReferenceApproved==='true',energyReferenceApprovalKey:o.energyReferenceApprovalKey||''});}
 function readGroups(){const gs=[...$('popGroups').querySelectorAll('.pop-group')].map(el=>groupFrom(groupObject(el)));if(!gs.length||gs.length>200)throw Error('Enter 1–200 groups.');return gs;}
 const today=dhakaDateISO;
 let slots=PLANNING_PRESETS.three.map(([id,share])=>({id,share}));
@@ -234,7 +242,6 @@ function populationChanged(e){
    if(e.target===approval)approval.dataset.approvalKey=approval.checked?(approval.dataset.pendingKey||''):'';
    if(profileChanged||e.target.hasAttribute('data-energy-key')){approval.checked=false;approval.dataset.approvalKey='';}
    if(profileChanged){
-      el.querySelector('[data-g="energyAverageAccepted"]').value='false';
       el.querySelector('[data-g="energy"]').value='';
       el.querySelector('[data-g="energySource"]').value='';
    }
@@ -256,7 +263,7 @@ $('population').addEventListener('click',async e=>{const b=e.target.closest('but
  else {if(b.hasAttribute('data-energy-add'))appendEnergyRow(el);else b.closest('[data-energy-row]').remove();
  el.querySelector('[data-energy-approval]').checked=false;updateBranch(el);invalidate();}
  return;
- }if(b.hasAttribute('data-pop-remove')){if($('popGroups').children.length<=1)throw Error('Keep at least one group.');b.closest('.pop-group').remove();invalidate();return;}switch(b.id){case 'popCohortAdd':try{addCohorts();}catch(e){$('popCohortStatus').className='error';$('popCohortStatus').textContent=e.message;}break;case 'popAdd':if($('popGroups').children.length>=200)throw Error('Maximum 200 groups.');appendGroup({...def(),label:'Group '+($('popGroups').children.length+1)});invalidate();break;case 'popTemplate':download('nutriplan-population-template.csv',[GROUP_KEYS,GROUP_KEYS.map(k=>k==='energyMode'?'auto':def()[k])]);break;case 'popExport':download('nutriplan-population.csv',[GROUP_KEYS,...readGroups().map(g=>GROUP_KEYS.map(k=>k==='energyStrata'&&g[k]?JSON.stringify(g[k]):g[k]))]);break;case 'popImport':{const f=$('popFile').files[0];if(!f||f.size>2*1024*1024)throw Error('Choose a CSV of at most 2 MB.');const parsed=parseCSV(await f.text());if(GROUP_KEYS.filter(k=>!['energyMode','menopause','energyAverageAccepted','overlapPregnancy','overlapLactation','energyStrata','energyReferenceApproved','energyReferenceApprovalKey'].includes(k)).some(k=>!parsed.headers.includes(k))||parsed.headers.some(k=>!GROUP_KEYS.includes(k)))throw Error('Use the population CSV template headers.');if(parsed.rows.length>200)throw Error('Maximum 200 groups.');const groups=parsed.rows.map(r=>groupFrom(Object.fromEntries(parsed.headers.map((k,i)=>[k,r[i]]))));calculate(data,groups,100,{});if(!confirm('Replace current population groups with '+groups.length+' imported groups?'))return;$('popGroups').replaceChildren();groups.forEach(appendGroup);invalidate();message('Population imported. Calculate and save when ready.');break;}case 'popCalc':{if(!data)throw Error('Guideline not loaded.');const c=readConfig();renderReport(c,programmeRequirements(data,c.groups,c.schedule,c.overrides));autoCalendar(c);break;}case 'popSave':{if(!data)throw Error('Guideline not loaded.');const c=readConfig();programmeRequirements(data,c.groups,c.schedule,c.overrides);autoCalendar(c);break;}case 'popToCalendar':{if(!data)throw Error('Guideline not loaded');const c=readConfig();programmeRequirements(data,c.groups,c.schedule,c.overrides);document.dispatchEvent(new CustomEvent('nutriplan:population-to-calendar',{detail:{config:c,onSuccess:()=>message('Programme transferred to Calendar.'),onError:e=>message(e,true)}}));break;}case 'popReport':exportReport();break;}}catch(err){message(err.message,true);}});$('popCohortType').addEventListener('change',renderCohortBuilder);$('popCohortCounts').addEventListener('input',refreshCohortTotal);renderCohortBuilder();start();
+ }if(b.hasAttribute('data-pop-remove')){if($('popGroups').children.length<=1)throw Error('Keep at least one group.');b.closest('.pop-group').remove();invalidate();return;}switch(b.id){case 'popCohortAdd':try{addCohorts();}catch(e){$('popCohortStatus').className='error';$('popCohortStatus').textContent=e.message;}break;case 'popAdd':if($('popGroups').children.length>=200)throw Error('Maximum 200 groups.');appendGroup({...def(),label:'Group '+($('popGroups').children.length+1)});invalidate();break;case 'popTemplate':download('nutriplan-population-template.csv',[GROUP_KEYS,GROUP_KEYS.map(k=>k==='energyMode'?'custom':k==='energy'?1800:k==='energySource'?'Example only':def()[k])]);break;case 'popExport':download('nutriplan-population.csv',[GROUP_KEYS,...readGroups().map(g=>GROUP_KEYS.map(k=>k==='energyStrata'&&g[k]?JSON.stringify(g[k]):g[k]))]);break;case 'popImport':{const f=$('popFile').files[0];if(!f||f.size>2*1024*1024)throw Error('Choose a CSV of at most 2 MB.');const parsed=parseCSV(await f.text());if(GROUP_KEYS.filter(k=>!['energyMode','menopause','energyAverageAccepted','overlapPregnancy','overlapLactation','energyStrata','energyReferenceApproved','energyReferenceApprovalKey'].includes(k)).some(k=>!parsed.headers.includes(k))||parsed.headers.some(k=>!GROUP_KEYS.includes(k)))throw Error('Use the population CSV template headers.');if(parsed.rows.length>200)throw Error('Maximum 200 groups.');const groups=parsed.rows.map(r=>groupFrom(Object.fromEntries(parsed.headers.map((k,i)=>[k,r[i]]))));calculate(data,groups,100,{});if(!confirm('Replace current population groups with '+groups.length+' imported groups?'))return;$('popGroups').replaceChildren();groups.forEach(appendGroup);invalidate();message('Population imported. Calculate and save when ready.');break;}case 'popCalc':{if(!data)throw Error('Guideline not loaded.');const c=readConfig();renderReport(c,programmeRequirements(data,c.groups,c.schedule,c.overrides));autoCalendar(c);break;}case 'popSave':{if(!data)throw Error('Guideline not loaded.');const c=readConfig();programmeRequirements(data,c.groups,c.schedule,c.overrides);autoCalendar(c);break;}case 'popToCalendar':{if(!data)throw Error('Guideline not loaded');const c=readConfig();programmeRequirements(data,c.groups,c.schedule,c.overrides);document.dispatchEvent(new CustomEvent('nutriplan:population-to-calendar',{detail:{config:c,onSuccess:()=>message('Programme transferred to Calendar.'),onError:e=>message(e,true)}}));break;}case 'popReport':exportReport();break;}}catch(err){message(err.message,true);}});$('popCohortType').addEventListener('change',renderCohortBuilder);$('popCohortCounts').addEventListener('input',refreshCohortTotal);renderCohortBuilder();start();
 export function getPopulationConfig(){return readConfig();}
 // Do not size a batch from a population still being edited or from another
 // tab's snapshot while the local controls are stale.
@@ -266,7 +273,8 @@ export function fixedPopulationForRecipe(){
  const saved=JSON.parse(localStorage.getItem(STORAGE)||'null');
  if(!saved?.schedule||!Array.isArray(saved.groups)||!saved.groups.length)throw Error('আগে Population-এ Calculate বা Save করুন। / Save Population first.');
  const current=readConfig(),canonical=o=>JSON.stringify(o,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
- if(canonical(saved)!==canonical(current))throw Error('Population-এ নতুন পরিবর্তন আছে। আগে Calculate বা Save করুন।');
+ const comparable={...saved,groups:saved.groups.map(g=>{const mapped=editableEnergyGroup(g);return mapped.energyMode==='custom'?validateGroup(mapped):g;})};
+ if(canonical(comparable)!==canonical(current))throw Error('Population-এ নতুন পরিবর্তন আছে। আগে Calculate বা Save করুন।');
  return {config:structuredClone(current),guide:data};
 }
 
