@@ -36,9 +36,15 @@ try{
  await page.locator('[data-line="0"] [data-r="grams"]').fill('45');
  cfg=await page.evaluate(async()=>{const {getRecipeConfig}=await import('./recipe-ui.js');return getRecipeConfig();});
  assert.equal(cfg.yieldMode,'none');
+ assert.equal(await library.locator('select option').count(),11);
+ await library.locator('select').selectOption('sago-potato-fritters');
+ assert.match(await library.innerText(),/245|২৪৫/);
+ await library.locator('select').selectOption('ready-to-eat-mix');
+ assert.match(await library.innerText(),/80\/20\/20/);
  await library.locator('select').selectOption('pumpkin-soup');
+ assert.match(await library.innerText(),/398|৩৯৮/);
  assert.match(await library.innerText(),/চাল|chicken/i);
  assert.equal(await library.getByRole('button',{name:/Open a copy|কপি খুলুন/i}).count(),0);
  assert.deepEqual(errors,[]);
- console.log('PASS Mobile guideline calculation, Food IDs, editable copy, stale yield blocked and soup conflict withheld.');
+ console.log('PASS Mobile guideline calculation, Food IDs, editable copy, stale yield blocked and conflict formula stays non-importable.');
 }finally{await browser.close();server.closeAllConnections();server.close();}
