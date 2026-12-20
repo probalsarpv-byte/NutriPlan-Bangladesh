@@ -74,4 +74,4 @@ export function templateFoodMatches(t,lines){
  const rice=byName.get('Rice'),fat=byName.get('Ghee or Vanaspati');
  return !!rice&&/^rice,/i.test(nameOf(rice))&&/\braw\b/i.test(nameOf(rice))&&!!fat&&['13_0004','13_0005'].includes(fat.code)&&/^ghee,/i.test(nameOf(fat));
 }
-export function templateDraft(t,state){const suggested=i=>TEMPLATE_MAP[i.source_name]??(t.food_code==='01_0035'?{Rice:'01_0012','Ghee or Vanaspati':'13_0005'}[i.source_name]:undefined);return t.ingredients.map(i=>({sourceName:i.source_name,code:state.foods.some(f=>f.code===suggested(i))?suggested(i):'',grams:i.weight_g,basis:'edible',mode:'unadjusted',profile:'',cookingMethod:'mixed'}));}
+export function templateDraft(t,state){const suggested=i=>t.referenceOnly?i.mapped_food_code:(i.mapped_food_code??TEMPLATE_MAP[i.source_name]??(t.food_code==='01_0035'?{Rice:'01_0012','Ghee or Vanaspati':'13_0005'}[i.source_name]:undefined));return t.ingredients.map(i=>({sourceName:i.source_name,code:state.foods.some(f=>f.code===suggested(i))?suggested(i):'',grams:i.weight_g,basis:'edible',mode:'unadjusted',profile:'',cookingMethod:'mixed'}));}
