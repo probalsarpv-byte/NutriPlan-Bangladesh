@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "version": "0.10.8",
+  "version": "0.10.9",
   "baseline": "2dd803960ad4bfc2f1d2da5f6f654e8c59e98449",
-  "workerCache": "nutriplan-v0.10.8-2c09c1dafe54",
+  "workerCache": "nutriplan-v0.10.9-39fa821aaf42",
   "assets": {
     "USER-MANUAL.md": {
       "bytes": 48772,
@@ -265,8 +265,8 @@
       "cache": "pinned"
     },
     "child-v0102-entry.js": {
-      "bytes": 1352,
-      "sha256": "6caa4414c7d60f5dd9dc04e46f87be68b037f862eee43e58c296606f84f69eaa",
+      "bytes": 136,
+      "sha256": "dab752524c9ba9a68eec0b23d92ac60a9bbda3779ec197047b2608faa24f6526",
       "cache": "pinned"
     },
     "compatibility-core.js": {
@@ -465,8 +465,8 @@
       "cache": "pinned"
     },
     "index.html": {
-      "bytes": 125368,
-      "sha256": "c880b3c248f08bf875b6fb03e4e1045b715b5dd8d3d3d61fb883d3a27c4e0309",
+      "bytes": 125308,
+      "sha256": "00025300bff2d15dac3af87ebbfc83be1da7df78908ce0d1d0b65ce920bd27c9",
       "cache": "pinned"
     },
     "manifest.webmanifest": {
@@ -611,7 +611,7 @@
     },
     "sw.js": {
       "bytes": 13413,
-      "sha256": "d56d98afb9e91a20474fc20c21689707c3d0bd3297cd1de803295c218bf47b71",
+      "sha256": "0c642ab1143678e9e54d3ab3e9b5a21b842dfdff8d53158455fbbcbc6f0300fd",
       "cache": "worker"
     },
     "unified-menu-core.js": {
@@ -636,7 +636,7 @@
     },
     "version.json": {
       "bytes": 21,
-      "sha256": "3f5c767aa7417de9583e69ec045b8d170f406e3857b695ac0e91609ede5f7fa2",
+      "sha256": "89bd69b43b974769b95487cb7390b7b3a07eb8598923bd454425ae5fdc9a9acc",
       "cache": "pinned"
     },
     "workflow-core.js": {

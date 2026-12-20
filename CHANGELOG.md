@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.9 · Meal Planner overview cleanup
+
+- Removes the mixed-cohort workbench from the Meal Planner overview. Group-based child programmes remain in Child Nutrition. Existing general planning tools and saved programmes are unchanged.
+
 ## 0.10.1 · Child Nutrition Part A expanded review candidate
 
 - Adds consent-based pseudonymous local maternal links, descriptive latest-visit comparisons, and 11 standalone bilingual programme reports.
