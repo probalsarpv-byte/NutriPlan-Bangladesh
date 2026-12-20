@@ -1,6 +1,8 @@
 import {planProcurement} from './procurement-core.js';
 import {validateSchedule} from './programme-requirements-core.js';
 import {analyzeRecipe} from './recipe-core.js';
+import {groupRequirements} from './guideline-core.js';
+import {dailyTargetProgress} from './daily-targets-core.js';
 
 export const MEAL_NUTRIENT_KEYS=['protein_g','iron_mg','calcium_mg','zinc_mg','fibre_g'];
 const own=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
@@ -27,11 +29,13 @@ export function recipeBatchPlan(state,guide,config,recipe,profiles,options){
  if(!(a.finalWeight>0)&&options.portions?.some(p=>p.mode==='manual'))throw Error('গ্রাম ধরে পরিবেশনের জন্য রান্না-শেষের নির্ভরযোগ্য ওজন দিন। / Manual grams need a known final cooked batch weight.');
  const plan=planProcurement(state,guide,{groups:config.groups,coverage:covered,overrides:sourceOverrides},recipe,profiles,{days:1,buffer:options.buffer,portions:options.portions,ep:{},allowUnknownWeight:true});
  const kitchen=a.lines.map((row,i)=>({code:row.code,name:row.name,grams:row.edible*plan.dailyScale,kind:row.foodState,source:row.epSource,enteredBasis:recipe.ingredients[i]?.basis}));
- const nutrients=plan.groupResults.flatMap(({group,checks})=>checks.map(c=>{
+ const nutrients=plan.groupResults.flatMap(({group,checks})=>{const daily=groupRequirements(guide,group);return checks.map(c=>{
   const hasGoal=c.key==='energy_kcal'||own(sourceOverrides,c.key);
   const confirmedShortfall=hasGoal&&c.amount!==null&&!!c.target&&c.status.startsWith('below target');
-  return {group:group.label,count:group.count,...c,target:hasGoal?c.target:null,status:!hasGoal?'not allocated to this dish':c.status,confirmedShortfall};
- }));
+  const dailyReference=daily[c.key]?.range??null;
+  return {group:group.label,count:group.count,...c,target:hasGoal?c.target:null,status:!hasGoal?'not allocated to this dish':c.status,confirmedShortfall,
+   dailyReference,dailyProgress:dailyTargetProgress(c.amount,dailyReference)};
+ });});
  return {meal,covered,dishShare,recipeName:recipe.name,baseCooked:a.finalWeight,yieldKind:a.yieldInfo?.kind??(a.finalWeight?'measured':'unresolved'),yieldSource:a.yieldInfo?.source??recipe.yieldSource??'',plan,kitchen,nutrients};
 }
 

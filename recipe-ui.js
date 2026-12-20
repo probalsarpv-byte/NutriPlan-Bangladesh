@@ -153,8 +153,11 @@ function batchPopulate(){
  $('recipeBatchControls').hidden=false;
  batchInvalidate();batchMessage('রেসিপি ও রান্না-শেষের ওজন দেখে হিসাব করুন।');
 }
-const FIELD_BN={energy_kcal:'শক্তি / Energy',protein_g:'প্রোটিন / Protein',iron_mg:'আয়রন / Iron',calcium_mg:'ক্যালসিয়াম / Calcium',zinc_mg:'জিঙ্ক / Zinc',fibre_g:'আঁশ / Fibre'};
+const FIELD_BN={energy_kcal:'শক্তি / Energy',protein_g:'প্রোটিন / Protein',fat_g:'ফ্যাট / Fat',iron_mg:'আয়রন / Iron',calcium_mg:'ক্যালসিয়াম / Calcium',zinc_mg:'জিঙ্ক / Zinc',fibre_g:'আঁশ / Fibre'};
 const batchField=k=>FIELD_BN[k]||FIELDS[k]?.[0]||k;
+const dailyFormat=(value,unit)=>value?rangeText(value)+' '+unit:'—';
+const dailyDiff=(diff,unit)=>!diff?.percent?'—':diff.above>0?fmt(diff.above)+' '+unit+' রেফারেন্সের বেশি':dailyFormat(diff.remaining,unit)+' ('+dailyFormat(diff.remainingPercent,'%')+') বাকি';
+const dailyDescription=r=>r.amount===null?'পরিমাণ অনির্ধারিত / Amount unavailable':!r.dailyReference?'দৈনিক রেফারেন্স নেই / No daily reference':!r.dailyProgress.percent?'তুলনা অনির্ধারিত / Comparison unavailable':r.dailyProgress.status==='above'?'দৈনিক রেফারেন্সের ওপর':r.dailyProgress.percent[0]>=100?'দৈনিক রেফারেন্স পূরণ':'দৈনিক রেফারেন্সে অবদান';
 function batchOptions(){
  const nutrientCoverage=Object.fromEntries([...$('recipeBatchNutrients').querySelectorAll('input')].filter(x=>x.value.trim()!=='').map(x=>[x.dataset.batchNutrient,num(x.value)]));
  const portions=[...$('recipeBatchPortions').querySelectorAll('[data-batch-mode]')].map(el=>el.value==='energy'?{mode:'energy'}:{mode:'manual',grams:num($('recipeBatchPortions').querySelector(`[data-batch-grams="${el.dataset.batchMode}"]`).value)});
@@ -201,7 +204,7 @@ function batchRender(r){
  $('recipeBatchPurchase').innerHTML=table(['Food ID','উপকরণ','কিনবেন kg','ক্রয়ের ভিত্তি'],r.plan.procurement.map(x=>[x.code,x.name,x.dailyPurchase===null?'অনির্ধারিত / Not resolved':kg(x.dailyPurchase),x.source]));
  const short=r.nutrients.filter(x=>x.confirmedShortfall);
  const ideas=short.length?`<p class="muted">${esc('লক্ষ্যের নিচে: '+[...new Set(short.map(x=>batchField(x.key)))].join(', '))}। ${short.some(x=>x.key==='protein_g')?'প্রোটিনের জন্য ডাল বাড়ানো সংস্করণ বা আলাদা প্রোটিনসমৃদ্ধ পদ পরীক্ষা করতে পারেন। ':''}${short.some(x=>x.key==='iron_mg')?'আয়রনের জন্য আয়রন-উৎস যুক্ত বিকল্পটি তুলনায় দেখুন; শোষণের হার এখানে নতুন করে অনুমান করা হয়নি। ':''}বিকল্প সেভ করে তুলনা করুন; মূল রেসিপি অক্ষত থাকবে।</p>`:'';
- $('recipeBatchGaps').innerHTML=ideas+'<div class="table-wrap">'+table(['দল','পুষ্টি','এই পদে জনপ্রতি','নির্ধারিত লক্ষ্য','ফল'],r.nutrients.map(c=>[c.group,batchField(c.key),(c.amount===null?'—':fmt(c.amount)+' '+c.unit),rangeText(c.target),batchCheck(c.status)]))+'</div>';
+ $('recipeBatchGaps').innerHTML='<p class="muted">এই পদের জনপ্রতি অবদান পূর্ণ দিনের রেফারেন্সের সঙ্গে তুলনা করা হয়েছে। বাকি মানে দিনের অন্য খাবার থেকেও আসতে পারে; এটি ঘাটতি বা নিরাপত্তার সীমা নয়। আয়রন ও জিঙ্কের রেঞ্জ উৎসের ভিন্ন পরিস্থিতি বোঝাতে পারে।</p><div class="table-wrap">'+table(['দল','পুষ্টি','দৈনিক রেফারেন্স / জন','এই পদে / জন','দৈনিক লক্ষ্যের কত %','দৈনিক রেফারেন্সে বাকি / বেশি'],r.nutrients.map(c=>[c.group,batchField(c.key),dailyFormat(c.dailyReference,c.unit),c.amount===null?'—':fmt(c.amount)+' '+c.unit,dailyFormat(c.dailyProgress.percent,'%'),c.dailyProgress.percent?dailyDiff(c.dailyProgress,c.unit):dailyDescription(c)]))+'</div>'+ideas;
  $('recipeBatchWarnings').textContent=[r.yieldSource,...r.plan.warnings].filter(Boolean).join(' · ');
  $('recipeBatchOutput').hidden=false;$('recipeBatchExport').disabled=false;
  $('recipeBatchActualLabel').hidden=r.plan.served===null;$('recipeBatchYieldNote').textContent=r.plan.served===null?'শুধু শক্তি ধরে উপকরণের পরিমাণ দেওয়া হয়েছে। রান্না-শেষের ওজন ও গ্রাম/জন এখনও অনির্ধারিত।':(yieldLabels[r.yieldKind]||'রান্না-শেষের ওজন')+' · '+r.yieldSource;$('recipeBatchActual').value='';$('recipeBatchProportional').checked=false;batchActual();batchVariants();
@@ -242,7 +245,10 @@ function batchExport(){
  ...q.groupResults.map(g=>['serving','',g.group.label,g.group.count,g.grams,g.served_g===null?'':g.served_g/1000,'kg',g.mode]),
  ...r.kitchen.map(x=>['kitchen',x.code,x.name,'','',x.grams/1000,'kg',x.kind]),
  ...q.procurement.map(x=>['purchase',x.code,x.name,'','',x.dailyPurchase===null?'':x.dailyPurchase/1000,'kg',x.source]),
- ...r.nutrients.map(x=>['nutrient',x.key,x.group,x.count,'',x.amount??'',x.unit,'Per person; '+batchCheck(x.status)+' · target '+(x.target?.join('–')??'unresolved/unallocated')])
+ ...r.nutrients.map(x=>['nutrient',x.key,x.group,x.count,'',x.amount??'',x.unit,'Per person; whole-day reference '+(x.dailyReference?.join('–')??'unavailable')]),
+ ...r.nutrients.map(x=>['nutrient_daily_percent',x.key,x.group,x.count,'',x.dailyProgress.percent?.join('–')??'','%','This dish contribution toward the full-day reference']),
+ ...r.nutrients.map(x=>['nutrient_daily_remaining_percent',x.key,x.group,x.count,'',x.dailyProgress.remainingPercent?.join('–')??'','%','Reference balance after this dish, not deficiency']),
+ ...r.nutrients.map(x=>['nutrient_daily_above_reference',x.key,x.group,x.count,'',x.dailyProgress.above??'',x.unit,'Amount above the daily reference, not a safety limit']),
  ];
  if($('recipeBatchActual').value!==''){
    const actual=batchServingAtActual(r,num($('recipeBatchActual').value)*1000,$('recipeBatchProportional').checked);
