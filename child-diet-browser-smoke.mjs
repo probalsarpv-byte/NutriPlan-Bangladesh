@@ -29,7 +29,10 @@ const syntheticCareProfile=()=>new Promise((res,rej)=>{
 });
 await syntheticCareProfile();
 const o={assessment:a,assessmentResult:{age,anthro},state,recipes:[],profiles:[],hasOpenReferral:false,knownAllergens:[],careProfileRevision:1,authorizeDietItem:()=>({eligible:true,foodSafetyCertified:false,clinicalDecision:false,ruleRefs:{synthetic:'https://www.who.int/publications/i/item/9789240081864'}})};
-await mountChildDietWorkspace(document.querySelector('#app'),{...o,initialMode:new URLSearchParams(location.search).get('mode'),lang:new URLSearchParams(location.search).get('lang')??'en',getFreshAssessment:async()=>o});
+const params=new URLSearchParams(location.search);
+if(params.has('public'))delete o.authorizeDietItem;
+if(params.has('referral'))o.hasOpenReferral=true;
+await mountChildDietWorkspace(document.querySelector('#app'),{...o,initialMode:params.get('mode'),lang:params.get('lang')??'en',getFreshAssessment:async()=>o});
 </script>`;
 test('diet workspace actual mounted UI, recall, immutable draft, separate print and Bengali reload', {skip:!pw||!chromiumPath,timeout:200000},async()=>{
  const {chromium}=await import(pathToFileURL(pw).href);
@@ -40,7 +43,7 @@ test('diet workspace actual mounted UI, recall, immutable draft, separate print 
    const f=resolve(app,'.'+p);
    if(!f.startsWith(resolve(app)+sep)){res.writeHead(403).end();return;}
    const text=await readFile(f);
-   res.writeHead(200,{'Content-Type':extname(f)==='.js'?'text/javascript':'text/plain'}).end(text);
+   res.writeHead(200,{'Content-Type':({'.js':'text/javascript','.html':'text/html;charset=utf-8','.json':'application/json','.css':'text/css','.svg':'image/svg+xml'})[extname(f)]??'text/plain'}).end(text);
   }catch{res.writeHead(404).end();}
  }).listen(0,'127.0.0.1');
  await new Promise(r=>server.once('listening',r));
@@ -66,6 +69,7 @@ test('diet workspace actual mounted UI, recall, immutable draft, separate print 
   await p.getByLabel('Additions',{exact:true}).selectOption('none');
   await p.getByLabel('Selected source matches').check();
   await p.getByLabel('All known foods/drinks').check();
+  await p.getByLabel('Unusual day or illness affected normal intake', {exact:true}).selectOption('no');
   await p.getByText('Feeding difficulties, illness, caregiver and WASH observations (reported)',{exact:true}).click();
   for(const label of ['Chewing difficulty','Swallowing concern','Texture concern','Reported allergy','Reported intolerance','vomiting','diarrhoea','illness'])
    await p.getByLabel(label,{exact:true}).selectOption('no');
@@ -104,6 +108,32 @@ test('diet workspace actual mounted UI, recall, immutable draft, separate print 
   await p.getByRole('cell',{name:'১০৯ kcal',exact:true}).waitFor();
   await p.getByText('খাওয়ার মূল্যায়ন ও পরিকল্পনার ইতিহাস',{exact:true}).click();
   await p.getByRole('button',{name:'সেভ করা খসড়া দেখুন',exact:true}).waitFor();
+  await p.goto(url+'/?mode=plan&public=1');
+  await p.getByRole('button',{name:'Generate diet chart',exact:true}).waitFor();
+  await p.getByLabel('Texture already tolerated', {exact:true}).selectOption('mashed');
+  await p.getByRole('button',{name:'Generate diet chart',exact:true}).click();
+  await p.getByRole('heading',{name:'Automatic meal chart · draft',exact:true}).waitFor();
+  await p.getByRole('cell',{name:'100',exact:true}).waitFor();
+  assert.equal(await p.getByRole('button',{name:'Save reviewed intervention as a new record'}).isVisible(),false);
+  await p.getByLabel('Automatic chart length',{exact:true}).selectOption('7');
+  await p.getByRole('button',{name:'Generate diet chart',exact:true}).click();
+  await p.getByRole('heading',{name:/^Day 7/}).waitFor();
+  const autoPopup=p.waitForEvent('popup');
+  await p.getByRole('button',{name:'Print draft chart',exact:true}).click();
+  const printable=await autoPopup;await printable.getByRole('heading',{name:'Automatic meal chart · draft',exact:true}).waitFor();await printable.close();
+  await p.goto(url+'/?mode=plan&public=1&referral=1');
+  await p.getByText('A current screening and confirmed referral status are required.',{exact:true}).waitFor();
+  assert.equal(await p.getByRole('button',{name:'Generate diet chart',exact:true}).isVisible(),false);
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  const direct=await b.newPage({viewport:{width:390,height:844}});
+  await direct.goto(url+'/index.html#child-nutrition',{waitUntil:'domcontentloaded'});
+  await direct.getByRole('button',{name:/Child recipe library|শিশুর রেসিপি/,exact:true}).click({timeout:30000});
+  const lib=direct.locator('#childNutrition').locator('details').first();
+  assert.equal(await lib.locator('select option').count(),11);
+  await lib.getByRole('spinbutton',{name:/Cooked quantity to look up|রান্না-করা খাবারের যে পরিমাণ/}).fill('25');
+  await lib.getByText(/Estimated amount in selected weight|বাছা ওজনে জানা উপকরণের আনুমানিক হিসাব/).waitFor();
+  assert.equal(await lib.getByRole('button',{name:/Open a copy|কপি খুলুন/}).count(),0);
+  assert.match(direct.url(),/#child-nutrition$/);
+
  }catch(e){console.log('Diet browser failure:',e.message);throw e;}finally{await b.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 });

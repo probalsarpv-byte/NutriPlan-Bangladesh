@@ -246,3 +246,13 @@ Population: মোট calendar days এবং খাদ্য বিতরণে
    do not send them to GitHub, analytics or AI tools. ব্যাকআপ এনক্রিপ্ট করা নয়।
    ডেটা না মুছে আগের সংস্করণে ফিরুন; একটি নতুন না-বদলানো প্রোফাইলে রিস্টোর আগে
    পরীক্ষা করুন।
+
+### Child Nutrition: one- and seven-day automatic chart drafts
+
+Open **Child Nutrition → Nutrition Planning** for a current visit. In the previous-day food record, enter known consumed weights (or weighed offered and leftover amounts), confirm the matching database preparation and record the feeding-safety answers. Select **1** or **7** days, choose the texture already tolerated with those foods, and select **Generate diet chart**. The result shows the exact food and grams for each recorded occasion; click **Print draft chart** to print a copy.
+
+Only selected single foods with matching composition are carried forward. Unmapped foods, mixed recipes and unclear amounts are not invented. A seven-day draft repeats one recorded day: review variety and the rest of the child's diet separately. The chart does not replace milk or fluids and does not constitute a professionally reviewed or saved intervention. Referral flags, unknown feeding safety and age stage transitions block the affected draft.
+
+বাংলা: **শিশু পুষ্টি → পুষ্টি পরিকল্পনা** থেকে বর্তমান সাক্ষাতে আগের স্বাভাবিক দিনের খাবার, প্রস্তুতি ও খাওয়ার ওজন লিখে নিশ্চিত করুন। খাওয়ানোর নিরাপত্তা প্রশ্নগুলোর উত্তর দিন। **১** বা **৭** দিন ও খাবারটি যে গঠনে আগে খেয়েছে তা বেছে **ডায়েট চার্ট তৈরি করুন**। খাবারের নাম ও গ্রাম দেখা যাবে; চাইলে **খসড়া চার্ট প্রিন্ট করুন**। সাত দিনের খসড়ায় আগের এক দিনই পুনরাবৃত্ত হয়। এটি পূর্ণ খাদ্যতালিকা, দুধ বা পানীয়ের বিকল্প, অথবা পেশাজীবীর অনুমোদন নয়।
+
+For the cookbook itself, open **Child Nutrition → Child recipe library** without adding or selecting a child. The measured-weight lookup uses the selected recipe's nutrient data and does not prescribe a serving. বাংলা: **শিশু পুষ্টি → শিশুর রেসিপি** থেকে রেসিপি দেখুন। এর জন্য শিশুর রেকর্ড খোলা লাগে না।

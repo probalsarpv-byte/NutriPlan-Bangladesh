@@ -402,7 +402,6 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
   if(latest()){
    for(const [sec,title] of [['feeding',t('Feeding recall and counselling','খাওয়ানোর তথ্য ও পরামর্শ')],['diet',t('Diet / intervention review','খাদ্য / হস্তক্ষেপ পর্যালোচনা')],['referrals',t('Referral and follow-up','রেফারাল ও ফলোআপ')],['assessment',t('Assessment summary and print','মূল্যায়ন সারাংশ ও প্রিন্ট')]])s.append(button(title,()=>openExternal(sec)));
   }
-  if(typeof onOpenChild==='function')s.append(button(t('Programme planning','কর্মসূচি পরিকল্পনা'),()=>openExternal('planning')));
   return s;
  }
  if(demo){pane.append(n('p',t('No private registry is opened in sample mode.','নমুনা মোডে ব্যক্তিগত রেজিস্ট্রি খোলা হয় না।')));return {canLeave,hasUnsaved:()=>dirty,dispose};}

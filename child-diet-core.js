@@ -291,3 +291,35 @@ export function childDietPlanSnapshot(plan){
  return {input:clone(snapshot.input),stage:plan.stage,sourceVersion:plan.sourceVersion,referenceVersion:plan.referenceVersion,careProfileRevision:plan.careProfileRevision,
   offeredRows:plan.days.flatMap(d=>d.rows.map(r=>({day:d.day,date:d.date,occasion:r.occasion,sourceId:r.sourceId,grams:r.grams,ruleRefs:[...(r.ruleRefs??[]),...(r.alternative?.ruleRefs??[])]})))};
 }
+
+// Candidate only. This neither uses nor implements the trusted review
+// callback; the existing saved intervention path keeps all its checks.
+export function buildObservedDietChart({state,assessment,assessmentResult,hasOpenReferral,knownAllergens,careProfileRevision,recall,days=1,texture,today=childToday()}={}){
+ check([1,7].includes(days),'Only 1- or 7-day charts are supported');
+ const safety=childDietEligibility({assessment,assessmentResult,hasOpenReferral,knownAllergens,careProfileRevision,today,context:recall?.context??{}});
+ if(!safety.allowed)return {status:safety.reason,days:[]};
+ const stageTextures=safety.stage==='6-8'?DIET_TEXTURES.slice(0,1):safety.stage==='9-11'?DIET_TEXTURES.slice(0,2):safety.stage==='12-23'?DIET_TEXTURES.slice(0,2):['mashed','finely-chopped','reviewed-family'];
+ if(!stageTextures.includes(texture))return {status:'need-texture',days:[]};
+ const dates=Array.from({length:days},(_,index)=>dateAfter(today,index));
+ if(dates.some(date=>band(childAge({...assessment,assessmentDate:date},{today:date}).completedMonths)!==safety.stage))return {status:'feeding-stage-changes',days:[]};
+ if(recall?.actualConfirmed!==true||recall?.atypical!=='no'||!recall?.entries?.length)return {status:'need-usual-recall',days:[]};
+ const input=validateDietRecall(recall);
+ // A small allowlist of exact FCT records, not a blanket certification for
+ // raw foods, packed foods, ingredients within recipes or food categories.
+ // These entries are only copied from a child's observed, matching recall.
+ const plainFoods=new Set(['01_0037','01_0038','01_0039','01_0040','01_0041','02_0013','02_0015','03_0035','03_0042','03_0043','05_0012','05_0013','05_0014','05_0015','05_0016','08_0004','11_0005','11_0006']);
+ const data=catalog(state,[],[]);
+ const rows=[];
+ for(const r of input.entries){
+  const item=data.lookup(r.sourceType,r.sourceId),p=portion(r);
+  if(r.sourceType!=='food'||!plainFoods.has(r.sourceId)||!item||item.blockedPlan||item.honey||
+    !['breakfast','lunch','dinner','snack'].includes(r.occasion)||!r.matchConfirmed||r.additions!=='none'||
+    !preparationMatches(item,r.preparation)||!Number.isFinite(p.grams)||p.grams<=0||
+    !Number.isFinite(item.get('energy_kcal').value))continue;
+  rows.push({sourceType:'food',sourceId:r.sourceId,occasion:r.occasion,time:r.time,preparation:r.preparation,grams:p.grams,estimated:p.estimated,derived:p.derived});
+ }
+ if(!rows.length)return {status:'need-matching-foods',days:[]};
+ const amounts=sumRows(rows,data,{kind:'planned'});
+ return {status:'preview',stage:safety.stage,texture,omitted:input.entries.length-rows.length,distinctFoods:new Set(rows.map(r=>r.sourceId)).size,repeatBaseline:days===7,
+  days:dates.map((date,i)=>({day:i+1,date,summary:amounts.summary,rows:amounts.rows.map((r,j)=>({...r,estimated:rows[j].estimated,derived:rows[j].derived}))}))};
+}

@@ -235,3 +235,10 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 
 - Included all 11 named FAO/BBF booklet recipes in the shared picker.
 - Added calculated profiles with published batch weights when available. The English pumpkin soup table is a calculable source scenario with its documented conflict and no editor import. The dry mix uses a declared dry-input basis instead of a guessed cooked yield.
+
+## 0.10.5 · Automatic child meal-chart drafts
+
+- Generate and print one-day or seven-day charts from a typical quantitative recall at the current visit, using exact eligible FCT foods and the amounts already consumed.
+- Weekly drafts reuse the observed day and do not represent a varied seven-day menu or a nutritionally complete plan. No automatic institutional transfer, clinical sign-off, therapeutic recommendation or new prescribed portion is created.
+- The same age, referral, feeding and documented allergy checks apply. Changing recall inputs clears the chart; printing revalidates the current visit and chart.
+- Added a dedicated recipe tab inside Child Nutrition, available without opening a visit. Cooked quantity lookup stays in that workspace; the individual workflow no longer sends users to institutional planning.
