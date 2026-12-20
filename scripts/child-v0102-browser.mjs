@@ -111,11 +111,13 @@ test('Public app routes, individual safety/recall/visits, separated operations, 
   assert.equal(await child.locator('[aria-label="Saved child operations"]').count(),0);
   await route('mealPlanner');await p.locator('#mixedPopulationWorkspace').waitFor();
   assert.match(await p.locator('#mixedPopulationWorkspace').innerText(),/mixed population|mixed programme/i);
-  await route('recipe');await p.locator('#canonicalChildRecipeSources').waitFor();
+  await route('recipe');assert.equal(await p.locator('#canonicalChildRecipeSources').count(),0);
   await route('population');
   await p.locator('#popCohortType').locator('xpath=ancestor::details[1]/summary').click();
   assert.deepEqual(await p.locator('#popCohortType option[value="pregnancy"],#popCohortType option[value="lactation"]').evaluateAll(o=>o.map(x=>x.value)),['pregnancy','lactation']);
-  await route('calendarOperations');await p.locator('#legacyChildArchiveMigration').getByRole('heading',{name:'Old child programme archives'}).waitFor();
+  await route('calendarOperations');assert.equal(await p.locator('#calendarOperations #legacyChildArchiveMigration').count(),0);
+  await route('childNutrition');await child.locator('#childNutritionModeTabs [data-view=childGroup]').click();await tab('Child programme records');
+  await p.locator('#legacyChildArchiveMigration').getByRole('heading',{name:'Old child programme archives'}).waitFor();
   await p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,{},{timeout:35000});
   // This worker intentionally does not claim an existing client on first
   // install. Reload once online before requiring an offline controlled reload.
@@ -123,7 +125,7 @@ test('Public app routes, individual safety/recall/visits, separated operations, 
   await p.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:35000});
   await ctx.setOffline(true);
   await p.reload({waitUntil:'domcontentloaded',timeout:45000});
-  await route('childNutrition');await tab('Growth assessment');await pick(seeded[1].childId);
+  await child.locator('#childNutritionModeTabs [data-view=childNutrition]').click();await tab('Growth assessment');await pick(seeded[1].childId);
   await tab('Nutrient references');
   await child.getByRole('heading',{name:'Nutrient reference and data coverage'}).waitFor();
   await p.locator('#language').click();
