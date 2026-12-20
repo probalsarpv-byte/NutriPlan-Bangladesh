@@ -1,6 +1,6 @@
 import {
  DIET_OCCASIONS,DIET_PREPARATIONS,DIET_ADDITIONS,DIET_TEXTURES,DIET_FFQ_GROUPS,DIET_FFQ_FREQUENCIES,DIET_ADHERENCE,DIET_DIFFICULTIES,
- DIET_CONTEXT,DIET_ACTIONS,DIET_GOALS,buildChildDietAssessment,buildChildDietPlan,childDietEligibility,dietPlanDate
+ DIET_CONTEXT,DIET_ACTIONS,DIET_GOALS,buildChildDietAssessment,buildChildDietPlan,buildObservedDietChart,childDietEligibility,dietPlanDate
 } from './child-diet-core.js';
 import {openChildDietStore} from './child-diet-store.js';
 import {childAge,childToday} from './child-age-core.js';
@@ -131,7 +131,7 @@ export async function mountChildDietWorkspace(host,options={}){
   wrap.append(add(grid(),field(t('Food or recipe','খাবার বা রেসিপি'),pick),field(t('Occasion','বেলা'),occasion),field(t('Approximate time','আনুমানিক সময়'),time),
    field(t('Offered amount','দেওয়া পরিমাণ'),offered),field(t('Consumed amount','খাওয়া পরিমাণ'),consumed),field(t('Leftover amount','অবশিষ্ট পরিমাণ'),leftover),
    field(t('Amount unit','পরিমাণের একক'),unit),field(t('Weight origin','ওজনের ধরন'),method),field(t('Preparation','প্রস্তুতি'),prep),field(t('Additions','অতিরিক্ত উপকরণ'),additions),matchLabel),conversions,
-   button(t('Remove item','খাবার সরান'),()=>{const i=inputs.indexOf(id);if(i>=0)inputs.splice(i,1);wrap.remove();onDirty?.(true);}));
+   button(t('Remove item','খাবার সরান'),()=>{const i=inputs.indexOf(id);if(i>=0)inputs.splice(i,1);wrap.remove();observe.dispatchEvent(new Event('input'));}));
   obsRows.append(wrap);inputs.push(id);
  }
  (previous?.entries?.length?previous.entries:[{}]).forEach(rowEditor);
@@ -199,7 +199,7 @@ export async function mountChildDietWorkspace(host,options={}){
   }
   renderObserved(observed);updateEligibility();
  }
- observe.append(controls,obsRows,button(t('Add food or drink','খাবার বা পানীয় যোগ করুন'),()=>{if(inputs.length<80){rowEditor();onDirty?.(true);}}),ctx,ffq,ad,
+ observe.append(controls,obsRows,button(t('Add food or drink','খাবার বা পানীয় যোগ করুন'),()=>{if(inputs.length<80){rowEditor();observe.dispatchEvent(new Event('input'));}}),ctx,ffq,ad,
   button(t('Calculate actual recall preview','প্রকৃত খাওয়ার হিসাব দেখুন'),busy(()=>runObserved())),
   button(t('Save actual dietary assessment','প্রকৃত খাওয়ার মূল্যায়ন সেভ করুন'),busy(()=>runObserved({save:true}))));
  observe.addEventListener('input',()=>onDirty?.(true));
@@ -208,6 +208,61 @@ export async function mountChildDietWorkspace(host,options={}){
  const planner=details(t('Build a one-day or seven-day preventive draft','এক দিনের বা সাত দিনের প্রতিরোধমূলক খসড়া তৈরি করুন'));
  const planStatus=n('p'),planContent=n('div'),planOutput=n('div');
  planner.append(planStatus,n('p',t('General caregiver guidance: notice hunger and fullness cues and do not pressure the child. Talk with a health worker if feeding is difficult; this screen does not give treatment instructions.','অভিভাবকের জন্য সাধারণ পরামর্শ: ক্ষুধা ও তৃপ্তির সংকেত দেখুন, খেতে চাপ দেবেন না। খাওয়াতে অসুবিধা হলে স্বাস্থ্যকর্মীর সঙ্গে কথা বলুন। এখানে চিকিৎসার নির্দেশ দেওয়া হয় না।')),planContent,planOutput);
+ const autoControls=n('div'),autoOutput=n('div');
+ const autoDays=sel(['1','7'],'1');
+ const textureChoices=age.completedMonths<9?['mashed']:age.completedMonths<24?['mashed','finely-chopped']:['mashed','finely-chopped','reviewed-family'];
+ const autoTexture=sel(textureChoices,null,t('Choose texture already tolerated with these foods','খাবারগুলো যে টেক্সচারে আগে খেয়েছে তা বাছুন'));
+ const chartStatus=n('p');chartStatus.setAttribute('role','status');
+ const savedChartInput=previous?.actualConfirmed===true?JSON.stringify(observedInput()):null;
+ const getChart=async()=>{
+  const current=await fresh(),input=observedInput();
+  if(!input.actualConfirmed&&savedChartInput===JSON.stringify(input))input.actualConfirmed=true;
+  return buildObservedDietChart({...current,recall:input,days:Number(autoDays.value),texture:autoTexture.value});
+ };
+ const chartReasons={
+  'need-texture':t('Select an age-appropriate texture that the child already tolerates with these foods.','এই খাবারগুলো শিশু যে বয়স-উপযোগী গঠনে আগে খেয়েছে, তা বাছুন।'),
+  'need-usual-recall':t('Enter the previous day’s usual foods and quantities, and confirm the recall above.','ওপরে আগের দিনের স্বাভাবিক খাবার ও পরিমাণ লিখে নিশ্চিত করুন।'),
+  'need-matching-foods':t('No matching food with a known consumed amount was found. Check the food, weight, preparation and added ingredients in the recall.','মেলে এমন খাবারের খাওয়ার পরিমাণ পাওয়া যায়নি। খাবার, ওজন, প্রস্তুতি ও যোগ করা উপকরণ যাচাই করুন।'),
+  'feeding-stage-changes':t('The child changes age band this week. Use the one-day chart instead.','এই সপ্তাহে শিশুর বয়স-ধাপ বদলাবে। এক দিনের চার্ট বাছুন।')
+ };
+ function showChart(chart){
+  const a=n('article');a.lang=lang;
+  a.append(n('h3',t('Automatic meal chart · draft','স্বয়ংক্রিয় ডায়েট চার্ট · খসড়া')),
+   n('p',t('Based only on the foods and amounts already eaten. This is not a complete diet, nutrition target or treatment. It does not replace milk feeding or fluids. Follow hunger and fullness cues.','শুধু আগে খাওয়া খাবার ও পরিমাণ থেকে তৈরি। এটি পূর্ণ খাদ্যতালিকা, পুষ্টির লক্ষ্য বা চিকিৎসা নয়। দুধ বা পানীয়ের বিকল্প নয়। শিশুর ক্ষুধা ও তৃপ্তির সংকেত মানুন।')),
+   n('p',t('Previously tolerated texture: ','আগে যে গঠনে খেয়েছে: ')+l(chart.texture)),
+   n('p',t('Foods included: ','খাবারের ধরন: ')+fmt(chart.distinctFoods)+t(' · Recall entries not used: ',' · আগের দিনের বাদ পড়া সারি: ')+fmt(chart.omitted)));
+  if(chart.repeatBaseline)a.append(n('p',t('The week repeats one recorded day. Review food variety before using it as a weekly routine.','সাত দিনেই নথিভুক্ত এক দিনের খাবার বসেছে। সাপ্তাহিক রুটিন বানানোর আগে খাবারের বৈচিত্র্য দেখুন।')));
+  a.append(ref(age.completedMonths<24?t('WHO feeding guidance','WHO খাওয়ানোর নির্দেশিকা'):t('Bangladesh dietary guidelines (ages 2–5)','বাংলাদেশের খাদ্য নির্দেশিকা (২–৫ বছর)'),
+   age.completedMonths<24?refs.feeding:'https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=64'));
+  for(const day of chart.days){
+   a.append(n('h4',t('Day ','দিন ')+fmt(day.day)+' · '+day.date),table([t('Meal/time','বেলা/সময়'),t('Food','খাবার'),t('Grams','গ্রাম'),t('Preparation','প্রস্তুতি')],day.rows.map(r=>[
+    l(r.occasion)+(r.time?' '+r.time:''),lang==='bn'&&r.bn||r.label,fmt(r.grams)+(r.estimated?t(' (estimated)',' (আনুমানিক)'):''),l(r.preparation)
+   ])));
+   const energy=day.summary.energy_kcal?.subtotal;
+   if(Number.isFinite(energy))a.append(n('p',t('Energy in listed foods: ','তালিকায় থাকা খাবারের শক্তি: ')+fmt(energy)+' kcal'));
+  }
+  autoOutput.replaceChildren(a,button(t('Print draft chart','খসড়া চার্ট প্রিন্ট করুন'),busy(async()=>{
+   const popup=d.defaultView.open('','_blank','popup,width=800,height=700');
+   if(!popup)throw Error(t('Allow the print window to open.','প্রিন্ট উইন্ডো খোলার অনুমতি দিন।'));
+   try{const current=await getChart();if(!a.isConnected||JSON.stringify(current)!==JSON.stringify(chart))throw Error(t('The inputs changed. Generate a fresh chart.','তথ্য বদলেছে। নতুন চার্ট বানান।'));
+    if(!openPrint(a,popup))throw Error(t('Could not open the print view.','প্রিন্ট ভিউ খোলা যায়নি।'));
+   }catch(e){popup.close();throw e;}
+  })));
+ }
+ autoControls.append(n('p',t('Reuse matched foods and consumed weights from the previous-day recall. No new portion size is guessed.','আগের দিনের খাওয়ার তথ্য থেকে মিলে যাওয়া খাবার ও খাওয়া গ্রাম ব্যবহার হবে। নতুন পরিমাণ অনুমান করা হবে না।')),
+  add(grid(),field(t('Automatic chart length','স্বয়ংক্রিয় চার্টের দিনের সংখ্যা'),autoDays),field(t('Texture already tolerated','আগে খাওয়া খাবারের গঠন'),autoTexture)),
+  button(t('Generate diet chart','ডায়েট চার্ট তৈরি করুন'),busy(async()=>{
+   const snap=JSON.stringify([observedInput(),autoDays.value,autoTexture.value]);
+   autoOutput.replaceChildren();chartStatus.textContent='';
+   const result=await getChart();
+   if(snap!==JSON.stringify([observedInput(),autoDays.value,autoTexture.value]))return;
+   if(result.status==='preview')showChart(result);
+   else chartStatus.textContent=chartReasons[result.status]??l(result.status);
+  })),chartStatus,autoOutput);
+ autoControls.addEventListener('input',()=>{autoOutput.replaceChildren();chartStatus.textContent='';});
+ const openChartRecall=button(t('Open previous-day food record','আগের দিনের খাবারের তথ্য খুলুন'),()=>{observe.open=true;observe.querySelector('summary').focus();});
+ planner.insertBefore(openChartRecall,planContent);
+ planner.insertBefore(autoControls,planContent);
  const planRows=n('div'),planInputs=[];
  const days=sel(['1','7'],previousPlan?.input.days?.toString()??'1'),goal=sel(DIET_GOALS,previousPlan?.input.goal),followUp=input('date',previousPlan?.input.followUpDate??dietPlanDate(childToday(),7));
  const [reviewLabel,review]=choice(t('I reviewed exact foods, deliberate portions, texture, preparation, allergy and choking risks; this is a preventive draft, not treatment.','সঠিক খাবার, পরিমাণ, গঠন, প্রস্তুতি, অ্যালার্জি ও গলায় আটকে যাওয়ার ঝুঁকি পর্যালোচনা করেছি। এটি প্রতিরোধমূলক খসড়া, চিকিৎসা নয়।'));
@@ -261,7 +316,9 @@ export async function mountChildDietWorkspace(host,options={}){
  function updateEligibility(){
   const e=childDietEligibility({assessment,assessmentResult,hasOpenReferral,knownAllergens,careProfileRevision,context:currentContext()});
   planStatus.textContent=e.allowed?t('Available as a reviewed preventive draft; no formula, dose, target prescription or treatment recommendation.','পর্যালোচিত প্রতিরোধমূলক খসড়া করা যাবে। ফর্মুলা, সাপ্লিমেন্টের ডোজ বা চিকিৎসার পরামর্শ দেওয়া হয় না।'):l(e.reason);
-  if(e.allowed&&typeof authorizeDietItem!=='function')planStatus.textContent=t('Named portions are withheld until exact recipes and ingredients have an independent compatibility review.','সঠিক রেসিপি ও উপকরণের উপযোগিতা আলাদাভাবে যাচাই না হওয়া পর্যন্ত খাবারের পরিমাণ দেখানো হবে না।');
+  autoControls.hidden=!e.allowed||demo;
+  openChartRecall.hidden=e.reason==='urgent-referral'||demo;
+  if(e.allowed&&typeof authorizeDietItem!=='function')planStatus.textContent=t('You can generate a chart draft from recorded food. Professionally reviewed interventions remain separate.','লেখা খাবার থেকে চার্টের খসড়া করা যাবে। পেশাজীবীর অনুমোদিত পরিকল্পনা আলাদা।');
   planContent.hidden=!e.allowed||typeof authorizeDietItem!=='function'||demo;
  }
  const preview=busy(async()=>{
@@ -286,7 +343,7 @@ export async function mountChildDietWorkspace(host,options={}){
   })));
  (previousPlan?.input.items??[{}]).forEach(pRow);
  planContent.addEventListener('input',()=>{planDraft=null;planOutput.replaceChildren();onDirty?.(true);});
- observe.addEventListener('input',()=>{planDraft=null;planOutput.replaceChildren();updateEligibility();});
+ observe.addEventListener('input',()=>{planDraft=null;planOutput.replaceChildren();autoOutput.replaceChildren();chartStatus.textContent='';updateEligibility();});
  const history=details(t('Saved dietary and intervention history','খাওয়ার মূল্যায়ন ও পরিকল্পনার ইতিহাস'));
  function renderHistory(){
   while(history.children.length>1)history.lastChild.remove();

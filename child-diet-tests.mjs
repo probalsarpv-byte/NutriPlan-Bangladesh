@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {buildChildDietAssessment,childDietEligibility,buildChildDietPlan,childDietPlanSnapshot,validateDietRecall,DIET_PLAN_SAFETY_FIELDS} from './child-diet-core.js';
+import {buildChildDietAssessment,buildObservedDietChart,childDietEligibility,buildChildDietPlan,childDietPlanSnapshot,validateDietRecall,DIET_PLAN_SAFETY_FIELDS} from './child-diet-core.js';
 import {removeChildDietRecords,validateChildDietRecords} from './child-diet-store.js';
 
 const state=JSON.parse(fs.readFileSync(new URL('./data/fct-2013.json',import.meta.url)));
@@ -89,4 +89,30 @@ test('local snapshot cascade deletes linked items and preserves revision boundar
  const ledger={schema:1,revision:1,records:[record]};assert.equal(validateChildDietRecords(ledger).records.length,1);
  assert.deepEqual(removeChildDietRecords(ledger,child.childId),{schema:1,revision:2,records:[]});
  assert.throws(()=>validateChildDietRecords({...ledger,records:[{...record,data:{...p,offeredRows:[{...p.offeredRows[0],grams:99}]}}]}),/differ/);
+});
+
+test('automatic draft gives exact food IDs and recall-based grams for one or seven days without authorization',()=>{
+ const o={...context,authorizeDietItem:undefined,recall,texture:'mashed'};
+ const daily=buildObservedDietChart(o);
+ assert.equal(daily.status,'preview');assert.equal(daily.days.length,1);
+ assert.equal(daily.days[0].rows[0].sourceId,'01_0037');assert.equal(daily.days[0].rows[0].grams,100);
+ assert.equal(daily.days[0].summary.energy_kcal.subtotal,109);
+ const week=buildObservedDietChart({...o,days:7,recall:{...recall,entries:[{...entry,consumed:null,method:'estimated'}]}});
+ assert.equal(week.repeatBaseline,true);assert.equal(week.days.length,7);
+ assert.equal(week.days[6].date,'2026-12-26');assert.equal(week.days[6].rows[0].estimated,true);assert.equal(week.days[6].rows[0].derived,true);
+ assert.throws(()=>childDietPlanSnapshot(week),/unchanged/);
+});
+test('automatic chart does not fill missing data, unsafe or unreviewed foods, or skip a stage transition',()=>{
+ const o={...context,recall,texture:'mashed'};
+ assert.equal(buildObservedDietChart({...o,hasOpenReferral:true}).status,'review-needed');
+ assert.equal(buildObservedDietChart({...o,assessment:{...child,oedema:'yes'}}).status,'urgent-referral');
+ assert.equal(buildObservedDietChart({...o,assessment:{...child,dateOfBirth:'2026-08-01'}}).status,'unknown-or-outside-age');
+ assert.equal(buildObservedDietChart({...o,assessment:{...child,dateOfBirth:'2025-12-23'},days:7}).status,'feeding-stage-changes');
+ assert.equal(buildObservedDietChart({...o,knownAllergens:['egg']}).status,'feeding-safety-review');
+ assert.equal(buildObservedDietChart({...o,texture:'reviewed-family'}).status,'need-texture');
+ assert.equal(buildObservedDietChart({...o,recall:{...recall,atypical:'unknown'}}).status,'need-usual-recall');
+ for(const x of [{...entry,consumed:null,leftover:null},{...entry,sourceId:'01_0012'},{...entry,sourceId:'02_0014'},
+  {...entry,sourceType:'recipe',sourceId:'unchecked'},{...entry,additions:'unknown'},{...entry,occasion:'drink'},{...entry,matchConfirmed:false}]){
+  assert.equal(buildObservedDietChart({...o,recall:{...recall,entries:[x]}}).status,'need-matching-foods');
+ }
 });

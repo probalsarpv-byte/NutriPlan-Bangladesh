@@ -5,7 +5,7 @@ import {getFoodState} from './app.js';
 import {bnOf,nameOf} from './core.js';
 import {getRecipeProfiles,openGuidelineRecipeDraft} from './recipe-ui.js';
 
-export function mountChildGuidelineLibrary(host,{lang='en'}={}){
+export function mountChildGuidelineLibrary(host,{lang='en',stayInChild=false}={}){
  const doc=host.ownerDocument,bn=lang==='bn',t=(en,b)=>bn?b:en;
  const el=(tag,text)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
  const link=(text,url)=>{const a=el('a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';return a;};
@@ -46,6 +46,23 @@ export function mountChildGuidelineLibrary(host,{lang='en'}={}){
    return [t(...names[key]),amount(r.raw.total),amount(r.per100Cooked),r.cooked.total==null?t('Unknown','অজানা'):p.missing.length||r.cooked.known!==p.result.lines.length?t('Partial, not the whole dish','আংশিক, পুরো খাবারের নয়'):t('Model estimate','মডেলের অনুমান')];
   })));
   if(p.missing.length)body.append(el('p',t('The values exclude unmapped ingredients: ','মিল না পাওয়া উপকরণ বাদে হিসাব: ')+p.missing.join(', ')));
+  if(stayInChild){
+   const portionLabel=el('label',t('Cooked quantity to look up (g)','রান্না-করা খাবারের যে পরিমাণের হিসাব দেখতে চান (গ্রাম)'));
+   const portion=el('input');portion.type='number';portion.min='0';portion.max=String(p.result.finalWeight);portion.step='any';
+   portionLabel.append(portion);
+   const value=el('p');value.setAttribute('role','status');
+   if(!f.dryBasis){
+    portion.addEventListener('input',()=>{const g=portion.valueAsNumber;
+     if(!Number.isFinite(g)||g<=0||g>p.result.finalWeight){value.textContent='';return;}
+     const energy=p.result.rows.find(r=>r.key==='energy_kcal')?.per100Cooked;
+     const protein=p.result.rows.find(r=>r.key==='protein_g')?.per100Cooked;
+     value.textContent=t('Estimated amount in selected weight (known ingredients): ','বাছা ওজনে জানা উপকরণের আনুমানিক হিসাব: ')+
+      (energy==null?'—':fmt(energy*g/100)+' kcal')+' · '+(protein==null?'—':fmt(protein*g/100)+' '+t('g protein','গ্রাম প্রোটিন'));
+    });
+    body.append(portionLabel,value,el('p',t('This is a weight lookup, not a suggested child portion.','এটি ওজন ধরে হিসাব, শিশুর জন্য প্রস্তাবিত পরিমাণ নয়।')));
+   }
+   return;
+  }
   if(!p.draft)return;
   const edit=el('button',t('Open a copy in Recipe Studio','Recipe Studio-তে কপি খুলুন'));edit.type='button';edit.className='secondary';
   edit.addEventListener('click',()=>{openGuidelineRecipeDraft(p.draft);});body.append(edit);

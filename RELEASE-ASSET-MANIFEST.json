@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "0.10.4",
+  "version": "0.10.5",
   "baseline": "2dd803960ad4bfc2f1d2da5f6f654e8c59e98449",
-  "workerCache": "nutriplan-v0.10.4-27dd4823a7aa",
+  "workerCache": "nutriplan-v0.10.5-555c2d4f6995",
   "assets": {
     "USER-MANUAL.md": {
-      "bytes": 39675,
-      "sha256": "4aa76918669b4208a942f10c46edb84663ee859206fe5a987486f68c3b694eec",
+      "bytes": 42266,
+      "sha256": "18ac5cc6aaca5cdd88d5327110ace9e394abd05650ad602ba6754a00748b3261",
       "cache": "pinned"
     },
     "app.js": {
@@ -85,8 +85,8 @@
       "cache": "pinned"
     },
     "child-care-ui.js": {
-      "bytes": 49984,
-      "sha256": "5153c73253573e4696e43600bc1e5f3d7501b39077ecefb755c21836c3f95c61",
+      "bytes": 49820,
+      "sha256": "3552261173e2f3693896bf67d88c17e1ef1ae4e5433912e86d97893020bee6cc",
       "cache": "pinned"
     },
     "child-coverage-view.js": {
@@ -95,8 +95,8 @@
       "cache": "pinned"
     },
     "child-diet-core.js": {
-      "bytes": 24864,
-      "sha256": "7cce438b65bdcc6636db5411a996d1f51c9b0e7f3e8745f42d22a191ab72aaac",
+      "bytes": 27714,
+      "sha256": "695439643d5dbdde734edc7303bdf85ff7fd6cd7111f683f49009b49efe98e7c",
       "cache": "pinned"
     },
     "child-diet-store.js": {
@@ -105,8 +105,8 @@
       "cache": "pinned"
     },
     "child-diet-ui.js": {
-      "bytes": 48124,
-      "sha256": "a5ab9745829e93e055222b2f7b92df41981b4166fdb837684d4391f4df3ce596",
+      "bytes": 55552,
+      "sha256": "38747a68724ac0c9ec115a5131d9438ed7d5142c69f621885326789810b367aa",
       "cache": "pinned"
     },
     "child-feeding-core.js": {
@@ -120,8 +120,8 @@
       "cache": "pinned"
     },
     "child-guideline-library-ui.js": {
-      "bytes": 11192,
-      "sha256": "f452389b6b87877e133f0410a19541a1a1e59ff5e08e083f2507249a7b07c078",
+      "bytes": 12629,
+      "sha256": "a3f792742486ab5150c74425f4349204ff1c0b96ca21da02f197f438594d2456",
       "cache": "pinned"
     },
     "child-iycf-cohort.js": {
@@ -160,8 +160,8 @@
       "cache": "pinned"
     },
     "child-nutrition-ui.js": {
-      "bytes": 79510,
-      "sha256": "9379c86fe49b218ad4ea14b96037b354b23629ccf71e4db85b23e6e30780263a",
+      "bytes": 79622,
+      "sha256": "7cf22dfbdd8eca216d61d07390852fd6810a5a9a92bae65455ac65ee6dc1120c",
       "cache": "pinned"
     },
     "child-nutrition.css": {
@@ -431,7 +431,7 @@
     },
     "index.html": {
       "bytes": 123363,
-      "sha256": "0067dd7cdd90b27c253462eaee8360bf2cd22db7b8ae56072f6a77ea1e3301b2",
+      "sha256": "8e731b9fdb23dafb7255d915e55e41e83865cda742846cc2a9bab40a9ac8a646",
       "cache": "pinned"
     },
     "manifest.webmanifest": {
@@ -571,7 +571,7 @@
     },
     "sw.js": {
       "bytes": 12646,
-      "sha256": "00e4c521e402389c746c5b04fe3df0305c36901b1ba83ba0c8f7aa675e7417bd",
+      "sha256": "813513e3455a22011c46660cc7d3fefd6a0926009ca7904c49765fc193f244ba",
       "cache": "worker"
     },
     "unified-menu-core.js": {
@@ -596,7 +596,7 @@
     },
     "version.json": {
       "bytes": 21,
-      "sha256": "666259911f8c318e8c6d279eb097915ae2b067b13ea5a26ff58850228ef3c57a",
+      "sha256": "b6826cf90520ff09ac431e105fa430c075f09c0f6409ed8909812c38859ae9c5",
       "cache": "pinned"
     },
     "workflow-core.js": {

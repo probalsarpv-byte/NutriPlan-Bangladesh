@@ -159,12 +159,12 @@ const tabs={
  individual:[
  ['care','Dashboard & visits','ড্যাশবোর্ড ও সাক্ষাৎ'],['assessment','Growth assessment','বৃদ্ধির মূল্যায়ন'],
  ['growth','Growth trends','বৃদ্ধির ধারা'],['feeding','IYCF & feeding','আইওয়াইসিএফ ও খাওয়ানো'],
- ['analysis','Dietary analysis','খাদ্য বিশ্লেষণ'],['plan','Diet plan & counselling','খাদ্য পরিকল্পনা ও পরামর্শ'],
+ ['analysis','Dietary analysis','খাদ্য বিশ্লেষণ'],['plan','Diet plan & counselling','খাদ্য পরিকল্পনা ও পরামর্শ'],['recipes','Child recipe library','শিশুর রেসিপি'],
  ['referrals','Referral & follow-up','রেফারাল ও ফলোআপ'],['reports','Individual reports','শিশুর রিপোর্ট'],
  ['coverage','Nutrient references','পুষ্টি রেফারেন্স'],['reference','Local records & sources','স্থানীয় তথ্য ও উৎস']
  ]
 };
-const individualPages={assessment,growth,feeding,referrals,reference,care,coverage,reports,analysis:()=>diet('analysis'),plan:()=>diet('plan')};
+const individualPages={assessment,growth,feeding,referrals,reference,care,coverage,reports,recipes:childRecipes,analysis:()=>diet('analysis'),plan:()=>diet('plan')};
 function render(){
  if(!isActive()||pendingDraft)return;
  dietDirty=false;
@@ -174,14 +174,13 @@ function render(){
  add(intro,n('p',t('Individual child nutrition: screening and preventive support, not diagnosis or treatment.','একজন শিশুর পুষ্টি: স্ক্রিনিং ও প্রতিরোধমূলক সহায়তা; রোগনির্ণয় বা চিকিৎসা নয়।')),
  n('p',t('Records stay in this browser. Anyone using this browser profile may be able to read them. This is not encrypted clinical storage.','তথ্য এই ব্রাউজারেই থাকে। একই ব্রাউজার প্রোফাইল ব্যবহারকারীরা তা দেখতে পারেন। এটি এনক্রিপ্ট করা চিকিৎসা-রেকর্ড নয়।')));
  const mainNav=n('div',null,{class:'cn-nav cn-no-print','aria-label':t('Workspace mode','কর্মক্ষেত্রের ধরন')});
- mainNav.append(btn(t('Individual child','একজন শিশু'),()=>navigate('individual','care'),{'aria-current':String(mode==='individual')}),
-   n('button',t('Institutional planning in Meal Planner','প্রাতিষ্ঠানিক পরিকল্পনার জন্য মিল প্ল্যানার'),{type:'button','data-go':'mealPlanner'}));
+ mainNav.append(btn(t('Individual child','একজন শিশু'),()=>navigate('individual','care'),{'aria-current':String(page==='care')}));
  const tabNav=n('div',null,{class:'cn-nav cn-no-print','aria-label':t('Workspace sections','কর্মক্ষেত্রের বিভাগ')});
  for(const [v,en,bn] of tabs[mode])tabNav.append(btn(t(en,bn),()=>navigate(mode,v),{'aria-current':String(page===v)}));
  add(root,intro,mainNav,tabNav,n('p',message,{role:'status',class:'cn-status'}));
  if(starting){root.append(n('p',t('Loading local registry and WHO references…','স্থানীয় রেজিস্ট্রি ও WHO রেফারেন্স লোড হচ্ছে…')));return;}
  if(mode==='individual'){
-  root.append(picker());
+  if(page!=='recipes')root.append(picker());
   if(page==='assessment'){
    const panel=maternalLinkPanel({childId:currentChild()?.id,demo:demo||!store,language:lang()});
    if(panel)root.append(panel);
@@ -202,8 +201,7 @@ function care(){
   if(!host.isConnected)return;
   try{const mounted=await mountChildCareWorkspace(host,{language:lang(),selectedChildId:selected,selectedVisitId:assessmentId,
    getAnthro:r=>score(r)?.anthro,getDietHistory:careDietComparison,onRegistryChanged:async()=>{if(store)snapshot=await store.read();},onOpenChild:({childId,assessmentId:id,section})=>{
-    if(section==='planning'){document.querySelector('nav [data-view="mealPlanner"]')?.click();return;}
-    selected=childId;assessmentId=id??'';navigate('individual',({assessment:'assessment',growth:'growth',feeding:'feeding',analysis:'analysis',diet:'plan',plan:'plan',reports:'reports',referral:'referrals',referrals:'referrals'})[section]??'assessment');
+    selected=childId;assessmentId=id??'';navigate('individual',({assessment:'assessment',growth:'growth',feeding:'feeding',analysis:'analysis',diet:'plan',plan:'plan',planning:'plan',reports:'reports',referral:'referrals',referrals:'referrals'})[section]??'assessment');
    }});
    if(host.isConnected)careMount=mounted;else mounted?.dispose?.();
   }catch(e){host.replaceChildren(tone(t('Visit workspace unavailable: ','সাক্ষাৎ কর্মক্ষেত্র পাওয়া যায়নি: ')+e.message));}
@@ -242,8 +240,14 @@ const hasOpenReferral=(record,src)=>{
   (r.status!=='attended'||r.professionalReview!=='professional-review-recorded'||r.reassessmentId!==record.id||
    r.reassessmentId===r.assessmentId||record.assessmentDate<=r.referralDate));
 };
+function childRecipes(){
+ const host=box(t('Child recipe library','শিশুর রেসিপি'));
+ const library=n('div');mountChildGuidelineLibrary(library,{lang:lang(),stayInChild:true});host.append(library);
+ library.querySelector('details').open=true;return host;
+}
 function diet(kind){
  const host=box(kind==='plan'?t('Daily and weekly preventive planning','দৈনিক ও সাপ্তাহিক প্রতিরোধমূলক পরিকল্পনা'):t('Quantitative dietary recall and analysis','পরিমাণভিত্তিক খাদ্যতথ্য ও বিশ্লেষণ'));
+ if(kind==='plan')host.append(btn(t('Browse child recipes','শিশুর রেসিপি দেখুন'),()=>navigate('individual','recipes')));
  const a=currentAssessment();
  if(!a)return add(host,n('p',t('Save or select a visit first.','আগে একটি সাক্ষাৎ সেভ করুন বা বাছুন।')));
  const dates=sel('diet-visit',currentRows().map(x=>[x.id,x.assessmentDate]),a.id);
@@ -267,7 +271,6 @@ function diet(kind){
    if(body.isConnected)dietMount=mounted;else mounted?.dispose?.();
   }catch(e){body.replaceChildren(tone(e.message));}
  });
- if(kind==='plan'){const library=n('div');mountChildGuidelineLibrary(library,{lang:lang()});host.append(library);}
  return host;
 }
 function coverage(){
