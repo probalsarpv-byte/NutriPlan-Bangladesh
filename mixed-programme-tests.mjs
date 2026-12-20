@@ -144,3 +144,38 @@ test('A compatible operator preview is not by itself an institutional child clea
  assert.equal(out.dishes.length,2);
  assert.throws(()=>reviewMixedProgramme(input,out,{confirmed:true}),/independent programme ingredient evidence/);
 });
+
+test('Adult-only workspace blocks child plans and disguised ages at preview, re-review and transfer',()=>{
+ const policy={cohortPolicy:'adult-only'};
+ const input=args();
+ assert.throws(()=>previewMixedProgramme({...input,...policy}),/does not accept child cohorts/);
+ const childPreview=previewMixedProgramme(input);
+ assert.throws(()=>reviewMixedProgramme({...input,...policy},childPreview,{confirmed:true}),/Inputs changed/);
+ const childReview=reviewMixedProgramme(input,childPreview,{confirmed:true});
+ assert.equal(readReviewedMixedProgramme(childReview),childReview);
+ assert.throws(()=>readReviewedMixedProgramme(childReview,policy),/different workspace policy/);
+ assert.throws(()=>readReviewedMixedProgrammePlan(childReview,policy),/different workspace policy/);
+ const disguised=adult('hidden','general');disguised.age={min:4,max:5,unit:'years'};
+ assert.throws(()=>previewMixedProgramme({...args({cohorts:[disguised]}),...policy}),/does not accept child cohorts/);
+ disguised.age={min:18,max:22,unit:'months'};
+ assert.throws(()=>previewMixedProgramme({...args({cohorts:[disguised]}),...policy}),/does not accept child cohorts/);
+ const valid=args({cohorts:[adult('adults','adult')]});
+ assert.throws(()=>previewMixedProgramme(valid),/Add at least one child/);
+ assert.throws(()=>previewMixedProgramme({...valid,cohortPolicy:'unrecognized'}),/Invalid mixed cohort policy/);
+ assert.throws(()=>previewMixedProgramme({...valid,...policy,registry:{fake:true}}),/child registry data/);
+ const adultInput={...valid,...policy},adultPreview=previewMixedProgramme(adultInput);
+ const adultReview=reviewMixedProgramme(adultInput,adultPreview,{confirmed:true});
+ assert.equal(readReviewedMixedProgramme(adultReview,policy),adultReview);
+ assert.equal(readReviewedMixedProgrammePlan(adultReview,policy).cohorts[0].type,'adult');
+});
+
+test('Child-only workspace accepts under-five child cohorts, not adults or 60 completed months',()=>{
+ const policy={cohortPolicy:'under-five-only'},valid={...args({cohorts:[kid('olderchild',59,59,4)]}),...policy};
+ const preview=previewMixedProgramme(valid),reviewed=reviewMixedProgramme(valid,preview,{confirmed:true});
+ assert.equal(readReviewedMixedProgramme(reviewed,policy),reviewed);
+ assert.throws(()=>readReviewedMixedProgramme(reviewed,{cohortPolicy:'adult-only'}),/different workspace policy/);
+ assert.throws(()=>previewMixedProgramme({...args(),...policy}),/birth through 59/);
+ assert.throws(()=>previewMixedProgramme({...args({cohorts:[kid('agedfive',60,60,4)]}),...policy}),/birth through 59/);
+ const unscoped=args({cohorts:[kid('olderchild',59,59,4)]});
+ assert.throws(()=>reviewMixedProgramme(unscoped,preview,{confirmed:true}),/Inputs changed/);
+});

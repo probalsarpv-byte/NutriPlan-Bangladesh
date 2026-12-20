@@ -112,14 +112,17 @@ test('workspace separation and saved age-eligible IYCF through the real app', {s
   await button(/Individual reports|শিশুর রিপোর্ট/).click();
   await child.getByRole('button',{name:/Review referral first|আগে রেফারাল দেখুন/}).waitFor();
   assert.equal(await child.getByRole('button',{name:/Generate an age-based diet chart|বয়সভিত্তিক ডায়েট চার্ট বানান/}).count(),0);
-  await button(/Group child meal planning|দলগত শিশু মেনু/).click();
+  await child.locator('#childNutritionModeTabs [data-view=childGroup]').click();
+  await button(/Child programme records|শিশু কর্মসূচির নথি/).click();
   await child.locator('#observedPopulationReports').waitFor({state:'attached'});
   assert.equal(await page.locator('#mealPlanner #observedPopulationReports').count(),0);
+  await child.locator('#childNutritionModeTabs [data-view=childNutrition]').click();
   await button(/Nutrient references|পুষ্টি রেফারেন্স/).click();
   await child.locator('a[href*="9789240018389"]').first().waitFor();
   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,null,{timeout:25000});
   await page.reload();await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await page.context().setOffline(true);await page.reload({waitUntil:'domcontentloaded'});
+  await child.locator('#childNutritionModeTabs [data-view=childNutrition]').click();
   await child.getByRole('button',{name:/Add new child|নতুন শিশু যোগ করুন/}).waitFor();
   assert.deepEqual(errors,[]);
  }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}

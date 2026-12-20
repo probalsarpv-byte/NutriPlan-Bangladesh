@@ -272,3 +272,12 @@ From a finalized visit choose **See integrated report**, then **Generate an age-
 For group planning, choose **Child Nutrition → Group child meal planning**. Add anonymous headcounts by age group and calculate the planned totals for selected foods and reviewed portions. Real calendar, stock and serving records are not changed by this preview.
 
 বাংলা: **সমন্বিত রিপোর্ট দেখুন → বয়সভিত্তিক ডায়েট চার্ট বানান**। এক দিন বা সাত দিন বাছুন। মেনুর নিচে **বিকল্প খাবার ও রেসিপি** থেকে খাবার বদলাতে পারবেন। এটি আগের দিনের খাবারের কপি বা চিকিৎসা নির্দেশ নয়। **দলগত শিশু মেনু** থেকে বয়স ও শিশুর সংখ্যা দিয়ে পরিকল্পিত খাবারের মোট হিসাব করুন; শিশুর নাম বা আইডি লাগে না।
+
+### Child Nutrition tabs and programme boundaries
+
+- **Individual** is for an individual child's visits, results and diet chart.
+- **Group-based** is for under-five cohort counts, preparation and portion previews, child programmes and historical records. Select independent age bands rather than an average age. Even for one shared recipe, record each group's final texture and its own reviewed portion. Split an unsuitable base before additions or prepare an independent variant. Complementary food planning does not apply below six completed months.
+- **Child programme records** lists original historical population/calendar records and archives without rewriting their headcounts. **Open child programme operations** opens the canonical saved book without creating another ledger. Confirmed child standalone workflows can display Calendar, Production and Procurement previews; actual posting requires a currently verified exact programme review. Existing child/migrated books may be read-only. Ambiguous historical accounts are exports only.
+- General Meal Planner population authoring starts at exactly five completed years. Older saved groups that cross the boundary are not rounded up or clipped. Start a separate 5+ draft; preserved files remain in Child Nutrition.
+
+বাংলা: **শিশু পুষ্টি → একক শিশু** দিয়ে একজনের মূল্যায়ন ও চার্ট; **দলভিত্তিক** দিয়ে বয়সদল ধরে মেনু, টেক্সচার, পরিমাণ, উৎপাদন ও কেনাকাটার হিসাব দেখুন। একই রেসিপি হলেও ছোটদের অংশের গঠন ও পরিবেশনের গ্রাম আলাদা লিখুন। **শিশু কর্মসূচির নথি** থেকে পুরোনো মূল কপি পাওয়া যাবে। **সাধারণ মিল প্ল্যানার** পূর্ণ পাঁচ বছর থেকে। পুরোনো মিশ্র দলের বয়স বা সংখ্যা স্বয়ংক্রিয়ভাবে বদলানো হয় না।

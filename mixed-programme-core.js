@@ -21,6 +21,20 @@ const freeze=o=>o&&typeof o==='object'?(Object.values(o).forEach(freeze),Object.
 export const MIXED_PROGRAMME_SCHEMA=1;
 export const MIXED_STRATEGIES=Object.freeze(['portion','texture','common-base','separate']);
 export const MIXED_COHORT_TYPES=Object.freeze(['child','general','adult','maternal','older-adult','mixed']);
+export const MIXED_COHORT_POLICIES=Object.freeze(['child-workspace','adult-only','under-five-only']);
+const policyValue=(value='child-workspace')=>{
+ ensure(MIXED_COHORT_POLICIES.includes(value),'Invalid mixed cohort policy');return value;
+};
+export function mixedCohortAllowed(cohort,cohortPolicy='child-workspace'){
+ const policy=policyValue(cohortPolicy);
+ if(!MIXED_COHORT_TYPES.includes(cohort?.type))return false;
+ if(policy==='child-workspace')return true;
+ const a=cohort.age;
+ if(policy==='under-five-only')return cohort.type==='child'&&(
+  (a?.unit==='months'&&number(a.min,0,59)&&number(a.max,a.min,59))||
+  (a?.unit==='years'&&number(a.min,0,4)&&number(a.max,a.min,4)));
+ return cohort.type!=='child'&&cohort.source!=='screened-registry'&&a?.unit==='years'&&number(a.min,18,120)&&number(a.max,a.min,120);
+}
 const eligibleStages=['base','preg1','preg2','preg3','lac1','lac2','pregUnknown','lacUnknown','overlap'];
 const textures={
  '6-8':['mashed'],'9-11':['mashed','finely-chopped','reviewed-soft-finger-food'],
@@ -162,14 +176,20 @@ function makeAllocation({x,g,meal,dishId,recipeName,strategy,assembly,compositio
 function inputReceipt(input){
  // The plan carries no registry records. The registry qualification is private and same-process.
  return JSON.stringify({plan:input.plan,foodRevision:input.foodState?.revision,profiles:input.profiles,guide:input.guide?.version,
-   today:input.today,registry:input.registry?.revision??null,registryStart:input.registry?.from??null});
+   today:input.today,cohortPolicy:policyValue(input.cohortPolicy),registry:input.registry?.revision??null,registryStart:input.registry?.from??null});
 }
 export function previewMixedProgramme(opts={}){
- const input={...opts,today:opts.today??childToday(),approvalEvidence:[]}, {foodState,profiles,guide,plan}=input;
+ const input={...opts,today:opts.today??childToday(),cohortPolicy:policyValue(opts.cohortPolicy),approvalEvidence:[]}, {foodState,profiles,guide,plan}=input;
  ensure(Array.isArray(foodState?.foods)&&Array.isArray(profiles)&&date(input.today),'Canonical food and cooking reference inputs are required');
  ensure(plain(plan)&&plan.kind==='mixed-programme'&&plan.schema===MIXED_PROGRAMME_SCHEMA&&/^mixed_[A-Za-z0-9_-]{1,75}$/.test(plan.id)&&label(plan.name,120),'Invalid mixed programme identity');
  ensure(list(plan.cohorts,30)&&plan.cohorts.length>=1&&unique(plan.cohorts,g=>g?.id),'Use 1–30 cohorts with distinct IDs');
- ensure(plan.cohorts.some(g=>g.type==='child'),'Add at least one child cohort; for adult-only use the existing Meal Planner.');
+ if(input.cohortPolicy==='adult-only'){
+  ensure(input.registry==null&&plan.cohorts.every(g=>mixedCohortAllowed(g,input.cohortPolicy)),
+   'The Meal Planner adult cohort workspace does not accept child cohorts or child registry data. Use Child Nutrition.');
+ }else if(input.cohortPolicy==='under-five-only'){
+  ensure(plan.cohorts.every(g=>mixedCohortAllowed(g,input.cohortPolicy)),
+   'Child Group Planning only accepts child cohorts from birth through 59 completed months.');
+ }else ensure(plan.cohorts.some(g=>g.type==='child'),'Add at least one child cohort; for adult-only use the existing Meal Planner.');
  ensure(plan.distinctMembershipReviewed===true,'Confirm cohort counts do not overlap, including direct children vs local screened children');
  validateGuideline(guide);
  const groups=plan.cohorts.map(g=>validateCohort(g,input)), lookup=new Map(groups.map(g=>[g.id,g]));
@@ -265,18 +285,19 @@ export function reviewMixedProgramme(opts,preview,{confirmed=false,acknowledgeUn
  const source={registryRevision:opts.registry?.revision??null,screeningFrom:opts.registry?.from??null,screeningTo:opts.registry?.to??null,
   foodVersion:[f.version??'unversioned',opts.foodState.revision??'unknown',f.modified===true?'modified':'original',f.pdf_sha256??'no-source-digest'].join(' · '),
   referenceVersion:opts.guide.version+' + '+CHILD_TARGET_DATA_VERSION};
- approvals.set(approved,freeze({plan:structuredClone(aggregate),source}));
+ approvals.set(approved,freeze({plan:structuredClone(aggregate),source,cohortPolicy:policyValue(opts.cohortPolicy)}));
  return approved;
 }
-export function readReviewedMixedProgramme(reviewed){
+export function readReviewedMixedProgramme(reviewed,{cohortPolicy}={}){
  ensure(approvals.has(reviewed),'Only an exact, app-issued reviewed mixed programme can feed Calendar or stock preview');
+ if(cohortPolicy!==undefined)ensure(approvals.get(reviewed).cohortPolicy===policyValue(cohortPolicy),'Reviewed programme belongs to a different workspace policy');
  return reviewed;
 }
-export function readReviewedMixedProgrammePlan(reviewed){
- readReviewedMixedProgramme(reviewed);return approvals.get(reviewed).plan;
+export function readReviewedMixedProgrammePlan(reviewed,options){
+ readReviewedMixedProgramme(reviewed,options);return approvals.get(reviewed).plan;
 }
-export function readReviewedMixedProgrammeSource(reviewed){
- readReviewedMixedProgramme(reviewed);return approvals.get(reviewed).source;
+export function readReviewedMixedProgrammeSource(reviewed,options){
+ readReviewedMixedProgramme(reviewed,options);return approvals.get(reviewed).source;
 }
 export function mixedProcurement(result,range){
  ensure(previews.has(result)||approvals.has(result),'Calculate the mixed programme first');
