@@ -122,7 +122,7 @@ test('Public app routes, individual safety/recall/visits, separated operations, 
   await p.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:35000});
   await ctx.setOffline(true);
   await p.reload({waitUntil:'domcontentloaded',timeout:45000});
-  await route('childNutrition');await pick(seeded[1].childId);
+  await route('childNutrition');await tab('Growth assessment');await pick(seeded[1].childId);
   await tab('Nutrient references');
   await child.getByRole('heading',{name:'Nutrient reference and data coverage'}).waitFor();
   await p.locator('#language').click();
