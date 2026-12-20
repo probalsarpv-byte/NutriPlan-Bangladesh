@@ -143,3 +143,8 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 - Use a documented baseline with National Dietary Guidelines for Bangladesh 2025 stage increments, or use a documented final energy target without any increment.
 - Menarche-specific iron applies only to the source age split (11–14). Maternal iron conflicts and simultaneous-stage references remain unresolved, not zero.
 - Population requirements follow the existing Calendar, procurement and production workflows. Cohort changes invalidate stale outputs and cannot silently reuse manual portions.
+
+## v0.9.11 — Population-first recipe batching
+- In Recipe Studio, load the saved population and select a planned meal. Scale the fixed recipe once for all groups, with per-group energy or documented gram portions.
+- Separate cooked serving, kitchen input, purchase-weight and actual-cooked reconciliation; CSV includes the distinct quantities. The recipe and population are never changed by the preview.
+- Compare a saved alternative without replacing the original. Separate unallocated or unavailable nutrient comparisons from demonstrated shortfalls, and do not reuse multi-meal targets as a single-meal allocation.

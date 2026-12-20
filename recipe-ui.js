@@ -1,7 +1,10 @@
 import {CATEGORIES,categoryOf} from './workflow-core.js';
 import {formulationNutrition,defaultIngredientWeight} from './formulation-core.js';
 import {QUICK,METHODS,foodState,suggestedProfile,ingredientWeights,autoYield,templateDraft,templateMatches,templateSignature} from './smart-recipe-core.js';
-import {getPopulationConfig} from './guideline-ui.js';
+import {getPopulationConfig,fixedPopulationForRecipe} from './guideline-ui.js';
+import {recipeBatchPlan,batchServingAtActual,MEAL_NUTRIENT_KEYS} from './recipe-batch-core.js';
+import {FIELDS} from './guideline-core.js';
+import {MEALS} from './unified-menu-core.js';
 import {getFoodState} from './app.js';
 import {nameOf,bnOf,csvText} from './core.js';
 import {analyzeRecipe} from './recipe-core.js';
@@ -13,7 +16,7 @@ const table=(headers,rows)=>`<table><thead><tr>${headers.map(x=>`<th>${esc(x)}</
 function message(s,error=false){$('recipeNotice').textContent=s;$('recipeNotice').className=error?'error':'muted';}
 function download(name,text,type='text/csv'){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function safeCSV(rows){return csvText(rows.map(r=>r.map(v=>typeof v==='string'&&/^\s*[=+@-]/.test(v)?"'"+v:v)));}
-function invalidate(){report=null;updateLive();$('recipeOutput').hidden=true;$('recipeExport').disabled=true;$('recipeContributions').disabled=true;}
+function invalidate(){report=null;document.dispatchEvent(new Event('nutriplan:recipe-batch-dirty'));updateLive();$('recipeOutput').hidden=true;$('recipeExport').disabled=true;$('recipeContributions').disabled=true;}
 let live=null,liveTimer;
 function updateLive(){clearTimeout(liveTimer);live=null;$('recipeLiveMode').value='raw';$('recipeLiveMode').options[1].disabled=true;$('recipeLiveBasis').textContent='Before further cooking · ingredient totals';$('recipeLiveSummary').replaceChildren();$('recipeLiveTable').replaceChildren();$('recipeLiveContrib').replaceChildren();$('recipeLiveStatus').textContent=items.length?'Updating ingredient nutrition…':'Add ingredients to see live nutrition.';if(!items.length)return;liveTimer=setTimeout(()=>{try{live=formulationNutrition(getFoodState(),items);renderLive();}catch(e){$('recipeLiveStatus').textContent='Ingredient calculation unavailable: '+e.message;}},100);}
 function renderLive(){if(!live)return;const r=live,field=r===report&&$('recipeLiveMode').value==='cooked'?'cooked':'raw';$('recipeLiveBasis').textContent=field==='cooked'?'Cooking-adjusted batch estimates · incomplete values remain partial':'Before further cooking · ingredient totals (as listed)';$('recipeLiveSummary').innerHTML=[['Edible input',fmt(r.inputWeight)+' g'],...['energy_kcal','protein_g','carb_g','fat_g'].map(k=>{const x=r.rows.find(n=>n.key===k);return [x?.label||k,x?.[field].total==null?'—':fmt(x[field].total)+' '+x.unit+(x[field].status==='complete'?'':' *')];})].map(([k,v])=>`<div class="stat"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join('');$('recipeLiveStatus').textContent='* Partial, trace, or source review required. Unknown is not zero. Check full status below.';const q=$('recipeLiveSearch').value.toLowerCase();$('recipeLiveTable').innerHTML=table(['Nutrient','Batch total','Unit','Status'],r.rows.filter(x=>[x.key,x.label,x.category].join(' ').toLowerCase().includes(q)).map(x=>[x.label,fmt(x[field].total),x.unit,x[field].status]));const prev=$('recipeLiveComponent').value||'energy_kcal';$('recipeLiveComponent').innerHTML=r.rows.filter(x=>x.aggregation==='sum_amount').map(x=>option(x.key,x.label,prev)).join('');renderLiveContrib();}
@@ -53,7 +56,7 @@ function exportReport(){if(!report)throw Error('Analyze first.');const r=config(
 function exportContrib(){if(!report)throw Error('Analyze first.');download('recipe-ingredient-contributions.csv',safeCSV([['nutrient','unit','food_code','food_name','edible_g','source_per_100g','input_amount','final_amount','factor','source_pdf_page','source_quality','source_provenance','aggregation'],...report.rows.flatMap(r=>r.contributions.map(c=>[r.key,r.unit,c.code,c.name,c.edible_g,c.source_value,c.raw,r.aggregation==='reference_only'?null:c.cooked,c.factor,c.source_page,c.source_quality,c.source_provenance,r.aggregation]))]));}
 async function init(){try{const fetchJSON=async f=>{const r=await fetch('./data/'+f);if(!r.ok)throw Error(f+' HTTP '+r.status);return r.json();};[profiles,yields,templates]=await Promise.all(['retention-factors.json','yield-factors.json','standard-recipes.json'].map(fetchJSON));$('recipeTemplate').innerHTML=option('','Select standard recipe')+templates.map((r,i)=>option(String(i),r.name)).join('');$('recipeYieldRef').innerHTML=option('','Select reference (optional)')+yields.map((r,i)=>option(String(i),r.description+' · '+r.yield_factor)).join('');}catch(e){message('Cooking reference load failed: '+e.message,true);}try{const a=JSON.parse(localStorage.getItem(STORE)||'[]');if(Array.isArray(a))library=a.filter(x=>typeof x.id==='string'&&Array.isArray(x.recipe?.ingredients));}catch(e){message('Saved recipe library unavailable: '+e.message,true);}renderLibrary();search();$('recipeQuick').innerHTML=QUICK.map(([n,c])=>`<button type="button" class="secondary" data-quick="${c}">${esc(n)}</button>`).join('');renderItems();yieldControls();}
 $('recipeMeasureUnit').addEventListener('change',()=>{$('recipeMeasureGrams').disabled=['g','kg'].includes($('recipeMeasureUnit').value);});$('recipeSearch').addEventListener('input',search);$('recipeNutrientSearch').addEventListener('input',renderReport);$('recipeDetailSelect').addEventListener('change',renderDetail);
-$('recipe').addEventListener('input',e=>{if(e.target.closest('#recipeOutput')||e.target.closest('.formulation-nutrition')||e.target.id==='recipeSearch'||e.target.id==='recipeMatches'||e.target.id==='recipeLibrary'||e.target.id==='recipeTemplate'||e.target.id==='recipeYieldRef'||e.target.id==='recipeMeasureQty'||e.target.id==='recipeMeasureGrams'||e.target.id==='recipeMeasureUnit')return;sync();if(['grams','basis','code'].includes(e.target.dataset.r)){const i=items[Number(e.target.closest('[data-line]').dataset.line)];delete i.measurement;}invalidate();preview();});
+$('recipe').addEventListener('input',e=>{if(e.target.closest('#recipeBatchPlanner,#recipeOutput')||e.target.closest('.formulation-nutrition')||e.target.id==='recipeSearch'||e.target.id==='recipeMatches'||e.target.id==='recipeLibrary'||e.target.id==='recipeTemplate'||e.target.id==='recipeYieldRef'||e.target.id==='recipeMeasureQty'||e.target.id==='recipeMeasureGrams'||e.target.id==='recipeMeasureUnit')return;sync();if(['grams','basis','code'].includes(e.target.dataset.r)){const i=items[Number(e.target.closest('[data-line]').dataset.line)];delete i.measurement;}invalidate();preview();});
 $('recipe').addEventListener('change',e=>{const key=e.target.dataset.r;if(['mode','code','cookingMethod'].includes(key)){sync();const i=items[Number(e.target.closest('[data-line]').dataset.line)];if(key==='code'){i.profile='';i.purchaseState='';if(!i.cookingMethod||i.cookingMethod==='manual'){i.cookingMethod='mixed';} }if(key==='code'||key==='cookingMethod')selectMethod(i);renderItems();}if(e.target.id==='recipeYieldMode')yieldControls();if(key&&!['mode','code','cookingMethod'].includes(key)){sync();invalidate();preview();}if(e.target.id==='recipeYieldRef'&&e.target.value!==''){const x=yields[Number(e.target.value)];message(x.description+' · '+x.yield_factor+' · FCT PDF p. '+x.pdf_page+' · reference only; use Automatic for matched food or verified Custom.');} });
 function addFood(code){
   sync();if(items.length>=200)throw Error('সর্বোচ্চ ২০০টি উপকরণ / Maximum 200 ingredients.');
@@ -77,3 +80,152 @@ export function rawRecipeDraft(){return config();}
 export function getRecipeLibrary(){return structuredClone(library);}
 
 $('recipeCategoryFilter').onchange=renderLibrary;
+
+// Population-first one-event batch calculator. All previews are read-only.
+const batchPanel=$('recipeBatchPlanner');
+let batchPopulation=null,batch=null;
+const batchMessage=(s,error=false)=>{$('recipeBatchStatus').textContent=s;$('recipeBatchStatus').className=error?'error':'muted';};
+const kg=n=>n==null?'—':n>0&&n<1?'<0.001':fmt(n/1000);
+const rangeText=r=>!r?'—':Math.abs(r[0]-r[1])<1e-8?fmt(r[0]):fmt(r[0])+'–'+fmt(r[1]);
+const batchMealLabel=key=>({breakfast:'সকালের নাশতা',mid_morning:'মধ্যসকাল',morning_snack:'মধ্যসকাল',lunch:'দুপুর',afternoon_snack:'বিকেল',dinner:'রাত',bedtime:'শোবার আগে'}[key]||MEALS[key]||key);
+function batchInvalidate(reason){
+ const had=!!batch;
+ batch=null;$('recipeBatchOutput').hidden=true;$('recipeBatchExport').disabled=true;
+ $('recipeBatchComparison').replaceChildren();
+ if(had&&reason)batchMessage(reason);
+}
+function batchPopulate(){
+ const fixed=fixedPopulationForRecipe(),c=fixed.config;
+ batchPopulation=fixed;
+ const current=$('recipeBatchMeal').value||c.schedule.slots.find(s=>s.id==='lunch')?.id||c.schedule.slots[0].id;
+ $('recipeBatchMeal').innerHTML=c.schedule.slots.map(s=>option(s.id,batchMealLabel(s.id)+' · '+s.share+'% daily kcal',current)).join('');
+ $('recipeBatchPopulation').textContent=c.schedule.name+' · '+c.groups.length+' দল / groups · '+fmt(c.groups.reduce((n,g)=>n+g.count,0))+' জন / people';
+ $('recipeBatchPortions').innerHTML=c.groups.map((g,i)=>`<div class="batch-portion-row"><strong>${esc(g.label)} · ${fmt(g.count)} জন</strong><label>পদ্ধতি / Portion method<select data-batch-mode="${i}"><option value="energy">ক্যালরি লক্ষ্য অনুযায়ী / Energy</option><option value="manual">নিজস্ব গ্রাম / Enter grams</option></select></label><label hidden>রান্না করা গ্রাম/জন / Served g/person<input inputmode="decimal" type="number" min="0.001" max="10000" step="any" data-batch-grams="${i}"></label></div>`).join('');
+ $('recipeBatchControls').hidden=false;
+ batchInvalidate();batchMessage('রেসিপি ও রান্না-শেষের ওজন দেখে হিসাব করুন।');
+}
+const FIELD_BN={energy_kcal:'শক্তি / Energy',protein_g:'প্রোটিন / Protein',iron_mg:'আয়রন / Iron',calcium_mg:'ক্যালসিয়াম / Calcium',zinc_mg:'জিঙ্ক / Zinc',fibre_g:'আঁশ / Fibre'};
+const batchField=k=>FIELD_BN[k]||FIELDS[k]?.[0]||k;
+function batchOptions(){
+ const nutrientCoverage=Object.fromEntries([...$('recipeBatchNutrients').querySelectorAll('input')].filter(x=>x.value.trim()!=='').map(x=>[x.dataset.batchNutrient,num(x.value)]));
+ const portions=[...$('recipeBatchPortions').querySelectorAll('[data-batch-mode]')].map(el=>el.value==='energy'?{mode:'energy'}:{mode:'manual',grams:num($('recipeBatchPortions').querySelector(`[data-batch-grams="${el.dataset.batchMode}"]`).value)});
+ return {meal:$('recipeBatchMeal').value,dishShare:num($('recipeBatchDishShare').value),buffer:num($('recipeBatchBuffer').value),portions,nutrientCoverage};
+}
+function batchCheck(status){
+ if(status==='not allocated to this dish')return 'এই পদের লক্ষ্য দেওয়া হয়নি';
+ if(status.startsWith('below target'))return 'ধরা লক্ষ্যের চেয়ে কম';
+ if(status.startsWith('within target range'))return 'রেফারেন্স সীমার মধ্যে';
+ if(status.startsWith('at / above target'))return 'লক্ষ্যে বা তার বেশি (নিরাপদ ঊর্ধ্বসীমা নয়)';
+ if(status==='target unavailable')return 'লক্ষ্য অনির্ধারিত';
+ return 'তুলনা করা যায়নি · '+status;
+}
+function batchActual(){
+ const el=$('recipeBatchActualNote'),tableEl=$('recipeBatchActualServing');
+ el.textContent='';tableEl.replaceChildren();$('recipeBatchShortfall').hidden=true;
+ if(!batch||$('recipeBatchActual').value==='')return;
+ let out;
+ try{out=batchServingAtActual(batch.report,num($('recipeBatchActual').value)*1000,$('recipeBatchProportional').checked);}
+ catch{el.textContent='বাস্তব রান্না-শেষের ওজন কেজিতে দিন।';return;}
+ if(out.shortage>1e-6){
+   $('recipeBatchShortfall').hidden=false;
+   el.textContent=`পরিকল্পনা থেকে ${kg(out.shortage)} kg কম। ${out.requiresDecision?'মূল পরিবেশন বদলানো হয়নি। আরও রান্না করুন, অথবা নিচে অনুপাতের পূর্বরূপ দেখুন।':'এটি অনুপাতে কম পরিবেশনের পূর্বরূপ। ক্যালরি লক্ষ্য আর নাও মিলতে পারে; সিদ্ধান্তের আগে যাচাই করুন।'}`;
+ }else{
+   $('recipeBatchProportional').checked=false;
+   el.textContent=`পরিকল্পিত পরিবেশনের জন্য যথেষ্ট। পরিবেশনের পরে ${kg(out.remaining)} kg অবশিষ্ট।`;
+ }
+ if(!out.requiresDecision)tableEl.innerHTML=table(['দল','জন','পরিকল্পিত গ্রাম/জন','এখন গ্রাম/জন','দলের মোট kg','আনুমানিক kcal/জন'],out.rows.map(x=>[x.group,x.count,fmt(x.plannedGrams),fmt(x.grams),kg(x.totalGrams),fmt(x.energy)]));
+}
+function batchVariants(){
+ const old=$('recipeBatchVariant').value;
+ $('recipeBatchVariant').innerHTML=option('','সেভ করা একটি বিকল্প বাছুন / Select saved alternative',old)+getRecipeLibrary().map(r=>option(r.id,r.recipe.name,old)).join('');
+}
+function batchRender(r){
+ $('recipeBatchStats').innerHTML=[
+ ['লোকসংখ্যা / People',fmt(r.plan.count)],
+ ['পরিবেশন / Cooked to serve',kg(r.plan.served)+' kg'],
+ ['প্রস্তুতির লক্ষ্য / Cook including buffer',kg(r.plan.production)+' kg'],
+ ['স্ট্যান্ডার্ড ব্যাচ / Standard batch',kg(r.baseCooked)+' kg'],
+ ['রেসিপির গুণক / Batch multiplier',fmt(r.plan.dailyScale)+'×']
+ ].map(([k,v])=>`<div class="stat"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join('');
+ $('recipeBatchServing').innerHTML=table(['দল / Group','জন','গ্রাম/জন','দলের মোট kg','kcal/জন'],r.plan.groupResults.map(g=>[g.group.label,g.group.count,fmt(g.grams),kg(g.served_g),fmt(g.checks.find(x=>x.key==='energy_kcal')?.amount)]));
+ $('recipeBatchKitchen').innerHTML=table(['Food ID','উপকরণ','রান্নায় দেবেন kg','ধরন'],r.kitchen.map(x=>[x.code,x.name,kg(x.grams),x.kind==='prepared'?'রান্না করা অবস্থায় / Prepared':'উৎসে যেমন আছে / As listed']));
+ $('recipeBatchPurchase').innerHTML=table(['Food ID','উপকরণ','কিনবেন kg','ক্রয়ের ভিত্তি'],r.plan.procurement.map(x=>[x.code,x.name,x.dailyPurchase===null?'অনির্ধারিত / Not resolved':kg(x.dailyPurchase),x.source]));
+ const short=r.nutrients.filter(x=>x.confirmedShortfall);
+ const ideas=short.length?`<p class="muted">${esc('লক্ষ্যের নিচে: '+[...new Set(short.map(x=>batchField(x.key)))].join(', '))}। ${short.some(x=>x.key==='protein_g')?'প্রোটিনের জন্য ডাল বাড়ানো সংস্করণ বা আলাদা প্রোটিনসমৃদ্ধ পদ পরীক্ষা করতে পারেন। ':''}${short.some(x=>x.key==='iron_mg')?'আয়রনের জন্য আয়রন-উৎস যুক্ত বিকল্পটি তুলনায় দেখুন; শোষণের হার এখানে নতুন করে অনুমান করা হয়নি। ':''}বিকল্প সেভ করে তুলনা করুন; মূল রেসিপি অক্ষত থাকবে।</p>`:'';
+ $('recipeBatchGaps').innerHTML=ideas+'<div class="table-wrap">'+table(['দল','পুষ্টি','এই পদে জনপ্রতি','নির্ধারিত লক্ষ্য','ফল'],r.nutrients.map(c=>[c.group,batchField(c.key),(c.amount===null?'—':fmt(c.amount)+' '+c.unit),rangeText(c.target),batchCheck(c.status)]))+'</div>';
+ $('recipeBatchWarnings').textContent=[r.yieldSource,...r.plan.warnings].filter(Boolean).join(' · ');
+ $('recipeBatchOutput').hidden=false;$('recipeBatchExport').disabled=false;
+ $('recipeBatchActual').value='';$('recipeBatchProportional').checked=false;batchActual();batchVariants();
+}
+function batchCompute(){
+ if(!batchPopulation)throw Error('আগে ফিক্সড Population নিন। / Load saved population first.');
+ const fixed=fixedPopulationForRecipe();
+ if(JSON.stringify(fixed.config)!==JSON.stringify(batchPopulation.config))throw Error('Population বদলেছে। আবার ফিক্সড Population নিন।');
+ const recipe=getRecipeConfig(),options=batchOptions();
+ const report=recipeBatchPlan(getFoodState(),fixed.guide,fixed.config,recipe,profiles,options);
+ batch={recipe,options,report};
+ batchRender(report);
+ batchMessage(`${fixed.config.schedule.name} · ${batchMealLabel(report.meal.id)} · ${recipe.name} · হিসাব প্রস্তুত / Batch ready`);
+}
+function batchCompare(){
+ if(!batch||!batchPopulation)throw Error('আগে মূল ব্যাচ হিসাব করুন।');
+ const fixed=fixedPopulationForRecipe();
+ if(JSON.stringify(fixed.config)!==JSON.stringify(batchPopulation.config))throw Error('Population বদলেছে। নতুন করে হিসাব করুন।');
+ if(JSON.stringify(getRecipeConfig())!==JSON.stringify(batch.recipe))throw Error('রেসিপি বদলেছে। নতুন করে হিসাব করুন।');
+ const variant=getRecipeLibrary().find(x=>x.id===$('recipeBatchVariant').value);
+ if(!variant)throw Error('সেভ করা একটি বিকল্প রেসিপি বাছুন।');
+ const r=recipeBatchPlan(getFoodState(),fixed.guide,fixed.config,variant.recipe,profiles,batch.options),original=batch.report;
+ const before=new Map(original.nutrients.map(x=>[JSON.stringify([x.group,x.key]),x]));
+ const rows=r.nutrients.filter(x=>x.target!==null||x.key==='energy_kcal'||x.key==='protein_g'||x.key==='iron_mg').map(x=>{
+   const a=before.get(JSON.stringify([x.group,x.key]));
+   return [x.group,batchField(x.key),x.unit,fmt(a?.amount),fmt(x.amount),rangeText(x.target),batchCheck(x.status)];
+ });
+ $('recipeBatchComparison').innerHTML=`<p>${esc(batch.recipe.name)}: ${kg(original.plan.production)} kg → ${esc(variant.recipe.name)}: ${kg(r.plan.production)} kg (রান্না-শেষের প্রস্তুতি ওজন)</p>`+table(['দল','পুষ্টি','একক','মূল/জন','বিকল্প/জন','লক্ষ্য/জন','বিকল্প ফল'],rows);
+ batchMessage('তুলনা প্রস্তুত। কোন রেসিপিই পরিবর্তিত হয়নি।');
+}
+function batchExport(){
+ if(!batch||!batchPopulation)throw Error('আগে ব্যাচ হিসাব করুন।');
+ if(JSON.stringify(fixedPopulationForRecipe().config)!==JSON.stringify(batchPopulation.config)||JSON.stringify(getRecipeConfig())!==JSON.stringify(batch.recipe))throw Error('Population বা রেসিপি বদলেছে। নতুন করে হিসাব করুন।');
+ const r=batch.report,q=r.plan;
+ const rows=[['section','reference','description','people','grams_per_person','amount','unit','note'],
+ ['summary',r.meal.id,r.recipeName,q.count,'',q.served/1000,'kg','Cooked food to serve'],
+ ['summary',r.meal.id,r.recipeName,q.count,'',q.production/1000,'kg','Target cooked batch including buffer'],
+ ...q.groupResults.map(g=>['serving','',g.group.label,g.group.count,g.grams,g.served_g/1000,'kg',g.mode]),
+ ...r.kitchen.map(x=>['kitchen',x.code,x.name,'','',x.grams/1000,'kg',x.kind]),
+ ...q.procurement.map(x=>['purchase',x.code,x.name,'','',x.dailyPurchase===null?'':x.dailyPurchase/1000,'kg',x.source]),
+ ...r.nutrients.map(x=>['nutrient',x.key,x.group,x.count,'',x.amount??'',x.unit,'Per person; '+batchCheck(x.status)+' · target '+(x.target?.join('–')??'unresolved/unallocated')])
+ ];
+ if($('recipeBatchActual').value!==''){
+   const actual=batchServingAtActual(r,num($('recipeBatchActual').value)*1000,$('recipeBatchProportional').checked);
+   rows.push(['observed_cooked_weight',r.meal.id,r.recipeName,q.count,'',actual.actual/1000,'kg','User-entered actual cooked weight, not posted to Operations']);
+   if(actual.shortage>0&&!actual.requiresDecision)rows.push(...actual.rows.map(g=>['proportional_preview','',g.group,g.count,g.grams,g.totalGrams/1000,'kg','Preview only; does not meet the original portion target']));
+ }
+ download('nutriplan-recipe-batch.csv',safeCSV(rows));
+}
+$('recipeBatchNutrients').innerHTML=MEAL_NUTRIENT_KEYS.map(k=>`<label>${esc(batchField(k))}<input type="number" min=".001" max="100" step="any" placeholder="—" data-batch-nutrient="${k}"></label>`).join('');
+batchPanel.addEventListener('click',e=>{
+ const id=e.target.closest('button')?.id;
+ try{if(id==='recipeBatchCapture'){batchPopulation=null;$('recipeBatchControls').hidden=true;batchInvalidate();batchPopulate();}
+ if(id==='recipeBatchRun'){batchInvalidate();batchCompute();}
+ if(id==='recipeBatchCompare')batchCompare();
+ if(id==='recipeBatchExport')batchExport();}
+ catch(err){batchMessage(err.message,true);}
+});
+batchPanel.addEventListener('input',e=>{
+ if(e.target.id==='recipeBatchActual'){ $('recipeBatchProportional').checked=false;batchActual();return;}
+ if(e.target.id==='recipeBatchProportional'){batchActual();return;}
+ if(e.target.id==='recipeBatchVariant'){$('recipeBatchComparison').replaceChildren();return;}
+ if(e.target.matches('[data-batch-mode]')){
+  const el=$('recipeBatchPortions').querySelector(`[data-batch-grams="${e.target.dataset.batchMode}"]`);
+  el.closest('label').hidden=e.target.value!=='manual';
+ }
+ batchInvalidate('পরিবর্তিত মান দিয়ে আবার হিসাব করুন।');
+});
+document.addEventListener('nutriplan:recipe-batch-dirty',()=>batchInvalidate('রেসিপি বদলেছে। নতুন করে রান্নার পরিমাণ হিসাব করুন।'));
+document.addEventListener('nutriplan:population-dirty',()=>{batchPopulation=null;$('recipeBatchControls').hidden=true;$('recipeBatchPopulation').textContent='';batchInvalidate('Population বদলেছে। আবার Calculate বা Save করে এখানে নিন।');});
+window.addEventListener('storage',e=>{if(e.key==='nutriplan-population-v2'||e.key===null){batchPopulation=null;$('recipeBatchControls').hidden=true;$('recipeBatchPopulation').textContent='';batchInvalidate('অন্য ট্যাবে Population বদলেছে। Reload করে দেখুন।');}});
+document.addEventListener('nutriplan:view-changed',e=>{
+ if(e.detail!=='recipe'||!batchPopulation)return;
+ try{if(JSON.stringify(fixedPopulationForRecipe().config)!==JSON.stringify(batchPopulation.config))throw Error('Population changed.');}
+ catch{batchPopulation=null;$('recipeBatchControls').hidden=true;$('recipeBatchPopulation').textContent='';batchInvalidate('Population বদলেছে। আবার ফিক্সড Population নিন।');}
+});

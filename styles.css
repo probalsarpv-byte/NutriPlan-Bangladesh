@@ -65,3 +65,11 @@
 .population-cohort-builder .pop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
 .population-cohort-builder label,.population-cohort-builder .muted{overflow-wrap:anywhere}
 @media(max-width:540px){.population-cohort-builder .pop-grid{grid-template-columns:minmax(0,1fr)}}
+
+#recipeBatchPlanner [hidden]{display:none!important}
+#recipeBatchPortions{margin:.65rem 0}
+.batch-portion-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:.7rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.batch-portion-row strong{overflow-wrap:anywhere}
+#recipeBatchPlanner .table-wrap{margin:.35rem 0 .75rem}
+#recipeBatchPlanner details{margin:.7rem 0}
+@media(max-width:650px){.batch-portion-row{grid-template-columns:minmax(0,1fr)}}
