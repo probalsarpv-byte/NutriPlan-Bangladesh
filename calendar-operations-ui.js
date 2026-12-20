@@ -1,3 +1,4 @@
+import {dhakaDateISO} from './completion-core.js';
 import {getFoodState} from './app.js';
 import {getUnifiedProgramme,getCalculatedProgramme,ensureCalculatedProgramme,calendarSelection} from './unified-menu-ui.js';
 import {registerRows,previewRegister,postRegister,stockTotals,logisticsPeriod} from './stock-register-core.js';
@@ -9,7 +10,7 @@ const $=id=>document.getElementById(id),esc=x=>String(x??'—').replace(/[&<>"']
 const fmt=x=>x==null?'—':Number(x).toLocaleString('en',{maximumFractionDigits:3});
 const option=(v,n)=>`<option value="${esc(v)}">${esc(n)}</option>`;
 const table=(h,rows)=>'<table><thead><tr>'+h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const today=dhakaDateISO;
 const num=id=>$(id).value.trim()===''?null:Number($(id).value);
 let book=null,day=null,bookSignature=null,regRows=[],regResult=null,rangeResult=null,currentMode=true,renderedDate=null,tab='stock';
 function status(s){$('coStatus').textContent=s;}

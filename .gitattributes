@@ -1,0 +1,2 @@
+# Service worker validates exact deployed bytes.
+*.csv text eol=lf
