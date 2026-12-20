@@ -242,3 +242,10 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 - Weekly drafts reuse the observed day and do not represent a varied seven-day menu or a nutritionally complete plan. No automatic institutional transfer, clinical sign-off, therapeutic recommendation or new prescribed portion is created.
 - The same age, referral, feeding and documented allergy checks apply. Changing recall inputs clears the chart; printing revalidates the current visit and chart.
 - Added a dedicated recipe tab inside Child Nutrition, available without opening a visit. Cooked quantity lookup stays in that workspace; the individual workflow no longer sends users to institutional planning.
+
+## 0.10.6 · Separate workspaces and guided child assessment
+
+- Home opens either Meal Planner for All or Child Nutrition; each workspace has its own sidebar, with direct Home return.
+- Child dashboard shows local activity and opens registration, draft resumption, new visits, and follow-up. Growth can be previewed before saving a separate encounter and compared against prior records.
+- IYCF questions and indicators only appear when eligible for the selected visit. The previous-day/night assessment is analysed without writing, then saved separately; prior-week habits are a separate dietary context. Age-ineligible visits retain general dietary assessment.
+- Child diet intake forms support quick selections and known amounts. Integrated reports combine the visit's growth, recalled feeding and food, applicable plan, and referral/follow-up. Source and local record controls are grouped under Nutrient references.

@@ -34,6 +34,19 @@ export const IYCF_RULES = Object.freeze(Object.fromEntries(Object.entries({
  label:{en,bn}, limitations:'One previous-day recall is not a measure of usual diet or clinical adequacy. Survey age-days conventions are not clinical feeding-stage boundaries.',
  reviewStatus:'source cross-checked; independent scientific review pending',datasetVersion:version
 })])));
+const validIycfAge = ageDays=>Number.isSafeInteger(ageDays)&&ageDays>=0;
+const inIycfAgeRange = (ageDays,rule)=>validIycfAge(ageDays)&&ageDays>=rule.minAgeDays&&ageDays<rule.maxAgeDaysExclusive;
+
+/** Individual applicability only. Input age is the exact age in days on the
+ * assessment date; Annex 7 age conventions do not define clinical feeding stages.
+ * For MMFF only, a missing breastfeeding answer does not establish eligibility.
+ * Use calculateIycf ratings for actual observation and survey denominators. */
+export function getIycfApplicability({ageDays,breastfeedingObserved}={}){
+ return Object.fromEntries(Object.entries(IYCF_RULES).map(([k,rule])=>[k,
+  !validIycfAge(ageDays)?'age_unknown':!inIycfAgeRange(ageDays,rule)?'not_applicable':
+   k!=='MMFF'||breastfeedingObserved===false?'applicable':
+    breastfeedingObserved===true?'not_applicable':'breastfeeding_status_unknown']));
+}
 const answer = v=>v===1?true:v===2?false:null;
 const count = v=>Number.isInteger(v)&&v>=0&&v<=7?v:null;
 const positiveCount = v=>v===0?null:v;
@@ -53,7 +66,7 @@ const whenUnknown = (first,second)=>first===second?first:null;
  * Type discriminator is mandatory; never derive actual intake from a menu.
  */
 export function calculateIycf({ageDays, recall}={}) {
- const validAge=Number.isSafeInteger(ageDays)&&ageDays>=0;
+ const validAge=validIycfAge(ageDays);
  const hasRecall=recall?.kind==='observed_previous_day_night'&&recall.responses!=null&&typeof recall.responses==='object'&&!Array.isArray(recall.responses);
  const responses=hasRecall?recall.responses:{};
  const q=(key)=>answer(Object.hasOwn(responses,key)?responses[key]:null);
@@ -82,7 +95,7 @@ export function calculateIycf({ageDays, recall}={}) {
  const surveyMMF=bf===true?bfMmf===true:(solids??0)>=1&&[solids,...portionCounts].reduce((a,b)=>a+(b??0),0)>=4;
  const surveyMMFF=mmff===true;
  const survey={...observation,MDD:surveyMdd,MMF:surveyMMF,MMFF:surveyMMFF,MAD:surveyMdd&&surveyMMF&&(bf===true||surveyMMFF)};
- const inScope=(rule)=>validAge&&ageDays>=rule.minAgeDays&&ageDays<rule.maxAgeDaysExclusive;
+ const inScope=(rule)=>inIycfAgeRange(ageDays,rule);
  const ratings=Object.fromEntries(Object.entries(IYCF_RULES).map(([k,rule])=>{
    const ageEligible = inScope(rule);
    const individualEligible=ageEligible&&(k!=='MMFF'||bf!==true);

@@ -1,0 +1,103 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {resolve,sep,extname} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+
+const app=resolve(process.env.NP_APP??fileURLToPath(new URL('..',import.meta.url)));
+const pw=process.env.PLAYWRIGHT_MODULE,chrome=process.env.CHROMIUM;
+const mime={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.txt':'text/plain'};
+function testServer(){
+ return createServer(async(req,res)=>{
+  try{
+   const part=new URL(req.url,'http://127.0.0.1').pathname;
+   const f=resolve(app,'.'+(part==='/'?'/index.html':part));
+   if(!f.startsWith(app+sep)){res.writeHead(403).end();return;}
+   const body=await readFile(f);res.writeHead(200,{'Content-Type':mime[extname(f)]??'application/octet-stream','Cache-Control':'no-store'}).end(body);
+  }catch{res.writeHead(404).end();}
+ }).listen(0,'127.0.0.1');
+}
+
+test('real workspace entry: two cards, isolated route navigation, direct legacy links, Bengali mobile', {skip:!pw||!chrome,timeout:135000},async()=>{
+ const {chromium}=await import(pathToFileURL(pw).href),server=testServer();
+ await new Promise(r=>server.once('listening',r));
+ const url='http://127.0.0.1:'+server.address().port;
+ const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox']});
+ try{
+  // This test intentionally serves source before release cache hashes are refreshed.
+  const context=await browser.newContext({viewport:{width:1200,height:900},serviceWorkers:'block'});
+  await context.addInitScript(()=>{if(!localStorage.getItem('np-language'))localStorage.setItem('np-language','en');});
+  const page=await context.newPage();page.setDefaultTimeout(16000);
+  const crashes=[],outside=[];
+  page.on('pageerror',e=>crashes.push(String(e)));
+  page.on('request',r=>{if(!r.url().startsWith(url+'/'))outside.push(r.url());});
+  const home=page.locator('#home'),sidebar=page.locator('#workspaceSidebar'),meal=page.locator('#mealWorkspaceNav'),child=page.locator('#childWorkspaceNav');
+  const homeReturn=sidebar.locator('[data-view=home]');
+  const chooseMeal=home.locator('[data-go=mealPlanner]'),chooseChild=home.locator('[data-go=childNutrition]');
+  await page.goto(url,{waitUntil:'domcontentloaded'});
+  await home.getByRole('heading',{name:'Home',exact:true}).waitFor();
+  assert.deepEqual(await home.locator('button[data-go]').evaluateAll(x=>x.map(b=>b.dataset.go)),['mealPlanner','childNutrition']);
+  await sidebar.waitFor({state:'hidden'});
+  assert.equal(await home.locator('#sourcePanel').count(),0);
+  await chooseMeal.click();
+  await meal.waitFor();
+  await page.locator('#mealPlanner h1').waitFor();
+  assert.match(page.url(),/#meal-planner$/);
+  await child.waitFor({state:'hidden'});
+  assert.equal(await meal.locator('[data-view=mealPlanner]').getAttribute('aria-current'),'page');
+  assert.deepEqual(await meal.locator('#mealRoutes [data-view]').evaluateAll(items=>items.map(x=>x.dataset.view)),[
+   'population','recipe','recipeBatch','production','calendarProcurement','calendarOperations','reports','help','contact','unifiedMenu','wizard','procurement','optimization','menu','operations','completion','foods','import','registry','guideline','audit'
+  ]);
+  await meal.locator('[data-view=recipe]').click();
+  await page.locator('#recipe').waitFor();
+  assert.match(page.url(),/#recipe-studio$/);
+  assert.equal(await meal.locator('[data-view=recipe]').getAttribute('aria-current'),'page');
+  await page.goBack();await page.locator('#mealPlanner').waitFor();
+  await homeReturn.click();await home.waitFor();
+  await chooseChild.click();
+  await page.locator('#childNutrition').waitFor();
+  assert.match(page.url(),/#child-nutrition$/);
+  await child.waitFor();await meal.waitFor({state:'hidden'});
+  assert.equal(await child.locator('#childWorkspaceSections').count(),1);
+  assert.equal(await child.locator('[data-view=population]').count(),0);
+  assert.equal(await page.locator('#uxMode').isVisible(),false);
+  assert.equal(await page.locator('#uxHelpTop').isVisible(),false);
+  await page.goBack();await home.waitFor();await sidebar.waitFor({state:'hidden'});
+  await page.goForward();await child.waitFor();await meal.waitFor({state:'hidden'});
+
+  await page.goto(url+'/#batch-serving',{waitUntil:'domcontentloaded'});
+  await meal.locator('[data-view=recipeBatch][aria-current=page]').waitFor();
+  await page.locator('#recipeBatchPlanner').waitFor();
+  await page.goto(url+'/#view=foods',{waitUntil:'domcontentloaded'});
+  await meal.locator('#dataMenu[open] [data-view=foods][aria-current=page]').waitFor();
+  await page.locator('#foods #sourcePanel > summary').waitFor();
+  await page.goto(url+'/#sourcePanel',{waitUntil:'domcontentloaded'});
+  await page.locator('#foods #sourcePanel[open]').waitFor();
+  await page.goto(url+'/#view=unifiedMenu',{waitUntil:'domcontentloaded'});
+  await meal.locator('#uxAdvanced[open] [data-view=unifiedMenu][aria-current=page]').waitFor();
+
+  await page.setViewportSize({width:320,height:800});
+  await page.locator('#language').click();
+  await page.locator('html[lang=bn]').waitFor();
+  const toggle=sidebar.locator('#workspaceMenuToggle');
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  await meal.waitFor({state:'hidden'});
+  await toggle.click();await meal.waitFor();
+  await page.getByRole('navigation',{name:'মিল প্ল্যানার',exact:true}).waitFor();
+  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'meal/mobile viewport overflow');
+  await page.keyboard.press('Escape');await meal.waitFor({state:'hidden'});
+  assert.equal(await toggle.evaluate(b=>document.activeElement===b),true);
+  await homeReturn.click();await home.getByRole('heading',{name:'হোম',exact:true}).waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'home/mobile viewport overflow');
+  await chooseChild.click();
+  await page.locator('#childNutrition').getByRole('heading',{name:'শিশু পুষ্টি',exact:true}).waitFor();
+  await toggle.click();
+  await page.getByRole('navigation',{name:'শিশু পুষ্টি',exact:true}).waitFor();
+  await meal.waitFor({state:'hidden'});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'child/mobile viewport overflow');
+  assert.deepEqual(crashes,[]);assert.deepEqual(outside,[]);
+ }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
+});

@@ -32,7 +32,7 @@ test('Chromium mixed Meal Planner: ages/counts, scopes, C07 evidence, reviewed t
   },sourceRecipe);
   const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));
   await page.goto('http://127.0.0.1:'+srv.address().port);
-  await page.locator('nav [data-view=mealPlanner]').click();
+  await page.locator('#home [data-go=mealPlanner]').click();
   await page.getByRole('heading',{name:'One recipe. Different portions.'}).waitFor();
   await page.waitForFunction(async()=>{const m=await import('/recipe-ui.js');return m.getRecipeProfiles()!==null&&m.getRecipeLibrary().length>0;});
   // If root has mounted this at its primary entry, exercise that exact workspace.

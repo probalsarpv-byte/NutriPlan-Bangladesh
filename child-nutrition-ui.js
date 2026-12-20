@@ -2,14 +2,18 @@ import {mountChildCoverage} from './child-coverage-view.js';
 import {mountChildCareWorkspace} from './child-care-ui.js';
 import {mountCareTransferPanel} from './child-care-backup-ui.js';
 import {mountChildDietWorkspace} from './child-diet-ui.js';
+import {buildChildDietAssessment} from './child-diet-core.js';
+import {buildIntegratedChildReport,renderIntegratedChildReport} from './child-integrated-report.js';
+import {bnOf,nameOf} from './core.js';
 import {getDietHistory} from './child-diet-store.js';
 import {mountChildGuidelineLibrary} from './child-guideline-library-ui.js';
-import {childAge,childToday,monthAnniversary} from './child-age-core.js';
+import {GUIDELINE_DOCUMENT,RECIPE_BOOK} from './guideline-recipe-data.js';
+import {childAge,childToday} from './child-age-core.js';
 import {maternalLinkPanel} from './child-maternal-link-ui.js';
 import {openChildStore,CHILD_REFERRAL_REASONS,CHILD_REFERRAL_DESTINATIONS,CHILD_REFERRAL_STATUSES,CHILD_REFERRAL_REVIEWS} from './child-storage.js';
 import {assessChildAnthro,loadChildAnthroReferences,childAnthroReferenceCurves} from './child-anthro-core.js';
-import {calculateIycf,IYCF_QUESTIONS,IYCF_ANSWER_OPTIONS,IYCF_COUNT_OPTIONS,IYCF_RULES} from './child-iycf-core.js';
-import {childFeedingGuidance,CHILD_FEEDING_REFERENCES} from './child-feeding-core.js';
+import {calculateIycf,getIycfApplicability,IYCF_GROUPS,IYCF_RECALL_LABEL,IYCF_QUESTIONS,IYCF_ANSWER_OPTIONS,IYCF_COUNT_OPTIONS,IYCF_RULES} from './child-iycf-core.js';
+import {CHILD_FEEDING_REFERENCES} from './child-feeding-core.js';
 import {NATIONAL_CONTEXT,MONITORING_SOURCES,summarizeChildOutcomes,compareChildOutcomes,summarizeChildFollowUp} from './child-monitoring-core.js';
 import {summarizeIycfCohort} from './child-iycf-cohort.js';
 import {buildChildProgrammeReports,renderChildProgrammeReportPanel,exportChildProgrammeAggregate} from './child-programme-reports.js';
@@ -47,9 +51,9 @@ function submit(title){return n('button',title,{type:'submit',class:'primary'});
 function yesOpts(){return [['unknown',t('Unknown','অজানা')],['yes',t('Yes','হ্যাঁ')],['no',t('No','না')]];}
 function dl(name,obj){const u=URL.createObjectURL(new Blob([typeof obj==='string'?obj:JSON.stringify(obj,null,2)],{type:'application/json'}));const a=n('a',null,{download:name,href:u});a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function print(){document.body.classList.add('cn-print');try{window.print();}finally{document.body.classList.remove('cn-print');}}
-let store=null,snapshot=null,tables=null,mode='individual',page='assessment',selected='',assessmentId='',message='',pendingDraft=false,starting=false;
+let store=null,snapshot=null,tables=null,mode='individual',page='care',selected='',assessmentId='',message='',pendingDraft=false,starting=false;
 let editAssessmentId='';
-let demo=false, careMount=null, dietMount=null, dietDirty=false;
+let demo=false, careMount=null, dietMount=null, dietDirty=false, latestAutomaticChart=null;
 const A=s=>t(...s);
 const statusText={
  severe:['Severe screening finding','তীব্র স্ক্রিনিং ফল'],moderate:['Below threshold','সীমার নিচে'],
@@ -101,6 +105,15 @@ const rows=()=>demo?demoRecords():snapshot?.assessments??[];
 const currentChild=()=>demo?demoKids().find(x=>x.id===selected):snapshot?.children.find(x=>x.id===selected);
 const currentRows=()=>rows().filter(x=>x.childId===selected).sort(byDate);
 const currentAssessment=()=>currentRows().find(r=>r.id===assessmentId)??currentRows()[0]??null;
+function iycfAge(row){
+ if(!row)return null;
+ const age=childAge(row);
+ return age.status==='exact'?age.ageDays:null;
+}
+function hasApplicableIycf(row){
+ return Object.values(getIycfApplicability({ageDays:iycfAge(row)})).some(v=>v==='applicable');
+}
+
 function score(row,referenceTables=tables){
  if(!row)return null;
  const age=childAge(row);
@@ -131,6 +144,7 @@ function navigate(m,p,reset=false){
  if(!canLeaveCare())return;
  if(pendingDraft&&!confirm(t('Discard changes not yet saved?','সেভ হয়নি এমন পরিবর্তন বাদ দেবেন?')))return;
  pendingDraft=false;mode=m;page=p;message='';if(reset)assessmentId='';editAssessmentId='';render();
+ document.dispatchEvent(new Event('nutriplan:workspace-section-changed'));
 }
 document.addEventListener('nutriplan:before-view-change',e=>{
  if(!isActive()||e.detail?.to==='childNutrition')return;
@@ -157,14 +171,21 @@ document.addEventListener('nutriplan:view-changed',e=>{if(e.detail==='childNutri
 document.addEventListener('nutriplan:language-changed',()=>{if(isActive()&&!pendingDraft&&!dietDirty&&!careMount?.hasUnsaved?.())render();});
 const tabs={
  individual:[
- ['care','Dashboard & visits','ড্যাশবোর্ড ও সাক্ষাৎ'],['assessment','Growth assessment','বৃদ্ধির মূল্যায়ন'],
+ ['care','Child dashboard','শিশু ড্যাশবোর্ড'],['assessment','Growth assessment','বৃদ্ধির মূল্যায়ন'],
  ['growth','Growth trends','বৃদ্ধির ধারা'],['feeding','IYCF & feeding','আইওয়াইসিএফ ও খাওয়ানো'],
  ['analysis','Dietary analysis','খাদ্য বিশ্লেষণ'],['plan','Diet plan & counselling','খাদ্য পরিকল্পনা ও পরামর্শ'],['recipes','Child recipe library','শিশুর রেসিপি'],
  ['referrals','Referral & follow-up','রেফারাল ও ফলোআপ'],['reports','Individual reports','শিশুর রিপোর্ট'],
- ['coverage','Nutrient references','পুষ্টি রেফারেন্স'],['reference','Local records & sources','স্থানীয় তথ্য ও উৎস']
+ ['coverage','Nutrient references','পুষ্টি রেফারেন্স']
  ]
 };
-const individualPages={assessment,growth,feeding,referrals,reference,care,coverage,reports,recipes:childRecipes,analysis:()=>diet('analysis'),plan:()=>diet('plan')};
+const individualPages={assessment,growth,feeding,referrals,care,coverage,reports,recipes:childRecipes,analysis:()=>diet('analysis'),plan:()=>diet('plan')};
+function getVisibleChildTabs(){
+ return tabs[mode].filter(([id])=>id!=='feeding'||hasApplicableIycf(currentAssessment()));
+}
+function updateChildSidebar(list=getVisibleChildTabs()){
+ const host=document.getElementById('childWorkspaceSections');
+ if(host)host.replaceChildren(...list.map(([v,en,bn])=>btn(t(en,bn),()=>navigate(mode,v),{class:'workspace-nav-button','aria-current':page===v?'page':null})));
+}
 function render(){
  if(!isActive()||pendingDraft)return;
  dietDirty=false;
@@ -173,40 +194,36 @@ function render(){
  const intro=n('div',null,{class:'cn-banner'});
  add(intro,n('p',t('Individual child nutrition: screening and preventive support, not diagnosis or treatment.','একজন শিশুর পুষ্টি: স্ক্রিনিং ও প্রতিরোধমূলক সহায়তা; রোগনির্ণয় বা চিকিৎসা নয়।')),
  n('p',t('Records stay in this browser. Anyone using this browser profile may be able to read them. This is not encrypted clinical storage.','তথ্য এই ব্রাউজারেই থাকে। একই ব্রাউজার প্রোফাইল ব্যবহারকারীরা তা দেখতে পারেন। এটি এনক্রিপ্ট করা চিকিৎসা-রেকর্ড নয়।')));
- const mainNav=n('div',null,{class:'cn-nav cn-no-print','aria-label':t('Workspace mode','কর্মক্ষেত্রের ধরন')});
- mainNav.append(btn(t('Individual child','একজন শিশু'),()=>navigate('individual','care'),{'aria-current':String(page==='care')}));
- const tabNav=n('div',null,{class:'cn-nav cn-no-print','aria-label':t('Workspace sections','কর্মক্ষেত্রের বিভাগ')});
- for(const [v,en,bn] of tabs[mode])tabNav.append(btn(t(en,bn),()=>navigate(mode,v),{'aria-current':String(page===v)}));
- add(root,intro,mainNav,tabNav,n('p',message,{role:'status',class:'cn-status'}));
+ const visibleTabs=getVisibleChildTabs();
+ if(!visibleTabs.some(([id])=>id===page))page=page==='feeding'?'analysis':'care';
+ updateChildSidebar(visibleTabs);
+ add(root,intro,n('p',message,{role:'status',class:'cn-status'}));
  if(starting){root.append(n('p',t('Loading local registry and WHO references…','স্থানীয় রেজিস্ট্রি ও WHO রেফারেন্স লোড হচ্ছে…')));return;}
  if(mode==='individual'){
-  if(page!=='recipes')root.append(picker());
+  if(!['recipes','care'].includes(page))root.append(picker());
   if(page==='assessment'){
    const panel=maternalLinkPanel({childId:currentChild()?.id,demo:demo||!store,language:lang()});
    if(panel)root.append(panel);
   }
  }
  root.append(individualPages[page]());
- if(mode==='individual'){
-  const i=tabs.individual.findIndex(x=>x[0]===page),nav=n('div',null,{class:'cn-actions cn-no-print','aria-label':t('Care steps','সেবার ধাপ')});
-  if(i>0)nav.append(btn(t('Previous','আগের ধাপ'),()=>navigate('individual',tabs.individual[i-1][0])));
-  if(i>=0&&i<tabs.individual.length-1)nav.append(btn(t('Next','পরের ধাপ'),()=>navigate('individual',tabs.individual[i+1][0])));
-  root.append(nav);
- }
+
 }
 function care(){
  const host=n('div');
- if(demo)return add(host,n('p',t('The sample workspace has no saved visit drafts. Open Growth assessment or Dietary analysis to inspect the demo.','নমুনায় সেভ করা সাক্ষাতের খসড়া নেই। নমুনার জন্য বৃদ্ধি বা খাদ্য বিশ্লেষণ খুলুন।')));
+ if(demo)return add(host,picker(),n('p',t('The sample workspace has no saved visit drafts. Open Growth assessment or Dietary analysis to inspect the demo.','নমুনায় সেভ করা সাক্ষাতের খসড়া নেই। নমুনার জন্য বৃদ্ধি বা খাদ্য বিশ্লেষণ খুলুন।')));
  queueMicrotask(async()=>{
   if(!host.isConnected)return;
-  try{const mounted=await mountChildCareWorkspace(host,{language:lang(),selectedChildId:selected,selectedVisitId:assessmentId,
-   getAnthro:r=>score(r)?.anthro,getDietHistory:careDietComparison,onRegistryChanged:async()=>{if(store)snapshot=await store.read();},onOpenChild:({childId,assessmentId:id,section})=>{
+  try{const mounted=await mountChildCareWorkspace(host,{language:lang(),selectedChildId:selected,selectedVisitId:assessmentId,embeddedInWorkspace:true,
+   onSelectionChange:({childId,assessmentId:id})=>{if(!host.isConnected)return;selected=childId??'';assessmentId=id??'';updateChildSidebar();},
+   getAnthro:r=>score(r)?.anthro,getDietHistory:careDietComparison,onRegistryChanged:async()=>{if(store)snapshot=await store.read();if(host.isConnected)updateChildSidebar();},onOpenChild:({childId,assessmentId:id,section})=>{
     selected=childId;assessmentId=id??'';navigate('individual',({assessment:'assessment',growth:'growth',feeding:'feeding',analysis:'analysis',diet:'plan',plan:'plan',planning:'plan',reports:'reports',referral:'referrals',referrals:'referrals'})[section]??'assessment');
    }});
    if(host.isConnected)careMount=mounted;else mounted?.dispose?.();
   }catch(e){host.replaceChildren(tone(t('Visit workspace unavailable: ','সাক্ষাৎ কর্মক্ষেত্র পাওয়া যায়নি: ')+e.message));}
  });
- return host;
+ const examples=btn(t('Try sample records','নমুনা রেকর্ড দেখুন'),()=>{if(!canLeaveCare())return;demo=true;selected='demo-only-a';assessmentId='';render();},{class:'cn-no-print'});
+ return add(n('div'),host,examples);
 }
 function careDietComparison({assessments=[]}={}){
  const host=box(t('Recorded diet and intervention comparison','নথিভুক্ত খাদ্যতথ্য ও হস্তক্ষেপের তুলনা'));
@@ -250,6 +267,7 @@ function diet(kind){
  if(kind==='plan')host.append(btn(t('Browse child recipes','শিশুর রেসিপি দেখুন'),()=>navigate('individual','recipes')));
  const a=currentAssessment();
  if(!a)return add(host,n('p',t('Save or select a visit first.','আগে একটি সাক্ষাৎ সেভ করুন বা বাছুন।')));
+ if(kind==='plan')host.append(planVisitContext(a));
  const dates=sel('diet-visit',currentRows().map(x=>[x.id,x.assessmentDate]),a.id);
  dates.addEventListener('change',()=>{if(!canLeaveCare()){dates.value=a.id;return;}assessmentId=dates.value;render();});
  host.append(field(t('Visit date','সাক্ষাতের তারিখ'),dates));
@@ -267,41 +285,84 @@ function diet(kind){
  queueMicrotask(async()=>{if(!body.isConnected)return;
   try{
    const initial=await getFreshAssessment();if(!body.isConnected)return;
-   const mounted=await mountChildDietWorkspace(body,{lang:lang(),initialMode:kind,demo,...initial,getFreshAssessment,onDirty:value=>{if(body.isConnected)dietDirty=value===true;}});
+   const mounted=await mountChildDietWorkspace(body,{lang:lang(),initialMode:kind,demo,...initial,getFreshAssessment,onDirty:value=>{if(body.isConnected)dietDirty=value===true;},onAutomaticChart:chart=>{
+    if(!body.isConnected)return;latestAutomaticChart=chart?{childId:a.childId,visitId:a.id,visitRevision:a.revision,chart}:null;
+   }});
    if(body.isConnected)dietMount=mounted;else mounted?.dispose?.();
   }catch(e){body.replaceChildren(tone(e.message));}
  });
  return host;
 }
+function planVisitContext(visit){
+ const section=n('details',null,{class:'cn-box'});
+ section.append(n('summary',t('Findings for this plan','পরিকল্পনার আগে যে ফলগুলো দেখবেন')));
+ const observed=score(visit),level=observed?.anthro?.referral?.level;
+ section.append(tone(translate(level),level==='urgent'?'cn-alert':'cn-review'));
+ const growthRecords=currentRows().filter(x=>x.assessmentDate<=visit.assessmentDate);
+ if(growthRecords.length>1)section.append(childGrowthComparisonPanel(compareRecentChildMeasurements(growthRecords,{getAnthro:r=>score(r)?.anthro,today:childToday()}),{language:lang()}));
+ const note=n('p');
+ section.append(note);
+ if(hasApplicableIycf(visit)&&visit.recall){
+  const q=calculateIycf({ageDays:iycfAge(visit),recall:visit.recall});
+  const labels={criterion_present:t('Met','পূরণ হয়েছে'),criterion_absent:t('Not met','পূরণ হয়নি'),insufficient_recall:t('Unknown','অজানা')};
+  section.append(table([t('Feeding indicator','খাওয়ানোর সূচক'),t('Recorded result','নথিভুক্ত ফল')],['MDD','MMF','MAD'].filter(k=>q.ratings[k].status!=='not_applicable').map(k=>[l(IYCF_RULES[k].label),labels[q.ratings[k].status]])));
+ }else if(hasApplicableIycf(visit))section.append(n('p',t('No feeding assessment saved for this visit.','এই সাক্ষাতে খাওয়ানোর মূল্যায়ন সেভ নেই।')));
+ if(!demo)queueMicrotask(async()=>{
+  try{
+   const history=await getDietHistory(visit);
+   if(!note.isConnected)return;
+   const prior=history.records?.findLast(x=>x.kind==='recall'&&x.visitRevision===visit.revision);
+   note.textContent=prior?t('Dietary recall saved for this visit.','এই সাক্ষাতে খাদ্যতথ্য সেভ আছে।'):
+    t('No quantitative dietary recall saved for this visit.','এই সাক্ষাতে পরিমাণভিত্তিক খাদ্যতথ্য সেভ নেই।');
+   if(prior){
+    const dietary=buildChildDietAssessment({assessment:visit,assessmentResult:observed,recall:prior.data,state:getFoodState(),recipes:getRecipeLibrary(),profiles:getRecipeProfiles()});
+    const checked=Object.entries(dietary.comparison).filter(([,x])=>'amount'in x);
+    const nutrientNames={energy_kcal:['Energy','শক্তি'],protein_g:['Protein','প্রোটিন'],fibre_g:['Fibre','আঁশ'],calcium_mg:['Calcium','ক্যালসিয়াম'],iron_mg:['Iron','আয়রন'],zinc_mg:['Zinc','জিঙ্ক']};
+    const comparisonNames={'above-reference':['Above planning reference','পরিকল্পনা রেফারেন্সের ওপরে'],'below-reference':['Below planning reference','পরিকল্পনা রেফারেন্সের নিচে'],'at-or-within-reference':['At or within reference','রেফারেন্সের সমান বা ভেতরে']};
+    section.append(n('h4',t('Comparable dietary estimates','তুলনা করা যায় এমন আনুমানিক খাদ্যগ্রহণ')));
+    if(checked.length)section.append(table([t('Nutrient','পুষ্টি উপাদান'),t('Estimated intake','আনুমানিক গ্রহণ'),t('Comparison','তুলনা')],checked.map(([k,x])=>[A(nutrientNames[k]),fnum(x.amount)+' '+dietary.summary[k].unit,A(comparisonNames[x.status])])),n('p',t('A one-day comparison does not diagnose deficiency or determine a prescribed portion.','এক দিনের তুলনা দিয়ে ঘাটতি রোগনির্ণয় বা নির্ধারিত পরিমাণ ঠিক করা হয় না।')));
+    else section.append(n('p',t('No comparable nutrient estimate for this recall; do not treat missing values as zero.','এই খাদ্যতথ্যে তুলনাযোগ্য পুষ্টিমান নেই; অনুপস্থিত মান শূন্য নয়।')));
+   }
+  }catch{if(note.isConnected)note.textContent=t('Local dietary history could not be loaded.','স্থানীয় খাদ্যতথ্য লোড করা যায়নি।');}
+ });
+ return section;
+}
 function coverage(){
  const host=n('section',null,{class:'cn-section'}), row=currentAssessment(), r=score(row);
  mountChildCoverage(host,{ageMonths:r?.age?.status==='exact'?r.age.completedMonths:null,sex:row?.sex?.toUpperCase()??null,
   breastfeeding:['yes','no'].includes(row?.breastFeeding)?row.breastFeeding:'unknown',state:getFoodState(),lang:lang()});
- return host;
+ return add(n('div'),host,reference());
 }
 function reports(){
- const p=box(t('Visit report and related records','সাক্ষাতের রিপোর্ট ও সংশ্লিষ্ট তথ্য')),r=currentAssessment(), k=currentChild();
- if(!r||!k)return add(p,n('p',t('Save or select a visit to view its report.','রিপোর্ট দেখতে সাক্ষাৎ সেভ করুন বা বাছুন।')));
- p.append(table([t('Field','বিষয়'),t('Observed record','নথিভুক্ত তথ্য')],[
-  [t('Local child ID','স্থানীয় শিশু আইডি'),k.id],
-  [t('Visit ID','সাক্ষাৎ আইডি'),r.id],
-  [t('Visit date','সাক্ষাতের তারিখ'),r.assessmentDate],
-  [t('Weight (kg)','ওজন (কেজি)'),fnum(r.weightKg)],
-  [t('Length / height (cm)','দৈর্ঘ্য / উচ্চতা (সেমি)'),fnum(r.heightCm)],
-  [t('MUAC (mm)','বাহুর পরিধি (মিমি)'),fnum(r.muacMm)]
- ]));
- const calc=score(r);
- if(calc){
-  p.append(n('h3',t('Current reference calculation','বর্তমান রেফারেন্সে হিসাব')),summary(r),
-   n('p',t('Current calculation shown separately; it does not replace a previously saved intervention or clinical assessment.','বর্তমান হিসাব আলাদাভাবে দেখানো হয়েছে। আগে সেভ করা হস্তক্ষেপ বা ক্লিনিক্যাল মূল্যায়ন বদলানো হয়নি।')));
- }
- p.append(btn(t('Print visit summary','সাক্ষাতের সারাংশ প্রিন্ট করুন'),()=>{
-  if(demo||confirm(t('This printout includes a local ID and health measurements. Continue?','প্রিন্টে স্থানীয় আইডি ও স্বাস্থ্য মাপ আছে। চালিয়ে যাবেন?')))print();
- },{class:'cn-no-print'}));
- const more=n('div',null,{class:'cn-actions cn-no-print'});
- for(const [section,en,bn] of [['growth','Comparative growth','বৃদ্ধির তুলনা'],['feeding','Observed feeding','খাওয়ানোর তথ্য'],['analysis','Intake and nutrient gaps','খাদ্যগ্রহণ ও পুষ্টির সম্ভাব্য ঘাটতি'],['plan','Meal plans and counselling','খাবারের পরিকল্পনা ও পরামর্শ'],['referrals','Referral and follow-up','রেফারাল ও ফলোআপ']])
-  more.append(btn(t(en,bn),()=>navigate('individual',section)));
- return add(p,more);
+ const p=box(t('Integrated child nutrition report','শিশুর সমন্বিত পুষ্টি রিপোর্ট')),r=currentAssessment();
+ if(!r)return add(p,n('p',t('Save or select a visit to view its report.','রিপোর্ট দেখতে সাক্ষাৎ সেভ করুন বা বাছুন।')));
+ const pick=sel('report-visit',currentRows().map(x=>[x.id,x.assessmentDate]),r.id);
+ pick.addEventListener('change',()=>{assessmentId=pick.value;render();});
+ const output=n('div');
+ const resolveFoodLabel=(code,language)=>{const found=getFoodState()?.foods?.find(x=>x.code===code);return found?(language==='bn'&&bnOf(found)||nameOf(found)):null;};
+ const prepare=async()=>{
+  let source=snapshot,visit=r;
+  if(!demo&&store){
+   source=await store.read();visit=source.assessments.find(x=>x.id===r.id&&x.childId===r.childId);
+   if(!visit)throw Error(t('This saved visit no longer exists.','সেভ করা সাক্ষাৎটি এখন আর নেই।'));
+  }
+  let dietHistory=null,currentCareProfileRevision=null;
+  if(!demo)try{dietHistory=await getDietHistory(visit);currentCareProfileRevision=(await store?.readCareProfile?.(visit.childId))?.revision??null;}catch{}
+  return buildIntegratedChildReport({assessment:visit,
+   assessments:demo?currentRows():source?.assessments?.filter(x=>x.childId===visit.childId)??[],
+   assessmentResult:score(visit),getAnthro:x=>score(x)?.anthro,dietHistory,
+   referrals:demo?[]:source?.referrals??null,hasOpenReferral:demo||hasOpenReferral(visit,source),
+   draft:latestAutomaticChart,today:childToday(),demo,currentCareProfileRevision,currentFoodSourceVersion:getFoodState()?.source?.version??null});
+ };
+ const paint=report=>output.replaceChildren(renderIntegratedChildReport(report,{language:lang(),resolveFoodLabel,document}));
+ const printReport=btn(t('Print integrated report','সমন্বিত রিপোর্ট প্রিন্ট করুন'),async()=>{
+  if(!demo&&!confirm(t('Print the recorded measurements, feeding, diet and follow-up information for this visit?','এই সাক্ষাতের মাপ, খাওয়ার তথ্য, ডায়েট ও ফলোআপ প্রিন্ট করবেন?')))return;
+  const fresh=await prepare();
+  if(!p.isConnected)return;paint(fresh);print();
+ },{class:'cn-no-print'});
+ const regularRefresh=()=>prepare().then(report=>{if(p.isConnected)paint(report);}).catch(e=>{if(p.isConnected)output.replaceChildren(tone(e.message));});
+ queueMicrotask(regularRefresh);
+ return add(p,field(t('Visit to report','রিপোর্টের সাক্ষাৎ'),pick),output,printReport);
 }
 function picker(){
  const p=box(t('Child registry','শিশু রেজিস্ট্রি')),g=grid(),items=demo?demoKids():snapshot?.children??[];
@@ -348,11 +409,16 @@ function assessment(){
  }
  if(!k||demo||!store)return p;
  const editing=r?.id===editAssessmentId?r:null;
- const f=form(async (v,f)=>{
+ const readMeasurement=v=>{
   const context=Object.fromEntries(contextFields.map(([key])=>[key,v[key]]));
   const row={childId:k.id,assessmentDate:v.assessmentDate,dateOfBirth:k.dateOfBirth??null,documentedAgeDays:k.dateOfBirth?null:num(v.documentedAgeDays),documentedAgeSource:k.dateOfBirth||!v.documentedAgeDays?null:v.documentedAgeSource,
    sex:k.sex,weightKg:num(v.weightKg),heightCm:num(v.heightCm),position:v.position||null,muacMm:num(v.muacMm),oedema:v.oedema,breastFeeding:v.breastFeeding,complementaryFeeding:v.complementaryFeeding,birthWeightKg:num(v.birthWeightKg),context};
   const age=childAge(row);if(age.status.startsWith('invalid')||age.status==='outside-child-range')throw Error(t('Review the birth date and assessment date','জন্ম ও মূল্যায়নের তারিখ যাচাই করুন'));
+  return row;
+ };
+ const preview=n('div',null,{'aria-live':'polite'});
+ const f=form(async v=>{
+  const row=readMeasurement(v);
   if(editing){
    const {childId,assessmentDate,...updates}=row;
    snapshot=await store.reviseAssessment(editing.id,updates,snapshot.revision);
@@ -376,6 +442,7 @@ function assessment(){
  f.append(add(n('fieldset',null,{class:'cn-box'}),n('legend',t('4. Safety observations','৪. নিরাপত্তা পর্যবেক্ষণ')),safety,
   n('p',t('Keep Unknown if not confirmed. Unknown answers do not qualify for preventive group meal planning.','নিশ্চিত না হলে অজানা রাখুন। উত্তর অজানা হলে প্রতিরোধমূলক দলীয় খাবার পরিকল্পনায় অন্তর্ভুক্ত হবে না।'))));
  f.append(add(n('details',null,{class:'cn-box'}),n('summary',t('Additional observations (optional)','অতিরিক্ত পর্যবেক্ষণ (ঐচ্ছিক)')),ctxt));
+ f.append(btn(t('Analyse growth measurements','বৃদ্ধির মাপ বিশ্লেষণ'),()=>{if(f.reportValidity())preview.replaceChildren(summary(readMeasurement(formData(f))));}));
  if(editing){
   for(const e of f.elements)if(e.name){const raw=editing[e.name]??editing.context?.[e.name];if(raw!=null)e.value=raw;}
   if(f.elements.assessmentDate)f.elements.assessmentDate.readOnly=true;
@@ -385,8 +452,8 @@ function assessment(){
   }));
  }else f.append(submit(t('Save new assessment','নতুন মূল্যায়ন সেভ করুন')));
  f.classList.add('cn-no-print');
- f.addEventListener('input',()=>pendingDraft=true);
- return add(p,f);
+ f.addEventListener('input',()=>{pendingDraft=true;preview.replaceChildren();});
+ return add(p,f,preview);
 }
 function summary(r){
  const p=n('div',null,{class:'cn-section'}),out=score(r),a=out?.anthro;
@@ -410,7 +477,7 @@ function summary(r){
    table([t('Observation','পর্যবেক্ষণ'),t('Recorded','নথিভুক্ত')],observed),
    n('p',t('Reported barriers may need a feeding, health or WASH assessment. They do not establish the cause of a growth result.','বাধাগুলোর জন্য খাবার, স্বাস্থ্য বা পানি-স্যানিটেশন বিষয়ে আলাদা মূল্যায়ন লাগতে পারে। এগুলো বৃদ্ধির ফলের কারণ প্রমাণ করে না।'))));
  }
- p.append(n('p',t('Source version: ','উৎস সংস্করণ: ')+(a.referenceId??'—')+t(' · Classification uses unrounded Z. A measurement is not a diagnosis.',' · শ্রেণিবিন্যাসে অপরিবর্তিত Z মান ব্যবহৃত হয়। মাপ থেকে রোগনির্ণয় হয় না।')));
+ p.append(n('p',t('A measurement is not a diagnosis. Scientific sources and calculation versions are listed under Nutrient references.','মাপ থেকে রোগনির্ণয় হয় না। বৈজ্ঞানিক উৎস ও হিসাবের সংস্করণ পুষ্টি রেফারেন্সে আছে।')));
  return p;
 }
 const metricLabels={haz:['Height for age','বয়স অনুযায়ী উচ্চতা'],waz:['Weight for age','বয়স অনুযায়ী ওজন'],wlz:['Weight for length','দৈর্ঘ্য অনুযায়ী ওজন'],whz:['Weight for height','উচ্চতা অনুযায়ী ওজন'],baz:['BMI for age','বয়স অনুযায়ী BMI'],muac:['MUAC trend','বাহুর পরিধির পরিবর্তন']};
@@ -468,53 +535,74 @@ function chart(points,curve,title,xlabel,ylabel,calendar=false){
  return add(n('figure'),svg,n('figcaption',title+' · '+t('Blue points: child measurements. Exact data are in the table.','নীল বিন্দু: শিশুর মাপ। সঠিক মান নিচের টেবিলে।')));
 }
 function feeding(){
- const p=box(t('Feeding and dietary assessment','খাওয়ানো ও খাদ্যাভ্যাস মূল্যায়ন')),r=currentAssessment();
- if(!r)return add(p,n('p',t('Save or select an assessment first.','আগে একটি মূল্যায়ন সেভ করুন বা বাছুন।')));
- const datePicker=sel('date',currentRows().map(x=>[x.id,x.assessmentDate]),r.id);
- datePicker.addEventListener('change',()=>{if(pendingDraft&&!confirm(t('Discard unsaved recall?','সেভ না হওয়া তথ্য বাদ দেবেন?'))){datePicker.value=r.id;return;}assessmentId=datePicker.value;pendingDraft=false;render();});
- p.append(field(t('Assessment date','মূল্যায়নের তারিখ'),datePicker));
- const obs=score(r),age=obs?.age??childAge(r),a=obs?.anthro;
- const guidance=childFeedingGuidance({completedMonths:age.completedMonths,breastfeeding:r.breastFeeding==='yes'?'breastfed':r.breastFeeding==='no'?'not_breastfed':null,referralStatus:a?.referral?.preventivePlanBlocked===false?'clear':null});
- if(guidance.guidance.length)p.append(add(n('ul'),...guidance.guidance.map(item=>{
-  const k=Object.values(CHILD_FEEDING_REFERENCES).find(x=>x.id===item.ref);
-  return add(n('li',l(item.text)+' '),k?refs(k.id,k.url):null);
- })));
- if(guidance.referenceEstimate)p.append(tone(t('Bangladesh planning reference for complementary food only, excluding breast milk: ','বাংলাদেশি পরিকল্পনা রেফারেন্স, বুকের দুধ বাদে শুধু পরিপূরক খাবার: ')+fnum(guidance.referenceEstimate.kcalPerDay,0)+' kcal/day'));
- if(r.dateOfBirth){
-   const second=monthAnniversary(r.dateOfBirth,24);
-   p.append(add(n('details',null,{class:'cn-box'}),n('summary',t('First 1,000 days: linked care pathway','প্রথম ১,০০০ দিন: সমন্বিত সহায়তা')),
-    n('p',t('Child timeline: birth ', 'শিশুর সময়রেখা: জন্ম ')+r.dateOfBirth+t(' • second birthday ',' • দ্বিতীয় জন্মদিন ')+second),
-    n('p',t('Pregnancy and lactation targets stay in Meal Planner. They are not copied to the child and do not estimate breast milk intake.','গর্ভাবস্থা ও স্তন্যদানকালীন লক্ষ্য মিল প্ল্যানারে আলাদা থাকে। তা শিশুর লক্ষ্যে যোগ হয় না এবং বুকের দুধের পরিমাণও ধরে নেয় না।')),
-    n('button',t('Open maternal planning','মায়ের পুষ্টি পরিকল্পনা খুলুন'),{type:'button','data-go':'population'})));
- }
- p.append(n('p',t('Previous day and night recall. Survey day cutoffs differ from the feeding-stage calendar. A planned menu is not a recall.','আগের দিন ও রাতের খাওয়ার তথ্য। জরিপের দিনভিত্তিক বয়সসীমা খাওয়ানোর ক্যালেন্ডার বয়স থেকে আলাদা। পরিকল্পিত মেনু খাওয়ার প্রমাণ নয়।')));
- if(age.status!=='exact'||age.ageDays>=730)return add(p,tone(t('WHO–UNICEF priority recall indicators require exact age and the applicable portion of the first 730 days.','WHO–UNICEF সূচকের জন্য সঠিক বয়স ও প্রথম ৭৩০ দিনের প্রযোজ্য সময়সীমা দরকার।')));
- const result=n('div');const show=recall=>{
-  const q=calculateIycf({ageDays:age.ageDays,recall});
-  const stat={criterion_present:['Criterion present','মানদণ্ড পূরণ হয়েছে'],criterion_absent:['Criterion absent','মানদণ্ড পূরণ হয়নি'],insufficient_recall:['Insufficient recall','খাওয়ার তথ্য অসম্পূর্ণ']};
-  result.replaceChildren(table([t('Observed indicator','প্রকৃত তথ্যের সূচক'),t('Result','ফল'),t('Rule','পদ্ধতি')],Object.entries(q.ratings).filter(([,v])=>v.status!=='not_applicable').map(([key,v])=>[l(IYCF_RULES[key].label),translate(v.status,stat),refs(key,IYCF_RULES[key].url)])));
- };
- show(r.recall??null);
- const readOnly=demo||!store;
- const f=form(async (data)=>{
-  const responses=Object.fromEntries(Object.entries(data).filter(([k,v])=>v!==''&&k!=='recallConfirmed').map(([k,v])=>[k,Number(v)]));
-  const recall={kind:'observed_previous_day_night',responses};
-  if(!readOnly){snapshot=await store.reviseAssessment(r.id,{recall},snapshot.revision);assessmentId=r.id;}
-  pendingDraft=false;message=readOnly?t('Sample recall calculated. Not saved.','নমুনা তথ্য হিসাব হয়েছে। সেভ হয়নি।'):t('Recall saved as an assessment revision.','মূল্যায়নের সংশোধিত সংস্করণে খাওয়ার তথ্য সেভ হয়েছে।');
-  if(readOnly){root.querySelector('.cn-status').textContent=message;show(recall);}else render();
+ const p=box(t('IYCF and feeding assessment','আইওয়াইসিএফ ও খাওয়ানো')),r=currentAssessment();
+ if(!r||!hasApplicableIycf(r))return p;
+ const ageDays=iycfAge(r), ageRules=getIycfApplicability({ageDays}), readOnly=demo||!store;
+ const result=n('div',null,{class:'cn-box','aria-live':'polite'});
+ const save=btn(t('Save feeding assessment','খাওয়ানোর মূল্যায়ন সেভ করুন'),async()=>{
+  if(!draft||readOnly)return;
+  snapshot=await store.reviseAssessment(r.id,{recall:draft},snapshot.revision);
+  assessmentId=r.id;pendingDraft=false;
+  message=t('Feeding assessment saved to this visit.','এই সাক্ষাতে খাওয়ানোর মূল্যায়ন সেভ হয়েছে।');render();
  });
- const g=grid(),fields=[];
- for(const q of IYCF_QUESTIONS){
-  if(age.ageDays<183&&(q.kind==='count'||q.key==='5'||q.key==='8'))continue;
-  const opts=q.kind==='count'?IYCF_COUNT_OPTIONS:IYCF_ANSWER_OPTIONS;
-  const s=sel(q.key,[['',t('Not recorded','লেখা হয়নি')],...opts.map(x=>[String(x.value),l(x.label)])],r.recall?.responses[q.key]);
-  const w=field(l(q.label),s);g.append(w);fields.push({q,s,w});
+ save.hidden=true;let draft=null;
+ const observedOnly=new Set(['ISSSF','EFF','SWB','UFC','ZVF','CBF','MixMF']);
+ const groupLabels={
+  breastMilk:['Breast milk','বুকের দুধ'],starchyStaples:['Grains, roots or tubers','শস্য, কন্দ বা মূল'],pulsesNutsSeeds:['Pulses, nuts or seeds','ডাল, বাদাম বা বীজ'],dairy:['Dairy','দুধজাত খাবার'],
+  fleshFoods:['Fish, poultry or meat','মাছ, মুরগি বা মাংস'],eggs:['Eggs','ডিম'],vitaminARichProduce:['Vitamin A-rich vegetables and fruits','ভিটামিন এ-সমৃদ্ধ ফল-সবজি'],otherProduce:['Other vegetables and fruits','অন্যান্য ফল-সবজি']
+ };
+ function show(recall){
+  const q=calculateIycf({ageDays,recall});
+  const scope=getIycfApplicability({ageDays,breastfeedingObserved:q.breastfeedingObserved});
+  const statuses={
+   criterion_present:['Criterion met','মানদণ্ড পূরণ হয়েছে'],criterion_absent:['Criterion not met','মানদণ্ড পূরণ হয়নি'],insufficient_recall:['Not enough information','যথেষ্ট তথ্য নেই']
+  };
+  result.replaceChildren(n('h3',t('Feeding assessment result','খাওয়ানোর মূল্যায়নের ফল')));
+  result.append(table([t('Indicator','সূচক'),t('Result','ফল')],Object.entries(q.ratings).filter(([key])=>scope[key]==='applicable'||scope[key]==='breastfeeding_status_unknown').map(([key,v])=>[
+   l(IYCF_RULES[key].label),scope[key]==='breastfeeding_status_unknown'?t('Breastfeeding status needed','বুকের দুধ খাওয়ার তথ্য প্রয়োজন'):
+   v.observed!==null&&observedOnly.has(key)?(v.observed?t('Observed','দেখা গেছে'):t('Not observed','দেখা যায়নি')):translate(v.status,statuses)
+  ])));
+  if(q.foodGroupsObserved){
+   const known=Object.values(q.foodGroupsObserved).filter(x=>x===true).length;
+   result.append(n('p',t('Food groups confirmed: ','নিশ্চিত খাদ্যগোষ্ঠী: ')+fnum(known,0)+' / '+fnum(Object.keys(IYCF_GROUPS).length,0)),
+    table([t('Food group','খাদ্যগোষ্ঠী'),t('Previous day and night','গত দিন ও রাত')],Object.entries(q.foodGroupsObserved).map(([key,v])=>[A(groupLabels[key]),v===null?t('Unknown','অজানা'):v?t('Consumed','খেয়েছে'):t('Not consumed','খায়নি')])));
+  }
+  result.append(n('p',t('This describes one day and night, not usual intake or a diagnosis.','এটি এক দিন ও রাতের তথ্য, স্বাভাবিক খাদ্যাভ্যাস বা রোগনির্ণয় নয়।')));
  }
- const conditional=()=>{for(const {q,s,w} of fields){s.disabled=!!q.showIf&&f.elements[q.showIf]?.value!=='1';w.hidden=s.disabled;}};
+ const f=form(async data=>{
+  const responses=Object.fromEntries(Object.entries(data).filter(([k,v])=>v!==''&&k!=='recallConfirmed').map(([k,v])=>[k,Number(v)]));
+  if(!Object.keys(responses).length)throw Error(t('Enter at least one recalled answer.','খাওয়ার অন্তত একটি উত্তর দিন।'));
+  draft={kind:'observed_previous_day_night',responses};show(draft);save.hidden=readOnly;pendingDraft=true;
+ });
+ const groups=[
+  [t('Milk and drinks','দুধ ও পানীয়'),q=>q.key==='4'||q.key.startsWith('6')],
+  [t('Foods eaten','যেসব খাবার খেয়েছে'),q=>q.key.startsWith('7')],
+  [t('Meal frequency','কতবার খেয়েছে'),q=>q.key==='8']
+ ];
+ const fields=[];
+ for(const [heading,pick] of groups){
+  const fs=add(n('fieldset',null,{class:'cn-box'}),n('legend',heading)),g=grid();
+  for(const q of IYCF_QUESTIONS.filter(pick)){
+   if(ageRules.EBF==='applicable'&&(q.kind==='count'||q.key.endsWith('swt')))continue;
+   if(ageRules.EBF!=='applicable'&&ageRules.ISSSF!=='applicable'&&['6A','6I','7R'].includes(q.key))continue;
+   const opts=q.kind==='count'?IYCF_COUNT_OPTIONS:IYCF_ANSWER_OPTIONS;
+   const s=sel(q.key,[['',t('Not recorded','লেখা হয়নি')],...opts.map(x=>[String(x.value),l(x.label)])],r.recall?.responses?.[q.key]);
+   const w=field(l(q.label),s);g.append(w);fields.push({q,s,w});
+  }
+  if(g.children.length)f.append(add(fs,g));
+ }
+ const conditional=()=>{
+  const bf=f.elements['4']?.value;
+  for(const {q,s,w} of fields){
+   s.disabled=(!!q.showIf&&f.elements[q.showIf]?.value!=='1')||(q.key.endsWith('num')&&bf==='1');
+   w.hidden=s.disabled;
+  }
+ };
  const chk=inp('recallConfirmed','checkbox',{required:''});
- f.addEventListener('input',()=>{pendingDraft=true;conditional();});
- f.append(g,add(n('label',null,{class:'cn-actions'}),chk,n('span',t('These are actual foods recalled for the preceding day and night.','এগুলো আগের দিন ও রাতে সত্যিই খাওয়া খাবারের তথ্য।'))),submit(readOnly?t('Calculate sample result','নমুনা ফল হিসাব করুন'):t('Save observed recall','প্রকৃত তথ্য সেভ করুন')));
- conditional();return add(p,result,add(n('details',null,{class:'cn-box'}),n('summary',t('Enter previous-day recall','আগের দিনের খাওয়ার তথ্য দিন')),f),btn(t('Print feeding report','খাওয়ানোর রিপোর্ট প্রিন্ট'),print,{class:'cn-no-print'}));
+ f.addEventListener('input',()=>{pendingDraft=true;draft=null;save.hidden=true;result.replaceChildren();conditional();});
+ f.append(add(n('label',null,{class:'cn-actions'}),chk,n('span',t('I confirm this is what the child ate or drank, not a planned menu.','নিশ্চিত করছি, এটি শিশুর প্রকৃত খাওয়া, পরিকল্পিত মেনু নয়।'))),submit(t('Analyse feeding','খাওয়ানোর তথ্য বিশ্লেষণ')));
+ conditional();if(r.recall)show(r.recall);
+ return add(p,n('p',l(IYCF_RECALL_LABEL)),f,result,save);
 }
 const referralLabels={
  pending:['Pending','অপেক্ষমাণ'],scheduled:['Scheduled','সময় নির্ধারিত'],attended:['Attendance reported','উপস্থিতি জানানো হয়েছে'],
@@ -572,6 +660,12 @@ function reference(){
  ['WHO 2007 Growth Reference','https://www.who.int/tools/growth-reference-data-for-5to19-years'],
  ['WHO 2023 wasting and nutritional oedema','https://www.who.int/publications/i/item/9789240082830'],
  ['WHO–UNICEF 2021 feeding indicators','https://www.who.int/publications/i/item/9789240018389'],
+ ['Bangladesh National Dietary Guidelines 2025',GUIDELINE_DOCUMENT],
+ ['FAO Bangladesh / BBF complementary feeding recipe booklet',RECIPE_BOOK],
+ ['FAO Bangladesh / BBF বাংলা রেসিপি বই',RECIPE_BOOK.replace('/EN-','/BA-')],
+ ['FAO quantitative dietary recall method','https://www.fao.org/4/y5825e/y5825e00.pdf#page=25'],
+ ['WHO Healthy Diet','https://www.who.int/news-room/fact-sheets/detail/healthy-diet'],
+ ['FAO source reuse conditions','https://www.fao.org/contact-us/terms/en/'],
  ...Object.values(CHILD_FEEDING_REFERENCES).map(x=>[x.id+' · '+x.section,x.url]),
  [MONITORING_SOURCES.method.publication,MONITORING_SOURCES.method.url],
  [NATIONAL_CONTEXT.observed.publication,NATIONAL_CONTEXT.observed.url]

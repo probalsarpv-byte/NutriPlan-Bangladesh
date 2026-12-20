@@ -1,17 +1,17 @@
-import {openChildStore} from './child-storage.js';
+import {openChildStore,validateChildAssessment} from './child-storage.js';
 import {childAge,childToday,monthAnniversary} from './child-age-core.js';
 import {maternalLinkPanel} from './child-maternal-link-ui.js';
 import {compareRecentChildMeasurements,childGrowthComparisonPanel} from './child-growth-comparison.js';
 import {findChildCareProfiles,childCareVisitHistory,buildChildCareFollowUps,getCareComparisonPair,CARE_ALLERGENS,CARE_FEEDING_HISTORY,CARE_PROFILE_STATUSES,childCareDuplicateWarnings,captureCareGrowth} from './child-care-core.js';
 
-export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedChildId='',selectedVisitId='',onOpenChild,onRegistryChanged,getDietHistory,demo=false,storeFactory=openChildStore}={}){
+export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedChildId='',selectedVisitId='',onOpenChild,onRegistryChanged,getDietHistory,demo=false,initialPage='dashboard',embeddedInWorkspace=false,onSelectionChange,storeFactory=openChildStore}={}){
  const t=(en,bn)=>language==='bn'?bn:en;
  const nf=new Intl.NumberFormat(language==='bn'?'bn-BD':'en',{maximumFractionDigits:2});
  const fmt=v=>v==null?'—':Number.isFinite(v)?nf.format(v):String(v);
  const n=(tag,value,props={})=>{const e=document.createElement(tag);if(value!=null)e.textContent=value;for(const [k,v] of Object.entries(props))if(v!=null)e.setAttribute(k,String(v));return e;};
  const block=(title,...content)=>{const x=n('section',null,{class:'cn-section'});x.append(n('h2',title),...content);return x;};
  const grp=(...items)=>{const x=n('div',null,{class:'cn-fields'});x.append(...items);return x;};
- const label=(name,field)=>{const l=n('label');l.append(n('span',name),field);return l;};
+ const label=(name,field)=>{const l=n('label');l.append(n('span',name),field);field.setAttribute('aria-label',name);return l;};
  const input=(name,type,value,params={})=>{const e=n('input',null,{type,name,...params});if(value!=null)e.value=String(value);return e;};
  const select=(name,opts,value)=>{const e=n('select',null,{name});for(const [k,l] of opts)e.append(n('option',l,{value:k}));if(value!=null)e.value=String(value);return e;};
  const yes=[['unknown',t('Unknown','অজানা')],['yes',t('Yes','হ্যাঁ')],['no',t('No','না')]];
@@ -48,7 +48,7 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
  };
  const known=x=>new Map(yes).get(x)??yes[0][1];
  let db,snapshot,directory=[],active=true,started=false,busy=false,dirty=false;
- let page='dashboard',childId=selectedChildId,visitId=selectedVisitId,profile=null,draft=null,analyses=[],draftData=null,step=0;
+ let page=['dashboard','registry','visit'].includes(initialPage)?initialPage:'dashboard',childId=selectedChildId,visitId=selectedVisitId,profile=null,draft=null,analyses=[],draftData=null,step=0;
  const welcome=t('Local care workspace: optional names and health data are not encrypted. Use a private device. Do not enter an address, phone number or external identifier.','স্থানীয় সেবা কর্মক্ষেত্র: ঐচ্ছিক নাম ও স্বাস্থ্যতথ্য এনক্রিপ্ট করা নেই। ব্যক্তিগত ডিভাইস ব্যবহার করুন। ঠিকানা, ফোন বা বাইরের পরিচয় নম্বর লিখবেন না।');
  function say(s){status.textContent=s;}
  function canLeave(){return !dirty||globalThis.confirm(t('Discard unsaved changes on this screen? A previously saved draft will remain.','এই পর্দায় সেভ না করা পরিবর্তন বাদ দেবেন? আগে সেভ করা খসড়া থাকবে।'));}
@@ -74,9 +74,9 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
  function toInput(v){
   return Object.fromEntries(Object.entries(v).filter(([k])=>!['id','revision','childId','recall'].includes(k)));
  }
- async function choose(id,next='registry'){
+ async function choose(id,next='registry',selectedVisit=''){
   if(!canLeave())return;
-  await load(id);page=next;say('');draw();
+  await load(id);if(selectedVisit&&history().some(x=>x.visit.id===selectedVisit))visitId=selectedVisit;page=next;say('');draw();
  }
  function navigate(next){
   if(next!==page&&!canLeave())return;
@@ -92,23 +92,59 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
  const ageText=c=>{const a=childAge({dateOfBirth:c?.dateOfBirth,assessmentDate:date()});return a.status==='exact'?fmt(a.completedMonths)+' '+t('completed months','পূর্ণ মাস'):yes[0][1];};
  function draw(){
   if(!active)return;
+  onSelectionChange?.({childId:childId||null,assessmentId:visitId||null});
   const nav=n('nav',null,{class:'cn-nav','aria-label':t('Local child care steps','স্থানীয় শিশু সেবার ধাপ')});
-  for(const [key,title] of Object.entries(names)){
-   const b=button(title,()=>navigate(key));if(key===page)b.setAttribute('aria-current','page');nav.append(b);
+  if(!embeddedInWorkspace){
+   for(const [key,title] of Object.entries(names)){
+    const b=button(title,()=>navigate(key));if(key===page)b.setAttribute('aria-current','page');nav.append(b);
+   }
+  }else if(page!=='dashboard'){
+   nav.append(button(t('Back to dashboard','ড্যাশবোর্ডে ফিরুন'),()=>navigate('dashboard')));
+   if(page==='registry'&&child())nav.append(button(names.growth,()=>navigate('growth')),button(names.analysis,()=>navigate('analysis')));
+   if(page==='analysis'&&child())nav.append(button(names.growth,()=>navigate('growth')),button(names.counselling,()=>navigate('counselling')),
+    button(t('Start a subsequent visit','পরবর্তী মূল্যায়ন শুরু করুন'),()=>navigate('visit')));
   }
   const activeChild=child();
   const summary=n('p',activeChild?t('Current local child ID: ','বর্তমান স্থানীয় শিশুর আইডি: ')+localCode(activeChild.id):t('No child selected.','কোনো শিশু বাছা হয়নি।'));
   pane.replaceChildren(n('h2',t('Individual child care workspace','ব্যক্তিগত শিশু সেবা কর্মক্ষেত্র')),n('p',welcome),summary,nav,status,
-    ({dashboard,registry,visit,growth,analysis,follow,counselling})[page]());
+    ({dashboard,registry,visit,growth,analysis,follow,counselling,register:registerNew})[page]());
  }
  function dashboard(){
   const s=block(names.dashboard,n('p',screeningTip));
   const counts=buildChildCareFollowUps(snapshot,{asOf:date(),state:'open',max:500});
   s.append(n('p',fmt(counts.filter(x=>x.status==='overdue').length)+' '+t('overdue follow-ups listed','বকেয়া ফলোআপ তালিকাভুক্ত')),n('p',fmt(counts.filter(x=>x.status==='today').length)+' '+t('due today','আজ নির্ধারিত')));
+  const statuses=new Map(directory.map(x=>[x.id,x.status]));
+  const registered=directory.filter(x=>x.status==='active').length;
+  const unrecorded=directory.filter(x=>!x.status).length;
+  s.append(n('p',fmt(registered)+' '+t('active children','সক্রিয় শিশু')));
+  if(unrecorded)s.append(n('p',fmt(unrecorded)+' '+t('profiles with no recorded status','অবস্থা লেখা নেই এমন প্রোফাইল')));
+  s.append(button(t('Add new child','নতুন শিশু যোগ করুন'),()=>navigate('register')));
+  const recents=[...snapshot.assessments].sort((a,b)=>b.assessmentDate.localeCompare(a.assessmentDate)||a.id.localeCompare(b.id)).slice(0,12);
+  s.append(n('h3',t('Recent assessments','সাম্প্রতিক মূল্যায়ন')));
+  if(recents.length)s.append(table([t('Child ID','শিশুর আইডি'),t('Last visit','সর্বশেষ মূল্যায়ন'),t('Profile status','প্রোফাইলের অবস্থা')],
+   recents.map(x=>[button(localCode(x.childId),()=>choose(x.childId,'analysis',x.id)),x.assessmentDate,statusLabels[statuses.get(x.childId)]??'—'])));
+  else s.append(n('p',t('No finalized visits yet.','এখনও চূড়ান্ত মূল্যায়ন নেই।')));
+  const draftList=n('div',t('Checking saved visit drafts…','সেভ করা খসড়া খোঁজা হচ্ছে…'));
+  const candidates=snapshot.children.map(c=>c.id);
+  s.append(n('h3',t('Saved visit drafts','সেভ করা মূল্যায়নের খসড়া')),draftList);
+  queueMicrotask(async()=>{
+   const found=[];let unavailable=0;
+   for(let i=0;active&&draftList.isConnected&&i<candidates.length;i+=20){
+    const rows=await Promise.allSettled(candidates.slice(i,i+20).map(id=>db.readVisitDraft(id)));
+    for(const row of rows)if(row.status==='fulfilled'){if(row.value)found.push({childId:row.value.childId,savedOn:row.value.savedOn});}else unavailable++;
+   }
+   if(!active||!draftList.isConnected)return;
+   found.sort((a,b)=>b.savedOn.localeCompare(a.savedOn)||a.childId.localeCompare(b.childId));
+   draftList.replaceChildren(n('p',fmt(found.length)+' '+t('saved drafts; showing up to 12','সেভ করা খসড়া; সর্বোচ্চ ১২টি দেখানো হচ্ছে')));
+   if(unavailable)draftList.append(n('p',t('Some drafts could not be checked.','কিছু খসড়া যাচাই করা যায়নি।')));
+   if(found.length)draftList.append(table([t('Child ID','শিশুর আইডি'),t('Saved on','সেভ করার তারিখ')],found.slice(0,12).map(x=>[
+    button(t('Resume draft: ','খসড়া চালিয়ে যান: ')+localCode(x.childId),()=>choose(x.childId,'visit')),x.savedOn])));
+  });
   s.append(button(t('Find or register a child','শিশু খুঁজুন বা নিবন্ধন করুন'),()=>navigate('registry')),
    button(t('See follow-up queue','ফলোআপ তালিকা দেখুন'),()=>navigate('follow')));
   if(child()){
    s.append(button(draft?t('Resume saved visit draft','সেভ করা খসড়া চালিয়ে যান'):latest()?t('Start a subsequent visit','পরবর্তী মূল্যায়ন শুরু করুন'):t('Start first visit','প্রথম মূল্যায়ন শুরু করুন'),()=>navigate('visit')));
+   if(embeddedInWorkspace&&latest())s.append(button(names.analysis,()=>navigate('analysis')),button(names.growth,()=>navigate('growth')),button(names.counselling,()=>navigate('counselling')));
    if(latest())s.append(button(t('Open feeding and health','খাওয়ানো ও স্বাস্থ্যের অংশ খুলুন'),()=>openExternal('feeding')));
   }
   return s;
@@ -161,6 +197,28 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
   displayName:d.get('displayName')||null,birthWeightKg:val(d,'birthWeightKg'),gestationalWeeks:val(d,'gestationalWeeks'),prematurity:d.get('prematurity'),
   caregiverId:d.get('caregiverId')||null,feedingHistory:d.get('feedingHistory'),allergenStatus:d.get('allergenStatus'),allergens:d.getAll('allergens'),status:d.get('status')
  };}
+ function registerNew(){
+  const s=block(t('Add new child','নতুন শিশু যোগ করুন'),
+   n('p',t('Save a separate local profile and go straight to the first assessment. Name and birth date may be left blank if unknown.','আলাদা স্থানীয় প্রোফাইল সেভ করে সরাসরি প্রথম মূল্যায়নে যান। জানা না থাকলে নাম ও জন্মতারিখ ফাঁকা রাখুন।')));
+  const f=formButtons(makeForm(async d=>{
+   const sex=d.get('sex'),dateOfBirth=d.get('dateOfBirth')||null,displayName=d.get('displayName')||null;
+   if(!Object.hasOwn(sexLabels,sex))return;
+   const matches=childCareDuplicateWarnings(await db.listCareProfiles(),{name:displayName,sex,dateOfBirth});
+   if(matches.length&&!globalThis.confirm(t('Possible duplicate found. Only continue for a different child. No records will be merged.','সম্ভাব্য একই শিশুর রেকর্ড আছে। আলাদা শিশু হলে এগোন। কোনো রেকর্ড একত্র হবে না।')))return;
+   const saved=await db.registerCareChild({sex,dateOfBirth},{displayName,status:'active'},snapshot.revision,{consent:d.get('consent')==='on'});
+   await load(saved.createdId);page='visit';draw();
+   say(t('Local profile saved. Start this child’s first visit below.','স্থানীয় প্রোফাইল সেভ হয়েছে। নিচে এই শিশুর প্রথম মূল্যায়ন শুরু করুন।'));
+   await onRegistryChanged?.();
+  }));
+  f.addEventListener('input',()=>{dirty=true;});
+  f.append(grp(label(t('Optional local name','ঐচ্ছিক স্থানীয় নাম'),input('displayName','text',null,{maxlength:80,autocomplete:'off'})),
+   label(t('Sex for growth reference','বৃদ্ধি রেফারেন্সের জন্য লিঙ্গ'),select('sex',[['',t('Select','বাছুন')],...Object.entries(sexLabels)],'')),
+   label(labels.dateOfBirth,input('dateOfBirth','date',null,{max:date()}))),
+   label(t('I have permission to keep these details on this private browser','এই ব্যক্তিগত ব্রাউজারে তথ্য রাখার প্রয়োজনীয় অনুমতি আছে'),input('consent','checkbox',null,{required:''})),
+   submit(t('Save profile and start first visit','প্রোফাইল সেভ করে প্রথম মূল্যায়ন শুরু করুন')));
+  f.elements.sex.required=true;
+  s.append(f);return s;
+ }
  function registry(){
   const s=block(names.registry,directoryFilters());
   const detail=n('details',null,{class:'cn-box'});detail.append(n('summary',t('Register a different child','অন্য শিশু নিবন্ধন করুন')));
@@ -173,7 +231,7 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
   }));
   f.append(grp(label(t('Sex for growth reference','বৃদ্ধি রেফারেন্সের জন্য লিঙ্গ'),select('sex',Object.entries(sexLabels))),label(labels.dateOfBirth,input('dateOfBirth','date',null,{max:date()}))));
   profileFields(f);f.append(submit(t('Register separate local child','আলাদা স্থানীয় শিশু নিবন্ধন করুন')));detail.append(f);s.append(detail);
-  const c=child();if(!c)return s;
+  const c=child();f.addEventListener('input',()=>{dirty=true;});if(!c)return s;
   s.append(n('h3',t('Selected local profile','বাছা স্থানীয় প্রোফাইল')));
   s.append(table([t('Field','তথ্য'),t('Value','মান')],[['ID',c.id],[labels.dateOfBirth,c.dateOfBirth],[t('Sex for growth reference','বৃদ্ধি রেফারেন্সের জন্য লিঙ্গ'),sexLabels[c.sex]],
    [t('Registration date, if recorded','নথিভুক্ত থাকলে নিবন্ধনের তারিখ'),profile?.registeredOn],[t('Saved visit count','সেভ করা মূল্যায়নের সংখ্যা'),history().length],
@@ -186,7 +244,7 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
    profile=await db.saveCareProfile(childId,meta,profile?.revision??0,{consent:d.get('consent')==='on'});directory=await db.listCareProfiles();dirty=false;say(t('Profile saved; prior versions retained.','প্রোফাইল সেভ হয়েছে; আগের সংস্করণ রাখা হয়েছে।'));draw();
   }));
   profileFields(ef,profile?.profile);ef.append(submit(t('Save local profile revision','স্থানীয় প্রোফাইল সংস্করণ সেভ করুন')));edit.append(ef);s.append(edit);
-  ef.addEventListener('input',()=>{dirty=true;});f.addEventListener('input',()=>{dirty=true;});
+  ef.addEventListener('input',()=>{dirty=true;});
   if(profile?.history?.length){
    const prior=n('details');prior.append(n('summary',t('Profile revision history (no names displayed)','প্রোফাইল সংস্করণের ইতিহাস (নাম দেখানো হয় না)')));
    prior.append(table([t('Revision','সংস্করণ'),t('Changed on','পরিবর্তনের তারিখ'),t('Prior status','আগের অবস্থা')],profile.history.map(x=>[x.revision,x.changedOn,statusLabels[x.profile.status]])));s.append(prior);
@@ -214,7 +272,7 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
  function assessmentReady(){
   const d=draftData??firstVisit();
   const a=childAge(d);
-  return d.assessmentDate&&!a.status.startsWith('invalid-')&&a.status!=='outside-child-range';
+  return d.assessmentDate&&(d.documentedAgeDays===null||['documented','estimated'].includes(d.documentedAgeSource))&&!a.status.startsWith('invalid-')&&a.status!=='outside-child-range';
  }
  async function saveDraft(f,explicit=true){
   snapshotDraft(f);
@@ -252,7 +310,7 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
    f.append(grp(label(t('Assessment date','মূল্যায়নের তারিখ'),input('assessmentDate','date',d.assessmentDate,{required:'',max:date(),min:c.dateOfBirth}))));
    if(c.dateOfBirth)f.append(n('p',labels.dateOfBirth+': '+c.dateOfBirth));
    else f.append(grp(label(t('Age in days, only if documented or explicitly estimated','শুধু নথিভুক্ত বা স্পষ্টভাবে অনুমান করা বয়স (দিন)'),input('documentedAgeDays','number',d.documentedAgeDays,{min:0,max:7000,step:1})),
-     label(t('Age source','বয়সের উৎস'),select('documentedAgeSource',[['documented',t('Documented','নথিভুক্ত')],['estimated',t('Estimated','আনুমানিক')]],d.documentedAgeSource))));
+     label(t('Age source','বয়সের উৎস'),select('documentedAgeSource',[['',t('Select if entering age','বয়স দিলে উৎস বাছুন')],['documented',t('Documented','নথিভুক্ত')],['estimated',t('Estimated','আনুমানিক')]],d.documentedAgeSource))));
   }else if(step===1){
    f.append(grp(label(labels.weightKg,input('weightKg','number',d.weightKg,{min:.01,max:500,step:.01})),
     label(labels.heightCm,input('heightCm','number',d.heightCm,{min:.1,max:300,step:.1})),
@@ -267,7 +325,11 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
   }else{
    f.append(table([t('Observation','পর্যবেক্ষণ'),t('Value','মান')],[[t('Date','তারিখ'),d.assessmentDate],...['weightKg','heightCm','muacMm','birthWeightKg'].map(k=>[labels[k],d[k]]),
      ...['oedema','breastFeeding','complementaryFeeding'].map(k=>[labels[k],known(d[k])]),...ctxKeys.map(k=>[labels[k],known(d.context?.[k])])]));
-   f.append(n('p',screeningTip));
+   let current=null;
+   try{if(typeof getAnthro==='function')current=captureCareGrowth(getAnthro(validateChildAssessment({...d,id:draft?.id??c.id,childId:c.id,revision:1},c)));}catch{}
+   f.append(n('h3',t('Screening preview, not yet saved','প্রাথমিক মূল্যায়ন, এখনও সেভ হয়নি')),
+    table([t('Indicator','সূচক'),t('Z-score','জেড-স্কোর')],[['haz','HAZ / LAZ'],['waz','WAZ'],['wflz','WHZ / WLZ'],['baz','BAZ']].map(([key,name])=>[name,current?.scores[key]?.z])),
+    n('p',screeningTip));
   }
   const controls=n('div',null,{class:'cn-actions'});
   if(step)controls.append(button(t('Back','পেছনে'),()=>{snapshotDraft(f);step--;draw();}));
@@ -381,6 +443,7 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
    if(!data.length){out.append(n('p',t('No matching follow-up records.','মিলছে এমন ফলোআপ নেই।')));return;}
    out.append(table([t('Child ID','শিশুর আইডি'),t('Referral date','রেফারালের তারিখ'),t('Follow-up date','ফলোআপ তারিখ'),t('Follow-up status','ফলোআপের অবস্থা'),t('Recorded attendance','নথিভুক্ত উপস্থিতি'),t('Linked reassessment date','সংযুক্ত পুনর্মূল্যায়নের তারিখ')],
     data.map(r=>[button(localCode(r.childId),async()=>{
+     if(!canLeave())return;
      if(typeof onOpenChild==='function')onOpenChild({childId:r.childId,assessmentId:r.assessmentId,section:'referrals'});
      else await choose(r.childId,'analysis');
     }),r.referralDate,r.followUpDate,states[r.status],attendance[r.attendance]??'—',r.linkedReassessmentDate])));
@@ -413,5 +476,5 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
    db=connection;await load();started=true;draw();
   }catch{if(active)pane.replaceChildren(n('p',t('The local care workspace could not be opened. No data was written.','স্থানীয় সেবা কর্মক্ষেত্র খোলা যায়নি। কোনো তথ্য লেখা হয়নি।')));}
  })();
- return {canLeave,hasUnsaved:()=>dirty,dispose,childId:()=>started?childId:null};
+ return {canLeave,hasUnsaved:()=>dirty,dispose,openNewChild:()=>{if(started)navigate('register');},childId:()=>started?childId:null};
 }
