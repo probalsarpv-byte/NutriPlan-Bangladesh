@@ -7,12 +7,13 @@ const block={id:'block-a',start:'2026-12-21',end:'',meals:[
  {id:'meal-c',meal:'dinner',dishes:[{...dish('dish-4'),share:100}]},
  {id:'meal-d',meal:'afternoon_snack',dishes:[{...dish('dish-5'),share:100}]}
 ]};
-const editor=renderBatchProgramEditor({blocks:[block],recipes:[{id:'fk',name:'Save <food> & test'}],slots:['breakfast','lunch','dinner','afternoon_snack'].map(id=>({id,share:25})),language:'en'});
-assert.equal(editor.match(/data-bp-field="recipeId"/g).length,5);
-assert.ok(editor.includes('data-bp-block="block-a" data-bp-meal="meal-a" data-bp-dish="dish-2" data-bp-field="recipeId"'));
+const editor=renderBatchProgramEditor({blocks:[block],recipes:[{id:'fk',name:'Save <food> & test'}],slots:['breakfast','lunch','dinner','afternoon_snack'].map(id=>({id,share:25})),language:'en',openBlocks:new Set(['block-a']),openPickers:new Set(['meal-a'])});
+assert.equal(editor.match(/data-bp-action="toggle-recipe"/g).length,1);
+assert.ok(editor.includes('data-bp-block="block-a" data-bp-meal="meal-a" data-bp-action="toggle-recipe"'));
 assert.ok(editor.includes('Save &lt;food&gt; &amp; test')&&!editor.includes('<food>'));
 assert.ok(editor.includes('<details><summary>Repeat this menu on more dates (optional)'));
 assert.ok(editor.includes('data-bp-action="add-block"'));
+assert.ok(!renderBatchProgramEditor({blocks:[block]}).includes('data-bp-field="start"'));
 assert.ok(editor.includes('Total energy shares for this meal: 100%'));
 assert.ok(renderBatchProgramEditor().includes('পদ যোগ করতে'));
 const dates=Array.from({length:8},(_,i)=>'2026-12-'+String(21+i));
@@ -24,6 +25,7 @@ rows[0].nutrition=[
  {groupIndex:1,group:'Children <cohort>',count:2,key:'iron_mg',label:'Iron',unit:'mg',amount:null,knownSubtotal:1,dailyReference:null,dailyProgress:{percent:null,remaining:null}},
 ];
 rows[0].blockedEvents=[{date:dates[0],meal:'dinner',recipeName:'Dish & invalid',error:'Unknown cooked energy'}];
+rows[0].events.push(...rows[0].blockedEvents);
 rows[0].partialMeals=['dinner'];
 const input={days:rows,shopping:[{code:'BD01',name:'Rice',quantity:null,knownSubtotal:1200,unknownCount:1,dates:{[dates[0]]:{quantity:0,used:false},[dates[1]]:{quantity:122.5,used:true},[dates[7]]:{quantity:null,knownSubtotal:1200,unknownCount:1}}}]};
 const report=renderBatchProgramReport(input,{language:'en'});
@@ -35,7 +37,7 @@ assert.ok(!report.includes('purchaseState')&&!report.includes('Gross purchase'))
 assert.ok(report.includes('Safe &lt;dish&gt;')&&report.includes('0.408'));
 assert.ok(report.includes('Children &lt;cohort&gt;')&&report.includes('Known subtotal: 1 mg'));
 assert.ok(report.includes('40–50%')&&report.includes('4–6 g'));
-assert.ok(report.includes('Meal incomplete: Dinner')&&report.includes('Unknown cooked energy'));
+assert.ok(report.includes('Unknown cooked energy')&&!report.includes('What still needs attention'));
 assert.ok(report.includes('only the planned meals')&&report.includes('Nutrition across dates'));
 const next=renderBatchProgramReport(input,{language:'en',shoppingPage:1,nutritionDate:dates[7]});
 const nextTable=next.match(/class="bp-shopping-table">([\s\S]*?)<\/table>/)[1];
