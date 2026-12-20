@@ -125,3 +125,9 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 
 ## 0.9.7 — Unified workflow audit and corrections
 - Atomic dish energy-share editing; synchronized archive restore; pending population sync and cross-tab guards; protected provisional plan refresh; correct ledger restore context; new programme retains population and schedule. Existing data files unchanged. See PHASE-09.7-AUDIT.md for evidence and release blockers.
+
+## v0.9.8 — Offline release, data integrity and calendar corrections
+- Rebuilt the offline asset manifest from exact repository bytes. Four published CSV files had LF line endings while v0.9.7 expected CRLF checksums, preventing offline installation. Added a repeatable manifest refresh/check and fixed CSV line endings in Git.
+- Food database writes now compare the saved state in the same IndexedDB transaction as the write. A stale tab cannot overwrite newer data; file replacement and its rollback copy commit together. CSV and JSON import reject stale file selections.
+- Calendar and Population Planner agree that partial coverage requires at least two meals. Date inputs use a locale-independent Dhaka date; calendar selection stays in sync with its visible date input; applying the NDG reference checkbox recalculates instead of leaving stale reports.
+- The update control explains how to close/reopen the app without unnecessarily reloading the old app. No nutrient values, reference data, local storage keys or saved data formats were changed.

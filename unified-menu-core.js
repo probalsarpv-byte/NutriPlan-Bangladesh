@@ -17,7 +17,7 @@ export function validateProgramme(guide,p,{draft=false}={}){
  if(!['single','three','five','reference','custom'].includes(p.distribution))throw Error('Invalid distribution');
  if(!Array.isArray(p.slots)||!p.slots.length||p.slots.length>6)throw Error('Choose 1–6 meal slots');
  const slots=new Set();let coverage=0;for(const s of p.slots){if(!Object.hasOwn(MEALS,s.id)||slots.has(s.id)||!finite(s.share,.001,100))throw Error('Invalid or duplicate meal slot');slots.add(s.id);coverage+=s.share;}
- if(!draft&&(coverage>100+1e-7||p.coverageMode==='full'&&!close(coverage,100)||p.coverageMode==='single'&&p.slots.length!==1||p.coverageMode==='partial'&&coverage>=100-1e-7))throw Error('Meal coverage must match programme mode (full day = 100%; partial < 100%)');
+ if(!draft&&(coverage>100+1e-7||p.coverageMode==='full'&&!close(coverage,100)||p.coverageMode==='single'&&p.slots.length!==1||p.coverageMode==='partial'&&(p.slots.length<2||coverage>=100-1e-7)))throw Error('Meal coverage must match programme mode (full day = 100%; partial = 2–6 meals below 100%; single = one meal)');
  if(p.distribution==='reference'&&((!draft&&!p.referenceAccepted)||p.slots.length!==3||p.slots.some((s,i)=>s.id!==PRESETS.reference[i][0]||!close(s.share,PRESETS.reference[i][1]))))throw Error('Confirm NDG sample-menu applicability; do not alter reference shares (use Custom)');
  if(!Array.isArray(p.groups)||p.groups.length>30||(!draft&&p.groups.length<1))throw Error('Select 1–30 population groups');
  const ids=new Set();for(const g of p.groups){if(!id(g.id)||ids.has(g.id))throw Error('Invalid or duplicate group ID');ids.add(g.id);}

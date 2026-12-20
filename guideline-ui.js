@@ -1,3 +1,4 @@
+import {dhakaDateISO} from './completion-core.js';
 import {programmeRequirements,validateSchedule,scheduleFromLegacy,PLANNING_PRESETS} from './programme-requirements-core.js';
 import {MEALS,ALL_WEEKDAYS} from './unified-menu-core.js';
 import {AGE_CATEGORIES,maternalApplicable,menarcheApplicable,menopauseApplicable} from './energy-core.js';
@@ -32,7 +33,7 @@ function updateBranch(el){const get=k=>el.querySelector(`[data-g="${k}"]`),show=
 function parseNum(v){return String(v).trim()===''?NaN:Number(v);}
 function groupFrom(o){return validateGroup({label:o.label,minAge:parseNum(o.minAge),maxAge:parseNum(o.maxAge),sex:o.sex,count:parseNum(o.count),stage:o.stage,iron:o.iron,zinc:o.zinc,menarche:o.menarche,energy:o.energy===null||String(o.energy).trim()===''?null:parseNum(o.energy),energySource:o.energySource??'',energyMode:o.energyMode||(o.energy==null||String(o.energy).trim()===''?'auto':'custom'),menopause:o.menopause||'unknown',energyAverageAccepted:o.energyAverageAccepted===true||o.energyAverageAccepted==='true'});}
 function readGroups(){const gs=[...$('popGroups').querySelectorAll('.pop-group')].map(el=>groupFrom(Object.fromEntries([...el.querySelectorAll('[data-g]')].map(i=>[i.dataset.g,i.value]))));if(!gs.length||gs.length>200)throw Error('Enter 1–200 groups.');return gs;}
-const today=()=>new Date(Date.now()+6*3600000).toISOString().slice(0,10);
+const today=dhakaDateISO;
 let slots=PLANNING_PRESETS.three.map(([id,share])=>({id,share}));
 function readSchedule(){const preset=$('popPreset').value;return {name:$('popMeal').value.trim(),start:$('popStart').value,days:parseNum($('popDays').value),coverageMode:$('popMode').value,distribution:preset==='four'?'custom':preset,referenceAccepted:$('popReference').checked,slots:structuredClone(slots),weekdays:[...$('popWeekdays').querySelectorAll('input:checked')].map(x=>Number(x.value)).sort()};}
 function syncSchedule(){const sum=slots.reduce((n,s)=>n+s.share,0);$('popCoverage').value=Number.isFinite(sum)?sum:'';const ref=$('popPreset').value==='reference';$('popReferenceBox').hidden=!ref;$('popAddSlot').disabled=ref||slots.length>=6||$('popMode').value==='single';$('popScheduleSummary').textContent=`${slots.length} meal slots/day · ${Number($('popDays').value)||0} calendar days · ${Number.isFinite(sum)?sum.toFixed(2):'Invalid'}% daily energy. Planning presets are editable, not universal NDG targets.`;}
