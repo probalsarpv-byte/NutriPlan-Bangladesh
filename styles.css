@@ -58,3 +58,10 @@
 .recipe-results li small{display:block;margin-top:.15rem}
 .recipe-results button:focus-visible,.recipe-search-controls button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #recipeAddStatus:empty{display:none}
+
+.population-cohort-builder{margin:1rem 0;padding:.75rem;border:1px solid var(--line);border-radius:.7rem;background:var(--soft);min-width:0}
+.population-cohort-builder>summary{cursor:pointer;padding:.45rem 0;font-weight:700}
+.population-cohort-builder [hidden]{display:none!important}
+.population-cohort-builder .pop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.population-cohort-builder label,.population-cohort-builder .muted{overflow-wrap:anywhere}
+@media(max-width:540px){.population-cohort-builder .pop-grid{grid-template-columns:minmax(0,1fr)}}
