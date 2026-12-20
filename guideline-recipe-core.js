@@ -21,23 +21,22 @@ export function prepareGuidelineRecipe(id,state,profiles,{lang='en'}={}){
  const foods=new Map(state.foods.map(f=>[f.code,f])), preparedRows=fact.rows.filter(r=>r.usage!=='discard');
  const ingredients=preparedRows.map(r=>{
   const food=foods.get(r.code),code=food?.code??'',isWater=r.code==='14_0010';
-  const cookingMethod=isWater?'as_is':fact.method==='mixed'?'mixed':'boil';
+  const cookingMethod=isWater||fact.dryBasis?'as_is':fact.method==='mixed'?'mixed':fact.method==='fry'?'fry':'boil';
   const profile=isWater?null:suggestedProfile(food,cookingMethod);
-  return {code,sourceName:lang==='bn'?r.bn:r.en,grams:r.g,basis:'edible',cookingMethod,mode:isWater?'as_is':profile?'retention':'unadjusted',profile:profile||''};
+  return {code,sourceName:lang==='bn'?r.bn:r.en,grams:r.g,basis:'edible',cookingMethod,mode:isWater||fact.dryBasis?'as_is':profile?'retention':'unadjusted',profile:profile||''};
  });
  const ingredientSumG=fact.rows.reduce((n,r)=>n+r.g,0),discardedWaterG=fact.rows.filter(x=>x.usage==='discard').reduce((n,r)=>n+r.g,0),inputG=ingredientSumG-discardedWaterG;
  const publishedURL=RECIPE_BOOK+'#page='+fact.page;
- const cookingProtocol={method:fact.method,liquid:fact.method==='mixed'?'unknown':'kept',setup:'Guideline booklet reference; recipe-table edible gram model.'};
- const data={id:fact.id,sourceURL:publishedURL,referenceCookedG:fact.cookedG,inputG,signature:guidelineInputSignature(ingredients,cookingProtocol)};
- const draft={name:lang==='bn'?fact.bn:fact.en,mealCategory:'any',ingredients,cookingProtocol,yieldMode:'factor',yieldFactor:fact.cookedG/inputG,
-  yieldSource:'Source batch output '+fact.cookedG+' g; booklet PDF page '+fact.page+' (not a new measurement): '+publishedURL,
+ const cookingProtocol=fact.dryBasis?null:{method:fact.method,liquid:['mixed','fry'].includes(fact.method)?'unknown':'kept',setup:'Guideline booklet reference; recipe-table edible gram model.'};
+ const outputG=fact.cookedG??inputG;
+ const data={id:fact.id,sourceURL:publishedURL,referenceCookedG:outputG,inputG,signature:guidelineInputSignature(ingredients,cookingProtocol)};
+ const draft={name:lang==='bn'?fact.bn:fact.en,mealCategory:'any',ingredients,cookingProtocol,yieldMode:'factor',yieldFactor:outputG/inputG,
+  yieldSource:(fact.dryBasis?'Illustrative dry input basis; no cooked yield: ':fact.issue?'Reported output for an inconsistent source formulation: ':'Source batch output '+fact.cookedG+' g: ')+publishedURL,
   servings:fact.servings,portion:null,macroPolicy:'automatic_kept',guidelineReference:data};
  const missing=ingredients.filter(x=>!x.code).map(x=>x.sourceName);
- // Do not extrapolate from a conflicting table. Unmapped ingredient weight
- // remains in full input and source yield, while known contributions are marked partial.
- if(fact.issue)return {fact,ingredientSumG,inputG,discardedWaterG,missing,draft:null,result:null,sourceURL:publishedURL};
+ // Unmapped ingredient weight remains in full input and final mass; report known subtotal only.
  const mapped=ingredients.filter(x=>x.code);
  const knownInputG=mapped.reduce((n,x)=>n+x.grams,0);
- const result=mapped.length?analyzeRecipe(state,{...draft,ingredients:mapped,yieldFactor:fact.cookedG/knownInputG},profiles):null;
- return {fact,ingredientSumG,inputG,discardedWaterG,missing,draft,result,sourceURL:publishedURL,knownInputG};
+ const result=mapped.length?analyzeRecipe(state,{...draft,ingredients:mapped,yieldFactor:outputG/knownInputG},profiles):null;
+ return {fact,ingredientSumG,inputG,discardedWaterG,missing,draft:fact.issue||fact.dryBasis?null:draft,result,sourceURL:publishedURL,knownInputG};
 }

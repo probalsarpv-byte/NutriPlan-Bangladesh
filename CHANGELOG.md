@@ -230,3 +230,8 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 - Child guideline recipes now expose cited ingredient gram weights, mapped or suggested Bangladesh FCT food IDs, reported batch yield, and independently calculated nutrient values.
 - Open a working copy in Recipe Studio to verify oil, variety and blends. Editing the ingredient or treatment model invalidates the original yield assumption.
 - Contradictory pumpkin soup source entries remain visibly unresolved; no original publication content or recommendation is presented as clinical approval.
+
+## 0.10.4 · Complete complementary-feeding booklet catalog
+
+- Included all 11 named FAO/BBF booklet recipes in the shared picker.
+- Added calculated profiles with published batch weights when available. The English pumpkin soup table is a calculable source scenario with its documented conflict and no editor import. The dry mix uses a declared dry-input basis instead of a guessed cooked yield.

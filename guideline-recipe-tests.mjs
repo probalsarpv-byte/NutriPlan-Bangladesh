@@ -5,14 +5,14 @@ import {GUIDELINE_RECIPE_FACTS} from './guideline-recipe-data.js';
 import {prepareGuidelineRecipe,enforceGuidelineYield} from './guideline-recipe-core.js';
 const read=k=>JSON.parse(fs.readFileSync(new URL('./data/'+k+'.json',import.meta.url),'utf8'));
 const state=read('fct-2013'), profiles=read('retention-factors'), prepare=id=>prepareGuidelineRecipe(id,state,profiles);
-test('six attributed structured records; five numeric source yields and one conflicting formulation',()=>{
- assert.equal(GUIDELINE_RECIPE_FACTS.length,6);
- assert.equal(new Set(GUIDELINE_RECIPE_FACTS.map(x=>x.id)).size,6);
- const good=GUIDELINE_RECIPE_FACTS.filter(x=>!x.issue).map(x=>prepare(x.id));
- assert.equal(good.length,5);
+test('all 11 booklet entries have a numeric model without inventing a finished yield',()=>{
+ assert.equal(GUIDELINE_RECIPE_FACTS.length,11);
+ assert.equal(new Set(GUIDELINE_RECIPE_FACTS.map(x=>x.id)).size,11);
+ const good=GUIDELINE_RECIPE_FACTS.filter(x=>!x.issue&&!x.dryBasis).map(x=>prepare(x.id));
+ assert.equal(good.length,9);
  for(const x of good){
   assert.ok(x.sourceURL.endsWith('#page='+x.fact.page));
-  assert.equal(x.result.finalWeight,x.fact.cookedG);
+  assert.ok(Math.abs(x.result.finalWeight-x.fact.cookedG)<1e-8);
   assert.equal(x.draft.servings,x.fact.servings);
   assert.equal(x.draft.portion,null);
   assert.ok(x.draft.ingredients.filter(x=>x.code).every(r=>state.foods.some(f=>f.code===r.code)));
@@ -31,7 +31,7 @@ test('aqueous recipe can be analyzed; unknowns and published yield remain separa
  const x=prepare('egg-suji');
  assert.deepEqual(x.missing,[]); assert.equal(x.inputG,290);assert.equal(x.result.finalWeight,180);
  assert.equal(x.result.rows.find(r=>r.key==='energy_kcal').per100Cooked,153.33333333333334);
- assert.ok(prepare('egg-khichuri').missing.length);assert.equal(prepare('pumpkin-soup').result,null);
+ assert.ok(prepare('egg-khichuri').missing.length);assert.equal(prepare('pumpkin-soup').result.finalWeight,398);
  assert.equal(prepare('pumpkin-soup').draft,null);
 });
 test('reference yield never reused automatically when ingredients or method change',()=>{
@@ -43,4 +43,17 @@ test('reference yield never reused automatically when ingredients or method chan
  assert.equal(enforceGuidelineYield(method,method.guidelineReference).yieldFactor,null);
  const corrected={...e,yieldMode:'measured',cookedWeight:182};
  assert.equal(enforceGuidelineYield(corrected,corrected.guidelineReference).cookedWeight,182);
+});
+
+test('new entries retain documented yields, plausible mappings and visible unknowns',()=>{
+ const modeled={'pusti-gura':280,'liver-khichuri':210,'sago-potato-fritters':245,'pumpkin-coconut-halwa':95};
+ for(const [id,g] of Object.entries(modeled))assert.ok(Math.abs(prepare(id).result.finalWeight-g)<1e-8);
+ assert.deepEqual(prepare('sago-potato-fritters').missing,['Dry sago']);
+ assert.deepEqual(prepare('pusti-gura').missing,['Dehydrated carrot powder']);
+ const dry=prepare('ready-to-eat-mix');
+ assert.equal(dry.fact.cookedG,null);
+ assert.equal(dry.fact.estimatedWeights,true);
+ assert.equal(dry.result.finalWeight,120);
+ assert.equal(dry.draft,null);
+ assert.deepEqual(dry.fact.rows.map(x=>x.g),[80,20,20]);
 });

@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "version": "0.10.3",
+  "version": "0.10.4",
   "baseline": "2dd803960ad4bfc2f1d2da5f6f654e8c59e98449",
-  "workerCache": "nutriplan-v0.10.3-5fd359e07ad5",
+  "workerCache": "nutriplan-v0.10.4-27dd4823a7aa",
   "assets": {
     "USER-MANUAL.md": {
       "bytes": 39675,
@@ -120,8 +120,8 @@
       "cache": "pinned"
     },
     "child-guideline-library-ui.js": {
-      "bytes": 10553,
-      "sha256": "351f2bb813d155623d8b158e81b01e275763754ce07ac9f43523faf7ca766f48",
+      "bytes": 11192,
+      "sha256": "f452389b6b87877e133f0410a19541a1a1e59ff5e08e083f2507249a7b07c078",
       "cache": "pinned"
     },
     "child-iycf-cohort.js": {
@@ -410,13 +410,13 @@
       "cache": "pinned"
     },
     "guideline-recipe-core.js": {
-      "bytes": 3303,
-      "sha256": "ebead1bb094689bcabbff1e8f276c40ac653b3f9a104dda5a9efc3e5fb015abf",
+      "bytes": 3342,
+      "sha256": "ad57cd311040271afd5303e4c350d930941320a057ecba0926d6bc4ab2b1eddb",
       "cache": "pinned"
     },
     "guideline-recipe-data.js": {
-      "bytes": 4320,
-      "sha256": "15037eb1d92deb3baaa8ce9135da60837850e6115f6ab751909140b3f812f3da",
+      "bytes": 7726,
+      "sha256": "90e270366f9b3ae4f71c406330571d1697950443f047a39de4fd20eb707e65bf",
       "cache": "pinned"
     },
     "guideline-ui.js": {
@@ -431,7 +431,7 @@
     },
     "index.html": {
       "bytes": 123363,
-      "sha256": "3d0392b808364e6e48c8e73007ec3e87defe542eed35c6a66da4ad87803785cd",
+      "sha256": "0067dd7cdd90b27c253462eaee8360bf2cd22db7b8ae56072f6a77ea1e3301b2",
       "cache": "pinned"
     },
     "manifest.webmanifest": {
@@ -571,7 +571,7 @@
     },
     "sw.js": {
       "bytes": 12646,
-      "sha256": "973f6ce233fee33f40a04998bae74cbe88d1ae66e3f6f1da879ae996c737bede",
+      "sha256": "00e4c521e402389c746c5b04fe3df0305c36901b1ba83ba0c8f7aa675e7417bd",
       "cache": "worker"
     },
     "unified-menu-core.js": {
@@ -596,7 +596,7 @@
     },
     "version.json": {
       "bytes": 21,
-      "sha256": "2d288e57fb32f066dd23749903964d68b5c07d24cc78035c611fc60bc83e77af",
+      "sha256": "666259911f8c318e8c6d279eb097915ae2b067b13ea5a26ff58850228ef3c57a",
       "cache": "pinned"
     },
     "workflow-core.js": {
