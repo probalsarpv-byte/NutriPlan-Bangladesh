@@ -33,10 +33,12 @@ test('real browser: bilingual routing, isolated samples, oedema gate, offline re
   p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(!r.url().startsWith(url))external.push(r.url());});
   console.log('Browser started');
   await p.goto(url);await p.getByRole('heading',{name:'Home',exact:true}).waitFor();p.setDefaultTimeout(12000);
-  await p.locator('nav [data-view=mealPlanner]').click();await p.getByRole('heading',{name:'One recipe. Different portions.'}).waitFor();
-  await p.locator('nav [data-view=recipe]').click();assert.match(p.url(),/#recipe-studio$/);
+  await p.locator('#home [data-go=mealPlanner]').click();await p.getByRole('heading',{name:'One recipe. Different portions.'}).waitFor();
+  await p.locator('#workspaceMenuToggle').click();
+  await p.locator('#mealWorkspaceNav [data-view=recipe]').click();assert.match(p.url(),/#recipe-studio$/);
   await p.goBack();await p.locator('#mealPlanner').waitFor({state:'visible'});
-  await p.locator('nav [data-view=childNutrition]').click();assert.match(p.url(),/#child-nutrition$/);
+  await p.locator('#workspaceHome').click();
+  await p.locator('#home [data-go=childNutrition]').click();assert.match(p.url(),/#child-nutrition$/);
   const appSel=p.locator('#childNutritionApp');
   await appSel.getByRole('button',{name:'Try sample records'}).waitFor();
   await appSel.getByRole('button',{name:'Try sample records'}).click();
