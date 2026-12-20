@@ -175,3 +175,7 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 - Batch & Serving has its own sidebar link immediately below Recipe Studio, with linked Population and recipe views.
 - Exact approved Plain Khichuri uses the published cooked FCT source without a second checkbox. Explicitly confirmed kept-liquid moist cooking activates only matching macro estimates; confirmed source values take priority.
 - Distinguish missing group targets from incomplete recipe energy and link back to the selected recipe's cooking settings.
+
+## v0.9.18 — Full-day nutrient reference coverage
+- Batch & Serving reports each dish contribution versus the whole-day group reference, with percentage covered and percentage/amount remaining. No implicit nutrient quota by meal.
+- Calendar Reports combine served amounts by programme date and group, distinguish incomplete amounts from zero and show the same daily comparison.
