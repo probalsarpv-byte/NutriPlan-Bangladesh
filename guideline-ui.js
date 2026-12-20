@@ -1,7 +1,7 @@
 import {dhakaDateISO} from './completion-core.js';
 import {programmeRequirements,validateSchedule,scheduleFromLegacy,PLANNING_PRESETS} from './programme-requirements-core.js';
 import {MEALS,ALL_WEEKDAYS} from './unified-menu-core.js';
-import {AGE_CATEGORIES,energyFor,stageIncrement,menarcheApplicable,menopauseApplicable,energyReferencePreview,supportsReferencePlan,canUseReferenceGroup} from './energy-core.js';
+import {AGE_CATEGORIES,energyFor,stageIncrement,menarcheApplicable,menopauseApplicable,energyReferencePreview,supportsReferencePlan,canUseReferenceGroup,referenceAgeAnchor} from './energy-core.js';
 import {FIELDS,GROUP_KEYS,STAGES,PREGNANCY_STAGES,LACTATION_STAGES,validateGuideline,validateGroup,calculate,groupRequirements} from './guideline-core.js';
 import {parseCSV,csvText} from './core.js';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -99,9 +99,9 @@ ${field('menarche','প্রথম মাসিকের অবস্থা / F
 ${field('menopause','Menopause status (optional metadata)',select('menopause',[['unknown','Unknown / not applicable'],['pre','Premenopause'],['peri','Perimenopause'],['post','Postmenopause']],g.menopause))}
 ${field('energyMode','ক্যালোরি নির্ধারণ / Energy',select('energyMode',[['reference','ফিক্সড kcal হিসাব / Estimate fixed kcal'],['custom','জনপ্রতি দৈনিক kcal দিন / Enter kcal per person per day']],g.energyMode),true)}
 ${field('energy','একজনের দৈনিক ক্যালোরি / kcal per person per day',input('energy',g.energy,'type="number" min="0.01" max="10000" step="any"'))}
-<div data-manual-daily class="wide muted" aria-live="polite" hidden></div>
+<div data-manual-daily class="wide muted" aria-live="polite" hidden></div><p data-maternal-scope class="wide muted" hidden></p>
 ${field('energySource','উৎস বা নোট (ঐচ্ছিক) / Source or note (optional)',input('energySource',g.energySource===manualBasis?'':g.energySource,'maxlength="300" placeholder="পরিকল্পনার উৎস / Planning source"'),true)}
-<div data-energy-reference hidden class="wide energy-reference-panel"><p class="muted">বয়স, লিঙ্গ, কাজের মাত্রা ও জানা লোকসংখ্যা দিন। মিশ্র বা বয়সের রেঞ্জ হলে প্রকৃত উপদল যোগ করুন; মোট যেন দলের লোকসংখ্যার সমান হয়। ১৮+ হলে গড় ওজন দিন। মাতৃত্বের ক্ষেত্রে আগে স্বাভাবিক অবস্থার ওজন ব্যবহার করুন। PAL জানা থাকলে দিন, না হলে বাছা কাজের মাত্রাকে অনুমান হিসেবে দেখানো হবে।</p><div data-energy-rows></div><button type="button" class="secondary" data-energy-add>উপদল যোগ করুন / Add subgroup</button><p class="muted"><a href="https://www.fao.org/4/y5686e/y5686e06.htm" target="_blank" rel="noopener">FAO/WHO/UNU 2004 · বয়স ১–১৭</a> · <a href="https://www.fao.org/4/y5686e/y5686e07.htm" target="_blank" rel="noopener">FAO/WHO/UNU 2004 · বয়স ১৮+</a></p><div data-energy-reference-rows class="muted"></div><p class="muted" data-energy-details></p><p data-energy-reference-result aria-live="polite" class="muted"></p><button type="button" class="secondary" hidden data-energy-split>আলাদা পরিকল্পনার দল বানান / Split into planning groups</button><label class="energy-approval"><input type="checkbox" data-energy-approval> হিসাব ও উপদল পর্যালোচনা করেছি; পরিকল্পনায় ব্যবহার করুন / Approve for planning</label></div><div class="wide muted" data-energy-preview aria-live="polite"></div>
+<div data-energy-reference hidden class="wide energy-reference-panel"><p class="muted" data-energy-intro>কার্যকলাপ বেছে নিন। মিশ্র বয়স বা লিঙ্গের দলে প্রকৃত উপদল ব্যবহার করুন। প্রাপ্তবয়স্কদের জন্য প্রতিনিধিত্বমূলক গড় ওজন লাগে।</p><div class="actions" data-energy-band-options hidden><button type="button" class="secondary" data-energy-band="19-29">বয়স ১৯–২৯</button><button type="button" class="secondary" data-energy-band="30-50">বয়স ৩০–৫০</button></div><div data-energy-rows></div><button type="button" class="secondary" data-energy-add>উপদল যোগ করুন / Add subgroup</button><p class="muted"><a href="https://www.fao.org/4/y5686e/y5686e06.htm" target="_blank" rel="noopener">FAO/WHO/UNU 2004 · বয়স ১–১৭</a> · <a href="https://www.fao.org/4/y5686e/y5686e07.htm" target="_blank" rel="noopener">FAO/WHO/UNU 2004 · বয়স ১৮+</a></p><div class="actions"><button type="button" class="primary" data-energy-calc>ক্যালোরি হিসাব করুন / Calculate calories</button></div><div data-energy-reference-rows class="muted"></div><p class="muted" data-energy-details></p><p data-energy-reference-result tabindex="-1" aria-live="polite" class="muted"></p><button type="button" class="secondary" hidden data-energy-split>আলাদা পরিকল্পনার দল বানান / Split into planning groups</button><label class="energy-approval"><input type="checkbox" data-energy-approval> হিসাব ও উপদল পর্যালোচনা করেছি; পরিকল্পনায় ব্যবহার করুন / Approve for planning</label></div><div class="wide muted" data-energy-preview aria-live="polite"></div>
 <details class="wide"><summary>Advanced bioavailability settings</summary><div class="pop-grid">${field('iron','Iron bioavailability',select('iron',[['','Automatic reference range'],...['15','12','10','5'].map(x=>[x,x+'%'])],g.iron))}${field('zinc','Zinc bioavailability',select('zinc',[['','Automatic reference range'],['high','High'],['moderate','Moderate'],['low','Low']],g.zinc))}</div><p class="muted">Bioavailability depends on diet, not age alone. Automatic uses guideline scenario ranges.</p></details></div>`;$('popGroups').append(div);for(const r of (Array.isArray(g.energyStrata)?g.energyStrata:[]))appendEnergyRow(div,r);const approval=div.querySelector('[data-energy-approval]');approval.checked=g.energyReferenceApproved===true;approval.dataset.approvalKey=g.energyReferenceApprovalKey||'';updateBranch(div);}
 
 function readEnergyRows(el){return [...el.querySelectorAll('[data-energy-row]')].map(row=>Object.fromEntries([...row.querySelectorAll('[data-energy-key]')].map(i=>[i.dataset.energyKey,i.value])));}
@@ -125,18 +125,36 @@ function appendEnergyRow(el,r={}){
  const row=document.createElement('div');row.dataset.energyRow='';row.className='energy-stratum';
  const input=(k,label,min,max,step)=>'<label><span>'+label+'</span><input data-energy-key="'+k+'" type="number" min="'+min+'" max="'+max+'" step="'+step+'" value="'+esc(r[k]??'')+'"></label>';
  const select=(k,label,choices)=>'<label><span>'+label+'</span><select data-energy-key="'+k+'">'+choices.map(([v,t])=>option(v,t,r[k]||'')).join('')+'</select></label>';
- row.innerHTML=input('age','বয়স / Age',1,120,1)+select('sex','লিঙ্গ / Sex',[['','বাছুন / Select'],['F','মেয়ে / Female'],['M','ছেলে / Male']])+input('count','জন / People',1,10000000,1)+select('activity','দৈহিক কাজ / Activity',[['','বাছুন / Select'],['light','হালকা / Light'],['moderate','মধ্যম / Moderate'],['vigorous','বেশি / Vigorous']])+input('weight','গড় ওজন kg (১৮+) / Mean weight',30,200,'any')+input('pal','PAL (১৮+, জানা থাকলে)',1.4,2.4,'any')+'<button type="button" class="secondary" data-energy-remove>বাদ দিন / Remove</button>';
+ row.innerHTML=input('age','বয়স / Age',1,120,1)+select('sex','লিঙ্গ / Sex',[['','বাছুন / Select'],['F','মেয়ে / Female'],['M','ছেলে / Male']])+input('count','জন / People',1,10000000,1)+select('activity','দৈহিক কাজ / Activity',[['','বাছুন / Select'],['light','হালকা / Light'],['moderate','মধ্যম / Moderate'],['vigorous','বেশি / Vigorous']])+input('weight','গড় ওজন kg (১৮+) / Mean weight',30,200,'any')+'<details data-energy-pal><summary>উন্নত: PAL (ঐচ্ছিক)</summary>'+input('pal','PAL (১৮+, জানা থাকলে)',1.4,2.4,'any')+'</details>'+'<button type="button" class="secondary" data-energy-remove>বাদ দিন / Remove</button>';
  target.append(row);
 }
 function updateEnergyRows(el,g){
  const body=el.querySelector('[data-energy-rows]'),approval=el.querySelector('[data-energy-approval]'),message=el.querySelector('[data-energy-reference-result]');
- if(!body.children.length)appendEnergyRow(el,{age:g.minAge===g.maxAge?g.minAge:'',sex:g.sex!=='mixed'?g.sex:'',count:g.minAge===g.maxAge&&g.sex!=='mixed'?el.querySelector('[data-g="count"]').value:''});
- const exactEntry=body.children.length===1&&g.minAge===g.maxAge&&['M','F'].includes(g.sex);
- for(const row of body.children){for(const key of ['age','sex','count']){const field=row.querySelector('[data-energy-key="'+key+'"]');field.disabled=exactEntry;if(exactEntry)field.value=key==='age'?g.minAge:key==='sex'?g.sex:el.querySelector('[data-g="count"]').value;}}
+ const anchor=referenceAgeAnchor(g),maternal=g.stage!=='base',countText=el.querySelector('[data-g="count"]').value;
+ if(!body.children.length)appendEnergyRow(el,{age:anchor??'',sex:g.sex!=='mixed'?g.sex:'',count:anchor!==null&&g.sex!=='mixed'?countText:''});
+ const exactEntry=body.children.length===1&&anchor!==null&&['M','F'].includes(g.sex);
+ const simpleMother=maternal&&exactEntry;
+ el.querySelector('[data-energy-band-options]').hidden=!(maternal&&g.minAge<30&&g.maxAge>=30);
+ el.querySelector('[data-energy-intro]').textContent=simpleMother?
+  stageNames[g.stage]+' · '+(g.minAge===g.maxAge?g.minAge:g.minAge+'–'+g.maxAge)+' বছর · নারী · '+(countText||'—')+' জন। শুধু স্বাভাবিক অবস্থার গড় ওজন এবং সাধারণ কার্যকলাপ দিন। ধাপের বাড়তি ক্যালোরি নিজে থেকেই যোগ হবে।':
+  maternal&&g.minAge<30&&g.maxAge>=30?'এই দলে FAO-এর দুইটি বয়সের সূত্র পড়ে। ১৯–২৯ বা ৩০–৫০ বাছুন, অথবা আলাদা বয়সভিত্তিক উপদল দিন।':
+  'কার্যকলাপ বেছে নিন। মিশ্র বয়স বা লিঙ্গের দলে প্রকৃত উপদল ব্যবহার করুন। প্রাপ্তবয়স্কদের জন্য প্রতিনিধিত্বমূলক গড় ওজন লাগে।';
+ for(const row of body.children){
+  for(const key of ['age','sex','count']){
+   const field=row.querySelector('[data-energy-key="'+key+'"]');
+   field.disabled=exactEntry;field.closest('label').hidden=simpleMother;
+   if(exactEntry)field.value=key==='age'?anchor:key==='sex'?g.sex:countText;
+  }
+  const weightLabel=row.querySelector('[data-energy-key="weight"]').closest('label').querySelector('span');
+  weightLabel.textContent=maternal?'মাতৃত্বের আগের স্বাভাবিক গড় ওজন (kg) / Baseline mean weight':'গড় ওজন kg (১৮+) / Mean weight';
+  row.querySelector('[data-energy-remove]').hidden=simpleMother;
+ }
+ el.querySelector('[data-energy-add]').hidden=simpleMother;
  const state={...g,count:parseNum(el.querySelector('[data-g="count"]').value),energyStrata:normalizeEnergyRows(readEnergyRows(el))};
  for(const row of body.children){
     const age=Number(row.querySelector('[data-energy-key="age"]').value),adult=age>=18;
     for(const k of ['weight','pal'])row.querySelector('[data-energy-key="'+k+'"]').closest('label').hidden=!adult;
+    row.querySelector('[data-energy-pal]').hidden=!adult;
  }
  const value=energyReferencePreview(state);
  approval.dataset.pendingKey=value.ok?value.approvalKey:'';
@@ -149,7 +167,7 @@ function updateEnergyRows(el,g){
  const split=el.querySelector('[data-energy-split]');split.hidden=!value.ok||exact;
  const rowSummary=el.querySelector('[data-energy-reference-rows]');
  const fmtCell=n=>Number.isFinite(n)?fmt(n):'—';
- rowSummary.textContent=value.ok&&Array.isArray(value.rows)?value.rows.map((r,i)=>{const s=state.energyStrata[i];return s.count+' × '+s.age+' '+s.sex+': '+fmtCell(r.kcal+(value.kcal-value.baseline))+' kcal/জন';}).join(' · '):'';
+ rowSummary.textContent=!simpleMother&&value.ok&&Array.isArray(value.rows)?value.rows.map((r,i)=>{const s=state.energyStrata[i];return s.count+' × '+s.age+' '+s.sex+': '+fmtCell(r.kcal+(value.kcal-value.baseline))+' kcal/জন';}).join(' · '):'';
  if(value.ok&&!exact)message.textContent+=' · মোট '+fmtCell(value.kcal*state.count)+' kcal/day · weighted preview only; split before sizing portions.';
  approval.closest('label').hidden=!exact;
  approval.disabled=!value.ok||!exact;
@@ -193,10 +211,14 @@ function updateBranch(el){
  if(!menarcheApplicable(g))get('menarche').value='unknown';
  if(!menopauseApplicable(g))get('menopause').value='unknown';
  show('menarche',menarcheApplicable(g));show('menopause',menopauseApplicable(g));
- const supported=supportsReferencePlan(g);
- if(!supported&&get('energyMode').value==='reference')get('energyMode').value='custom';
+ const supported=supportsReferencePlan(g),modeSelect=get('energyMode');
+ if(!supported&&modeSelect.value==='reference'){modeSelect.value='custom';el.dataset.viaUnsupported='1';}
+ if(supported&&el.dataset.viaUnsupported==='1'&&modeSelect.value==='custom'&&!get('energy').value){modeSelect.value='reference';delete el.dataset.viaUnsupported;}
  const mode=get('energyMode').value,manual=mode==='custom',refMode=mode==='reference';
  get('energyMode').querySelector('[value="reference"]').disabled=!supported;
+ const scope=el.querySelector('[data-maternal-scope]');scope.hidden=supported||!maternal;
+ scope.textContent=!supported&&maternal?(overlap?'একই ব্যক্তির গর্ভাবস্থা ও স্তন্যদান একসঙ্গে হলে দুই ধাপের বাড়তি ক্যালোরি অটো-যোগ হয় না। পর্যালোচিত জনপ্রতি দৈনিক kcal দিন।':'স্বয়ংক্রিয় হিসাবের জন্য ১৯–৫০ বছর এবং নির্দিষ্ট ত্রৈমাসিক বা স্তন্যদানের ধাপ লাগবে। অন্য ক্ষেত্রে পর্যালোচিত জনপ্রতি দৈনিক kcal দিন।'):'';
+
  el.querySelector('[data-energy-reference]').hidden=!refMode;
  if(refMode)updateEnergyRows(el,g);
  show('energy',manual);show('energySource',manual);
@@ -237,6 +259,7 @@ function populationChanged(e){
  if(el){
    delete el.dataset.initialExample;
    const key=e.target.dataset.g,category=e.target.hasAttribute('data-pop-category');
+   if(key==='energyMode'||(key==='energy'&&e.target.value))delete el.dataset.viaUnsupported;
    const profileChanged=category||['minAge','maxAge','sex','energyMode','stage','overlapPregnancy','overlapLactation'].includes(key);
    const approval=el.querySelector('[data-energy-approval]');
    if(e.target===approval)approval.dataset.approvalKey=approval.checked?(approval.dataset.pendingKey||''):'';
@@ -257,7 +280,20 @@ $('popSlots').addEventListener('input',e=>{if(e.target.dataset.popShare!==undefi
 $('popSlots').addEventListener('change',e=>{if(e.target.dataset.popSlot!==undefined){slots[Number(e.target.dataset.popSlot)].id=e.target.value;$('popPreset').value='custom';$('popReference').checked=false;syncSchedule();invalidate();}});
 $('popSlots').addEventListener('click',e=>{const b=e.target.closest('[data-pop-slot-remove]');if(b&&slots.length>1){slots.splice(Number(b.dataset.popSlotRemove),1);$('popPreset').value='custom';renderSlots();invalidate();}});
 $('popAddSlot').addEventListener('click',()=>{const id=Object.keys(MEALS).find(k=>!slots.some(s=>s.id===k));if(id&&slots.length<6&&$('popMode').value!=='single'){slots.push({id,share:10});$('popPreset').value='custom';renderSlots();invalidate();}});
-$('population').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{if(b.matches('[data-energy-add],[data-energy-remove],[data-energy-split]')){
+$('population').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{if(b.matches('[data-energy-add],[data-energy-remove],[data-energy-split],[data-energy-calc],[data-energy-band]')){
+ if(b.hasAttribute('data-energy-band')){
+   const el=b.closest('.pop-group'),key=b.dataset.energyBand;
+   if(!['19-29','30-50'].includes(key))return;
+   el.querySelector('[data-pop-category]').value=key;
+   el.querySelector('[data-pop-category]').dispatchEvent(new Event('change',{bubbles:true}));
+   return;
+ }
+ if(b.hasAttribute('data-energy-calc')){
+   const el=b.closest('.pop-group');
+   updateBranch(el);
+   el.querySelector('[data-energy-reference-result]').focus();
+   return;
+ }
  const el=b.closest('.pop-group');
  if(b.hasAttribute('data-energy-split'))splitEnergyGroups(el);
  else {if(b.hasAttribute('data-energy-add'))appendEnergyRow(el);else b.closest('[data-energy-row]').remove();

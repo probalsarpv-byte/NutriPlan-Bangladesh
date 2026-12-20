@@ -80,3 +80,21 @@ test('Bangladesh maternal increment added once to supported group baseline; no o
  assert.throws(()=>validateGroup({...ready,stage:'preg3'}),/approve/i);
  assert.deepEqual(groupRequirements(guide,{...p,energyStrata:undefined,energyMode:'custom',energy:2800,energySource:'Reviewed, all-inclusive'}).energy_kcal.range,[2800,2800]);
 });
+
+test('One adult maternal age band provides fixed energy without fictitious exact-age entry',()=>{
+ const source={age:19,sex:'F',count:10,activity:'moderate',weight:55};
+ const mother={...profile(source,'preg1'),maxAge:29};
+ const values={preg1:2492.9415,preg2:2692.9415,preg3:2882.9415,lac1:3082.9415,lac2:2867.9415};
+ for(const [stage,wanted] of Object.entries(values)){
+   const group={...mother,stage};
+   const actual=groupRequirements(guide,approve(group)).energy_kcal.range;
+   assert.ok(Math.abs(actual[0]-wanted)<1e-7,stage);
+   assert.equal(actual[0],actual[1]);
+ }
+ assert.throws(()=>validateGroup(approve({...mother,maxAge:50})),/split/i);
+ assert.equal(energyReferencePreview({...mother,stage:'lacUnknown'}).ok,false);
+ assert.equal(energyReferencePreview({...mother,stage:'overlap'}).ok,false);
+ assert.equal(energyReferencePreview({...mother,minAge:18,energyStrata:[{...source,age:18}]}).ok,false);
+ assert.equal(energyReferencePreview({...mother,energyStrata:[{...source,weight:null}]}).ok,false);
+ assert.throws(()=>validateGroup({...approve(mother),stage:'preg2'}),/approve/i);
+});

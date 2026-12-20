@@ -34,7 +34,11 @@ export function energyReferencePreview(g){
  return {...raw,kcal,total:kcal*g.count,baseline:raw.kcal,pages:inc?[inc.page]:[],notes,approvalKey};
 }
 
-export const canUseReferenceGroup=g=>g.energyStrata?.length===1&&g.minAge===g.maxAge&&g.sex===g.energyStrata[0].sex&&g.minAge===g.energyStrata[0].age;
+// An adult maternal age band can share a row only when the whole band
+// uses the same FAO BMR equation. This is not a representative exact age.
+export const referenceAgeAnchor=g=>g.minAge===g.maxAge?g.minAge:
+ maternalReferenceSupported(g)&&(g.maxAge<30||g.minAge>=30)?g.minAge:null;
+export const canUseReferenceGroup=g=>g.energyStrata?.length===1&&g.sex===g.energyStrata[0].sex&&referenceAgeAnchor(g)===g.energyStrata[0].age;
 export function energyFor(g,age,sex){
  const mode=g.energyMode??(g.energy==null?'auto':'custom');
  if(mode==='reference'){
@@ -54,7 +58,7 @@ export function energyFor(g,age,sex){
  const sample=ENERGY_REFERENCES.find(x=>x.kind==='sample_menu'&&age>=x.minAge&&age<=x.maxAge);
  return {range:null,pages:sample?[sample.page]:[],notes:[sample?`Sample menu ${sample.kcal} kcal/day is not an energy requirement; custom approved total needed`:'No direct age/sex energy reference; custom approved total needed']};
 }
-export const AGE_CATEGORIES=[['1-3',1,3],['4-6',4,6],['7-9',7,9],['10',10,10],['11-14',11,14],['15-17',15,17],['18',18,18],['19-50',19,50],['51-59',51,59],['60-64',60,64],['65',65,65],['66+',66,120]];
+export const AGE_CATEGORIES=[['1-3',1,3],['4-6',4,6],['7-9',7,9],['10',10,10],['11-14',11,14],['15-17',15,17],['18',18,18],['19-29',19,29],['30-50',30,50],['51-59',51,59],['60-64',60,64],['65',65,65],['66+',66,120]];
 export const maternalApplicable=g=>g.sex==='F'&&g.minAge>=19&&g.maxAge<=50;
 export const menarcheApplicable=g=>g.sex==='F'&&g.stage==='base'&&g.minAge>=10&&g.maxAge<=19;
 export const menopauseApplicable=g=>g.sex==='F'&&g.minAge>=19&&g.stage==='base';

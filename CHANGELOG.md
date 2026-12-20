@@ -162,3 +162,6 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 
 ## v0.9.14 — Per-person population energy input
 - Two choices: fixed calculation or manual kcal per person per day. The preview multiplies by headcount. Older records keep their original calculation history; exact accepted targets reopen with the same daily amount.
+
+## v0.9.15 — Pregnancy and lactation fixed calories
+- Use the selected maternity stage, female reference and a supported age band directly in the estimator. Shared-FAO-equation age bands no longer require fake exact age or count entry. Enter actual representative baseline weight and habitual activity, then use the explicit Calculate calories control. Overlap/unknown stages remain manual review only.
