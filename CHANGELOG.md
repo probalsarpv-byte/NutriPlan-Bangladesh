@@ -137,3 +137,9 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 - Adds searchable Bengali, English, Roman Bangla and Food ID entry, feedback, a clear action, and touch-friendly row buttons.
 - Keeps measured household weights tied to the selected Food ID; adding a different food uses the usual editable starting weight without consuming the pending measure.
 - No change to nutrient data, recipe calculations or saved recipe format.
+
+## v0.9.10 — Life-stage population planning
+- Add separate aggregate adolescent, pregnancy, lactation, and same-person overlap cohorts; preserve source bands and count each person once.
+- Use a documented baseline with National Dietary Guidelines for Bangladesh 2025 stage increments, or use a documented final energy target without any increment.
+- Menarche-specific iron applies only to the source age split (11–14). Maternal iron conflicts and simultaneous-stage references remain unresolved, not zero.
+- Population requirements follow the existing Calendar, procurement and production workflows. Cohort changes invalidate stale outputs and cannot silently reuse manual portions.
