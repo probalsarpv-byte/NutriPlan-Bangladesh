@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "version": "0.10.2",
-  "baseline": "4aab776e7fc169dae9ebc3345a5bdb23810802e4",
-  "workerCache": "nutriplan-v0.10.2-7afed5a999e5",
+  "version": "0.10.3",
+  "baseline": "2dd803960ad4bfc2f1d2da5f6f654e8c59e98449",
+  "workerCache": "nutriplan-v0.10.3-5fd359e07ad5",
   "assets": {
     "USER-MANUAL.md": {
       "bytes": 39675,
@@ -120,8 +120,8 @@
       "cache": "pinned"
     },
     "child-guideline-library-ui.js": {
-      "bytes": 2032,
-      "sha256": "b1136e747b907ce9dbf71db7316a6c0e0a1070889bea887508e2556fb33e6256",
+      "bytes": 10553,
+      "sha256": "351f2bb813d155623d8b158e81b01e275763754ce07ac9f43523faf7ca766f48",
       "cache": "pinned"
     },
     "child-iycf-cohort.js": {
@@ -409,6 +409,16 @@
       "sha256": "b0338046ed40f5e7495567d8686c442a408d7eafac13153bb41dbdc501e4945e",
       "cache": "pinned"
     },
+    "guideline-recipe-core.js": {
+      "bytes": 3303,
+      "sha256": "ebead1bb094689bcabbff1e8f276c40ac653b3f9a104dda5a9efc3e5fb015abf",
+      "cache": "pinned"
+    },
+    "guideline-recipe-data.js": {
+      "bytes": 4320,
+      "sha256": "15037eb1d92deb3baaa8ce9135da60837850e6115f6ab751909140b3f812f3da",
+      "cache": "pinned"
+    },
     "guideline-ui.js": {
       "bytes": 47584,
       "sha256": "5cafec66af9ecd653542b6e98d893b43b886574966c26b39cc4d50c4b52fccde",
@@ -421,7 +431,7 @@
     },
     "index.html": {
       "bytes": 123363,
-      "sha256": "c700dcea5b19549bdc925b3061403df174960368d964629831d72084a6ddb2c2",
+      "sha256": "3d0392b808364e6e48c8e73007ec3e87defe542eed35c6a66da4ad87803785cd",
       "cache": "pinned"
     },
     "manifest.webmanifest": {
@@ -540,8 +550,8 @@
       "cache": "pinned"
     },
     "recipe-ui.js": {
-      "bytes": 61008,
-      "sha256": "c9662614dc273e31c3bbe6649b457c24d3bad5c889888cb4776ab48713df8099",
+      "bytes": 62142,
+      "sha256": "89544f35c027b6527a815d7335777cd82ffc4299a3aa7f84f0aacf9236c8206e",
       "cache": "pinned"
     },
     "smart-recipe-core.js": {
@@ -560,8 +570,8 @@
       "cache": "pinned"
     },
     "sw.js": {
-      "bytes": 12458,
-      "sha256": "d1d1c3079058d7558fb7bb662cb6eab294ea299a67b6fc992c18de9d869640bb",
+      "bytes": 12646,
+      "sha256": "973f6ce233fee33f40a04998bae74cbe88d1ae66e3f6f1da879ae996c737bede",
       "cache": "worker"
     },
     "unified-menu-core.js": {
@@ -586,7 +596,7 @@
     },
     "version.json": {
       "bytes": 21,
-      "sha256": "6eab6f85ba06e81c4e0fb3f006714be9dd5303cd1a2adab9425b16a17c289144",
+      "sha256": "2d288e57fb32f066dd23749903964d68b5c07d24cc78035c611fc60bc83e77af",
       "cache": "pinned"
     },
     "workflow-core.js": {
