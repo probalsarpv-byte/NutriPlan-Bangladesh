@@ -148,3 +148,9 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 - In Recipe Studio, load the saved population and select a planned meal. Scale the fixed recipe once for all groups, with per-group energy or documented gram portions.
 - Separate cooked serving, kitchen input, purchase-weight and actual-cooked reconciliation; CSV includes the distinct quantities. The recipe and population are never changed by the preview.
 - Compare a saved alternative without replacing the original. Separate unallocated or unavailable nutrient comparisons from demonstrated shortfalls, and do not reuse multi-meal targets as a single-meal allocation.
+
+## v0.9.12 — Source-based cooked yield and nutrition
+- Adds a guided cooking profile, water entry, source-matched retention and a live raw/cooked nutrient preview. Exact FCT yield references remain narrow; no generic mixed-recipe factor.
+- Save a one-time same-kitchen cooked-weight observation for the same recipe proportions, food/method and setup. A changed basis invalidates the estimate; measured weight remains optional.
+- Interlinks with fixed Population batch sizing and the existing Calendar engine. An unresolved yield allows only eligible energy-based ingredient estimates; gram portions and cooked weight stay unresolved.
+- Preserves original recipes, food data, and NDG references. No blanket replacement of missing retention factors or unmeasured nutrient content.
