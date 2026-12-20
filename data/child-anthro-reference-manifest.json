@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "accessed": "2026-12-20",
+  "dataAttribution": "World Health Organization. WHO Child Growth Standards (2006), MGRS sites: Brazil, Ghana, India, Norway, Oman and USA; WHO Growth Reference (2007), NCHS/WHO reference reconstructed with supplementary WHO growth standards data. Numeric data redistributed transparently as unchanged files from the pin-listed upstream packages for public health use; no WHO endorsement.",
+  "distributionNotice": "This directory contains byte-identical data files from GPL-3.0 upstream distributions; preserve the upstream link, attribution and included GPL license. Do not sublicense the reference tables under the application's MIT code license. Review deployment against WHO dataset terms and local use requirements.",
+  "whoDataTermsUrl": "https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions",
+  "licensePath": "data/who-child-growth/LICENSE-GPL-3.0.txt",
+  "files": [
+    {
+      "path": "data/who-child-growth/lenanthro.txt",
+      "sha256": "709f7a11881451daf7820f022d363d5bdb93746b5361d6bd9218af6ff838e0c2",
+      "dataRows": 3654,
+      "referenceId": "who-2006",
+      "upstreamCommit": "80c8db44575425463423ed07bddfd79a3a3301b9",
+      "upstreamPackage": "anthro 1.1.0",
+      "sourceUrl": "https://github.com/WorldHealthOrganization/anthro/blob/80c8db44575425463423ed07bddfd79a3a3301b9/data-raw/growthstandards/lenanthro.txt",
+      "indicator": "LAZ/HAZ",
+      "xUnit": "day",
+      "measurementUnit": "cm",
+      "displayDomain": [
+        0,
+        1826
+      ],
+      "license": "GPL-3.0 upstream distribution; preserve attribution and exact source data; not covered by repository MIT code license.",
+      "note": "Exact official byte-pinned source table."
+    },
+    {
+      "path": "data/who-child-growth/weianthro.txt",
+      "sha256": "bc15a6a623dd1d5beaeed1497666332aa54bc4ccd15ff9658c487d79694ab77b",
+      "dataRows": 3654,
+      "referenceId": "who-2006",
+      "upstreamCommit": "80c8db44575425463423ed07bddfd79a3a3301b9",
+      "upstreamPackage": "anthro 1.1.0",
+      "sourceUrl": "https://github.com/WorldHealthOrganization/anthro/blob/80c8db44575425463423ed07bddfd79a3a3301b9/data-raw/growthstandards/weianthro.txt",
+      "indicator": "WAZ",
+      "xUnit": "day",
+      "measurementUnit": "kg",
+      "displayDomain": [
+        0,
+        1826
+      ],
+      "license": "GPL-3.0 upstream distribution; preserve attribution and exact source data; not covered by repository MIT code license.",
+      "note": "Exact official byte-pinned source table."
+    },
+    {
+      "path": "data/who-child-growth/bmianthro.txt",
+      "sha256": "78a4364e99303114fb2c458d28d64c6d10ac33832a5d5b2d437bc5cea1c93a0d",
+      "dataRows": 3654,
+      "referenceId": "who-2006",
+      "upstreamCommit": "80c8db44575425463423ed07bddfd79a3a3301b9",
+      "upstreamPackage": "anthro 1.1.0",
+      "sourceUrl": "https://github.com/WorldHealthOrganization/anthro/blob/80c8db44575425463423ed07bddfd79a3a3301b9/data-raw/growthstandards/bmianthro.txt",
+      "indicator": "BAZ",
+      "xUnit": "day",
+      "measurementUnit": "kg/m²",
+      "displayDomain": [
+        0,
+        1826
+      ],
+      "license": "GPL-3.0 upstream distribution; preserve attribution and exact source data; not covered by repository MIT code license.",
+      "note": "Exact official byte-pinned source table."
+    },
+    {
+      "path": "data/who-child-growth/wflanthro.txt",
+      "sha256": "ad470cf41b147bd2a16026e57fd17968df7bf746b9f0bf2ff85df95239643778",
+      "dataRows": 1302,
+      "referenceId": "who-2006",
+      "upstreamCommit": "80c8db44575425463423ed07bddfd79a3a3301b9",
+      "upstreamPackage": "anthro 1.1.0",
+      "sourceUrl": "https://github.com/WorldHealthOrganization/anthro/blob/80c8db44575425463423ed07bddfd79a3a3301b9/data-raw/growthstandards/wflanthro.txt",
+      "indicator": "WLZ",
+      "xUnit": "cm",
+      "measurementUnit": "kg",
+      "displayDomain": [
+        45,
+        110
+      ],
+      "license": "GPL-3.0 upstream distribution; preserve attribution and exact source data; not covered by repository MIT code license.",
+      "note": "Exact official byte-pinned source table."
+    },
+    {
+      "path": "data/who-child-growth/wfhanthro.txt",
+      "sha256": "0050d31041c2f7d4f8a34f27e8066fd73a24806835b9e4a0de1a7ee46d54d582",
+      "dataRows": 1102,
+      "referenceId": "who-2006",
+      "upstreamCommit": "80c8db44575425463423ed07bddfd79a3a3301b9",
+      "upstreamPackage": "anthro 1.1.0",
+      "sourceUrl": "https://github.com/WorldHealthOrganization/anthro/blob/80c8db44575425463423ed07bddfd79a3a3301b9/data-raw/growthstandards/wfhanthro.txt",
+      "indicator": "WHZ",
+      "xUnit": "cm",
+      "measurementUnit": "kg",
+      "displayDomain": [
+        65,
+        120
+      ],
+      "license": "GPL-3.0 upstream distribution; preserve attribution and exact source data; not covered by repository MIT code license.",
+      "note": "Exact official byte-pinned source table."
+    },
+    {
+      "path": "data/who-child-growth/hfawho2007.txt",
+      "sha256": "9ac02aa4908f8ec3c6ba2362a4c7e1356043408b2873548ca22eedc016c235ad",
+      "dataRows": 340,
+      "referenceId": "who-2007",
+      "upstreamCommit": "7cfcdb39026e9a55de55732bc3cf14c82261bcf7",
+      "upstreamPackage": "anthroplus 1.1.0",
+      "sourceUrl": "https://github.com/WorldHealthOrganization/anthroplus/blob/7cfcdb39026e9a55de55732bc3cf14c82261bcf7/data-raw/growthstandards/hfawho2007.txt",
+      "indicator": "HAZ",
+      "xUnit": "month",
+      "measurementUnit": "cm",
+      "displayDomain": [
+        60,
+        228
+      ],
+      "license": "GPL-3.0 upstream distribution; preserve attribution and exact source data; not covered by repository MIT code license.",
+      "note": "Table includes one auxiliary upper interpolation anchor beyond the chart endpoint."
+    },
+    {
+      "path": "data/who-child-growth/wfawho2007.txt",
+      "sha256": "9234dc640ba54001a9afd42ef15ab675b211a721c8f3c0a07c3431fd9cea0e1c",
+      "dataRows": 124,
+      "referenceId": "who-2007",
+      "upstreamCommit": "7cfcdb39026e9a55de55732bc3cf14c82261bcf7",
+      "upstreamPackage": "anthroplus 1.1.0",
+      "sourceUrl": "https://github.com/WorldHealthOrganization/anthroplus/blob/7cfcdb39026e9a55de55732bc3cf14c82261bcf7/data-raw/growthstandards/wfawho2007.txt",
+      "indicator": "WAZ",
+      "xUnit": "month",
+      "measurementUnit": "kg",
+      "displayDomain": [
+        60,
+        120
+      ],
+      "license": "GPL-3.0 upstream distribution; preserve attribution and exact source data; not covered by repository MIT code license.",
+      "note": "Table includes one auxiliary upper interpolation anchor beyond the chart endpoint."
+    },
+    {
+      "path": "data/who-child-growth/bfawho2007.txt",
+      "sha256": "70ef3260df08e48ce560c28cff4e733db78fb952cbd881eba63c9d3a15f38a6a",
+      "dataRows": 340,
+      "referenceId": "who-2007",
+      "upstreamCommit": "7cfcdb39026e9a55de55732bc3cf14c82261bcf7",
+      "upstreamPackage": "anthroplus 1.1.0",
+      "sourceUrl": "https://github.com/WorldHealthOrganization/anthroplus/blob/7cfcdb39026e9a55de55732bc3cf14c82261bcf7/data-raw/growthstandards/bfawho2007.txt",
+      "indicator": "BAZ",
+      "xUnit": "month",
+      "measurementUnit": "kg/m²",
+      "displayDomain": [
+        60,
+        228
+      ],
+      "license": "GPL-3.0 upstream distribution; preserve attribution and exact source data; not covered by repository MIT code license.",
+      "note": "Table includes one auxiliary upper interpolation anchor beyond the chart endpoint."
+    }
+  ],
+  "rules": [
+    {
+      "id": "who-2006",
+      "title": "WHO Child Growth Standards: Methods and development",
+      "publicationYear": 2006,
+      "edition": "WHO 2006; Anthro R package 1.1.0 reference assets",
+      "sourceUrl": "https://www.who.int/publications/i/item/924154693X",
+      "section": "Methods report, chapters 3–7; Anthro z-score documentation and official TSV",
+      "ageRange": "Birth to <60 completed calendar months; pinned age-day assets 0–1826",
+      "population": "Children; selected sex-specific references",
+      "unit": "cm, kg, kg/m², age days and z-score",
+      "definition": "LAZ/HAZ, WAZ, WLZ/WHZ and BAZ; positions corrected by ±0.7 cm across 731-day reference boundary. Daily sex-specific age tables; interpolate WLZ/WHZ LMS between 0.1 cm rows; extend weights/BMI linearly with nearest 2-to-3 SD distance past ±3 SD; HAZ is not tail-adjusted.",
+      "limitations": "Standing height below nine WHO reference months must be remeasured for this workspace; unknown oedema suppresses weight indices. Completed calendar age for feeding is separate from WHO numerical reference age. No prematurity correction; preterm cases need professional review.",
+      "reviewStatus": "Exact official R comparison performed; external clinical review pending",
+      "datasetVersion": "80c8db44575425463423ed07bddfd79a3a3301b9"
+    },
+    {
+      "id": "who-2007",
+      "title": "WHO Growth Reference for school-aged children and adolescents",
+      "publicationYear": 2007,
+      "edition": "WHO 2007; AnthroPlus R package 1.1.0 reference assets",
+      "sourceUrl": "https://www.who.int/tools/growth-reference-data-for-5to19-years",
+      "section": "HAZ, WAZ, BAZ tables and AnthroPlus zscores.R",
+      "ageRange": "WHO publishes 61–228 months; AnthroPlus includes month-60 transition anchor. WAZ ends at 120 completed reference months.",
+      "population": "School-age children and adolescents; sex-specific reference; distinct from under-five survey.",
+      "unit": "cm, kg, kg/m², reference months, z-score",
+      "definition": "Standing height; interpolate LMS in ageDays/30.4375 reference months with month-60 anchor at an exact fifth calendar birthday occurring at day 1826. Apply weight/BMI ±3 SD tail rule; no older WLZ/WHZ or 6–59-month MUAC cutoffs.",
+      "limitations": "60- and final auxiliary month anchors documented; do not use older reference for under-five prevalence. No extrapolation beyond official package reference domains.",
+      "reviewStatus": "Exact official R comparison performed; external clinical review pending",
+      "datasetVersion": "7cfcdb39026e9a55de55732bc3cf14c82261bcf7"
+    },
+    {
+      "id": "who-anthro-survey-1.1.0",
+      "title": "WHO and UNICEF Recommendations for Data Collection, Analysis and Reporting on Anthropometric Indicators in Children Under 5 Years Old",
+      "publicationYear": 2019,
+      "edition": "WHO/UNICEF 2019; WHO Anthro R package 1.1.0 analytical code",
+      "sourceUrl": "https://www.who.int/publications/i/item/9789241515559",
+      "section": "Data quality and analysis; Anthro z-score/prevalence docs",
+      "ageRange": "Under 5; <=1826 completed days and under-five reference dispatch",
+      "population": "Local programme observations only (unweighted descriptive proportions)",
+      "unit": "indicator-specific denominator and z-score",
+      "definition": "Indicator-specific eligibility; strict below −2 and −3 on Anthro two-decimal survey z-scores, excludes WHO BIV (HAZ <-6/>6, WAZ <-6/>5, WLZ/WHZ and BAZ <-5/>5). Known oedema contributes to severe weight-based prevalence category separately, never as an individual measured z-score.",
+      "limitations": "Intentionally excludes unknown oedema for affected denominators instead of imputing no. Missing/implausible observations counted separately. No complex sample weights or inference beyond the observed local programme.",
+      "reviewStatus": "Source-checked, unit-tested; no national representative survey method implemented",
+      "datasetVersion": "80c8db44575425463423ed07bddfd79a3a3301b9"
+    },
+    {
+      "id": "who-wasting-2023",
+      "title": "WHO guideline on the prevention and management of wasting and nutritional oedema (acute malnutrition) in infants and children under 5 years",
+      "publicationYear": 2023,
+      "edition": "2023 WHO guideline",
+      "sourceUrl": "https://www.who.int/publications/i/item/9789240082830",
+      "section": "§1.2, Box 1; recommendations A2, B2 and B11; WHO eLENA referral summary",
+      "ageRange": "Under six months; six weeks to under six months only for 110 mm; six to 59 completed months for 115/125 mm",
+      "population": "Infants and children under five; not older-child therapeutic criteria",
+      "unit": "MUAC mm; z-score; observed signs",
+      "definition": "6–59 months: MUAC <115 mm or WHZ/WLZ <−3 or bilateral pitting oedema triggers prompt full assessment. MUAC 115–<125 or WHZ/WLZ −3 to <−2 warrants professional assessment. Under six: the app flags WAZ or WLZ <−2 for professional risk review (broader WHO §1.2.1), and also flags age-qualified MUAC <110 mm from day 42 or observed failure to gain/feeding difficulty. A2(b)(iii) lists WAZ <−2 and WLZ <−3 for in-depth assessment considerations, distinct from broader risk identification. Independently recorded danger/acute severe complication, recent loss, or oedema trigger an urgent referral prompt.",
+      "limitations": "Referral screening, not inpatient/outpatient disposition or treatment. International guideline not represented as nationally adopted. Bangladesh 2017 separate infant severe-risk override retained.",
+      "reviewStatus": "Source-checked and automated safety tests; local clinical review pending",
+      "datasetVersion": "WHO-2023-9789240082830"
+    },
+    {
+      "id": "bd-dghs-facility-sam-2017",
+      "title": "National Guidelines for the Facility-based Management of Children with Severe Acute Malnutrition in Bangladesh",
+      "publicationYear": 2017,
+      "edition": "DGHS/IPHN 3rd edition",
+      "sourceUrl": "https://platform.who.int/docs/default-source/mca-documents/policy-documents/guideline/BGD-CH-38-01-GUIDELINE-2017-eng-sam-guideline-3rd-edition-10-july-2017.pdf",
+      "section": "Classification, pp. 15–16, and Annex 9",
+      "ageRange": "Infants younger than six completed months for the additional referral gate; 6–59-month community pathway separately cross-checked",
+      "population": "Children in Bangladesh; limited contribution to screening alert only",
+      "unit": "z-score; observed bilateral oedema/visible wasting",
+      "definition": "Retain a more conservative urgent assessment alert for under-six WLZ below −3 or documented visible wasting; bilateral pitting oedema also urgent. Avoid extrapolating 6–59-month MUAC criteria to infants.",
+      "limitations": "Does not infer clinical diagnosis, decide admission, or apply any therapy. Exact current local adoption and later Bangladesh guidance must be confirmed. DGHS case-identification PDF wording differs at −2/−3 and MUAC endpoints; keep 2017 CMAM inequality plus verified WHO 2023 for 6–59 months pending local programme review.",
+      "reviewStatus": "National source identified and compared; external Bangladesh protocol verification pending",
+      "datasetVersion": "BD-DGHS-IPHN-SAM-2017-3E"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# Preserve upstream WHO data bytes, including CRLF line endings, for SHA-256 verification.
+*.txt -text -diff

@@ -90,3 +90,15 @@ Base 09.5, new `stock-register-core.js` and `phase096-tests.mjs`, existing `cale
 
 ## Phase 09.7
 Base 09.6. Workflow fixes in workflow-core, unified-menu-ui, guideline-ui, calendar-operations-core/UI and index. New phase097 regression suite; release notes PHASE-09.7-AUDIT.md. Existing localStorage keys/ledger schema retained. Real browser, migration, clinical source verification and offline/print acceptance remain mandatory before stable 1.0.
+
+## 0.10.0 Part A handover (review candidate)
+
+Use CHILD-NUTRITION-PREIMPLEMENTATION-AUDIT.md for file-level decisions and
+CHILD-NUTRITION-RELEASE-REVIEW.md for test evidence and unresolved scope.
+Use the synthetic sample switch instead of real records. The child IndexedDB
+namespace is additive and requires neither production data nor an external API.
+Child growth uses same-origin pinned raw WHO tables; preserve their upstream
+license, line endings and the SHA-256 manifest when preparing a release. Never
+reuse legacy population validation for an infant or let a child plan overwrite a
+legacy calendar or trigger a stock transaction. Release to clinical users requires
+separate local protocol sign-off and field review.

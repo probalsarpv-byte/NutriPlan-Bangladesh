@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.10.1 · Child Nutrition Part A expanded review candidate
+
+- Adds consent-based pseudonymous local maternal links, descriptive latest-visit comparisons, and 11 standalone bilingual programme reports.
+- Saves reviewed child calendars and aggregate observations to a separate browser ledger; posts child stock only after explicit preview and confirmation. Historical entries are read-only without the current reviewed plan.
+- Withholds cohorts without explicit recorded safety observations; rejects stale registry, recipe, and source inputs for durable operations.
+- Stages a reviewer-gated preventive menu comparator; no automatic treatment, correction or cross-workspace stock transfer is enabled.
+- Not published or qualified for clinical use. See CHILD-PART-A-0.10.1.md for scope and remaining release gates.
+
+## 0.10.0 · Child Nutrition workspace (review candidate)
+
+- Home now separates the bilingual Meal Planner and Child Nutrition workspaces while preserving existing links and data.
+- Adds exact-age local registry, WHO growth charts, concurrent screening findings and referral support, observed feeding recall and descriptive local reporting.
+- Adds separate reviewed child meal, nutrient density and production/procurement previews using canonical recipes; no legacy writes or treatment automation.
+- Pins official WHO datasets for offline use, with numerical test evidence and explicit limitations. External clinical review, full programme operations integration and deployment remain separate.
+
 ## 0.9.20 · Multi-dish cooking and serving
 
 - Choose multiple saved recipes per meal in a searchable bilingual list. Saved batch dates open individually; daily nutrition adds selected dishes across meals without substituting missing components.
