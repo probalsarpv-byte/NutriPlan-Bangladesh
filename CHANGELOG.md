@@ -224,3 +224,9 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
   No automatic inventory allocation, cross-institution merge or stock posting.
 - Explicit private backup consent, institutional CSV note suppression and
   exact version comparison for the PWA update notice.
+
+## 0.10.3 · Guideline recipe calculations
+
+- Child guideline recipes now expose cited ingredient gram weights, mapped or suggested Bangladesh FCT food IDs, reported batch yield, and independently calculated nutrient values.
+- Open a working copy in Recipe Studio to verify oil, variety and blends. Editing the ingredient or treatment model invalidates the original yield assumption.
+- Contradictory pumpkin soup source entries remain visibly unresolved; no original publication content or recommendation is presented as clinical approval.
