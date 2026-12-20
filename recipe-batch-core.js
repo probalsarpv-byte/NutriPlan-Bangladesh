@@ -24,15 +24,15 @@ export function recipeBatchPlan(state,guide,config,recipe,profiles,options){
   fraction(x,.001,100,'Nutrient allocation must be greater than 0 and at most 100%.');
  }
  const a=analyzeRecipe(state,recipe,profiles);
- if(!(Number.isFinite(a.finalWeight)&&a.finalWeight>0))throw Error('স্ট্যান্ডার্ড রেসিপির রান্না-শেষের ব্যাচ ওজন দিন। / Set a known final cooked batch weight.');
- const plan=planProcurement(state,guide,{groups:config.groups,coverage:covered,overrides:sourceOverrides},recipe,profiles,{days:1,buffer:options.buffer,portions:options.portions,ep:{}});
+ if(!(a.finalWeight>0)&&options.portions?.some(p=>p.mode==='manual'))throw Error('গ্রাম ধরে পরিবেশনের জন্য রান্না-শেষের নির্ভরযোগ্য ওজন দিন। / Manual grams need a known final cooked batch weight.');
+ const plan=planProcurement(state,guide,{groups:config.groups,coverage:covered,overrides:sourceOverrides},recipe,profiles,{days:1,buffer:options.buffer,portions:options.portions,ep:{},allowUnknownWeight:true});
  const kitchen=a.lines.map((row,i)=>({code:row.code,name:row.name,grams:row.edible*plan.dailyScale,kind:row.foodState,source:row.epSource,enteredBasis:recipe.ingredients[i]?.basis}));
  const nutrients=plan.groupResults.flatMap(({group,checks})=>checks.map(c=>{
   const hasGoal=c.key==='energy_kcal'||own(sourceOverrides,c.key);
   const confirmedShortfall=hasGoal&&c.amount!==null&&!!c.target&&c.status.startsWith('below target');
   return {group:group.label,count:group.count,...c,target:hasGoal?c.target:null,status:!hasGoal?'not allocated to this dish':c.status,confirmedShortfall};
  }));
- return {meal,covered,dishShare,recipeName:recipe.name,baseCooked:a.finalWeight,yieldSource:a.yieldInfo?.source??recipe.yieldSource??'',plan,kitchen,nutrients};
+ return {meal,covered,dishShare,recipeName:recipe.name,baseCooked:a.finalWeight,yieldKind:a.yieldInfo?.kind??(a.finalWeight?'measured':'unresolved'),yieldSource:a.yieldInfo?.source??recipe.yieldSource??'',plan,kitchen,nutrients};
 }
 
 // An explicitly selected short-yield preview. Never updates attendance,

@@ -73,3 +73,9 @@
 #recipeBatchPlanner .table-wrap{margin:.35rem 0 .75rem}
 #recipeBatchPlanner details{margin:.7rem 0}
 @media(max-width:650px){.batch-portion-row{grid-template-columns:minmax(0,1fr)}}
+
+#recipeCookAutomation [hidden],#recipeBatchPlanner [hidden]{display:none!important}
+#recipeCookAutomation .pop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+#recipeCookAutomation details{margin:.8rem 0}
+#recipeCookAutomation .table-wrap{margin:.4rem 0 .75rem}
+@media(max-width:650px){#recipeCookAutomation .pop-grid{grid-template-columns:minmax(0,1fr)}}
