@@ -42,43 +42,80 @@ function numberField(l,labels,id,n,range,ids,max=100) {
 }
 function dateField(l,id,n,labels,ids){return fieldHtml(l,labels,'<input type="date" value="'+e(n)+'"'+data({...ids,field:id})+'>');}
 function renderDish(l, dish, recipes, ids) {
- const d = {...ids,dish:dish.id};
- return '<div class="bp-dish">'+fieldHtml(l,['সংরক্ষিত রেসিপি','Saved recipe'],'<select'+data({...d,field:'recipeId'})+'>'+
-  selectOptions(recipes,dish.recipeId,text(l,'রেসিপি বাছুন','Choose a recipe'),text(l,'আগের রেসিপি আর তালিকায় নেই','Previous recipe is unavailable'))+'</select>')+
-  '<details class="bp-dish-options"'+(dish.share!==100||dish.buffer?' open':'')+'><summary>'+e(text(l,'পদের ভাগ ও বাড়তি পরিমাণ','Share and buffer'))+'</summary>'+
+ const d={...ids,dish:dish.id}, found=recipes.find(r=>r.id===dish.recipeId);
+ return '<div class="bp-dish"><div><strong>'+e(found?.name??dish.recipeId)+'</strong>'+
+  (found?'':'<small class="bp-inline-note">'+e(text(l,'এই রেসিপিটি আর তালিকায় নেই। এটি সরিয়ে নতুনটি বাছুন।','This recipe is unavailable. Remove it and choose another.'))+'</small>')+'</div>'+
+  '<details class="bp-dish-options"'+(Number(dish.share)!==100||dish.buffer?' open':'')+'><summary>'+e(text(l,'পদের ভাগ ও বাড়তি পরিমাণ','Share and buffer'))+'</summary>'+
   (dish.portions?'<small>'+e(text(l,'ক্যালেন্ডারে নির্ধারিত গ্রাম/জন। ভাগ বদলালে ক্যালরি দিয়ে হিসাব হবে।','Uses Calendar gram portions. Editing share switches to energy scaling.'))+'</small>':'')+
   numberField(l,['এই বেলার শক্তির ভাগ (%)','Share of this meal’s energy (%)'],'share',dish.share,.001,d)+
   numberField(l,['রান্নার বাড়তি উপকরণ (%)','Preparation buffer (%)'],'buffer',dish.buffer??0,0,d)+'</details>'+
   button('remove-dish',text(l,'পদ সরান','Remove dish'),d)+'</div>';
 }
-function renderMeal(l, row, recipes, slots, block, i) {
- const ids={block,meal:row.id}, shares=arr(row.dishes).filter(x=>x.recipeId&&!x.portions).map(x=>x.share===''?NaN:Number(x.share));
- const total=shares.length&&shares.every(x=>typeof x==='number'&&Number.isFinite(x))?shares.reduce((s,x)=>s+x,0):null;
- return '<fieldset class="bp-meal"><legend>'+e(text(l,'বেলা ','Meal ')+format(i+1,l,0))+'</legend><div class="bp-meal-head">'+
+const recipeQuery=v=>String(v??'').normalize('NFC').trim().toLocaleLowerCase();
+export function filterBatchProgramPicker(input){
+ const details=input?.closest('details[data-bp-open="picker"]');
+ if(!details)return;
+ const query=recipeQuery(input.value),none=details.querySelector('[data-bp-empty]');
+ let matches=0;
+ for(const row of details.querySelectorAll('[data-bp-recipe-label]')){
+  row.hidden=!recipeQuery(row.dataset.bpRecipeLabel).includes(query); if(!row.hidden)matches++;
+ }
+ if(none)none.hidden=matches!==0;
+}
+function renderRecipePicker(l,recipes,selected,ids,opts){
+ if(!recipes.length)return '';
+ const title=text(l,'রেসিপি বাছুন','Choose recipes'), label=text(l,'রেসিপি খুঁজুন','Search recipes');
+ const q=opts.pickerQueries?.get?.(ids.meal)??'', open=opts.openPickers?.has?.(ids.meal);
+ const summary='<details class="bp-recipe-picker"'+data({...ids,open:'picker'})+(open?' open':'')+'><summary>'+e(title)+' · '+e(text(l,format(selected.size,l,0)+'টি বাছাই',format(selected.size,l,0)+' selected'))+'</summary>';
+ if(!open)return summary+'</details>';
+ const matches=recipes.filter(r=>recipeQuery(r.name).includes(recipeQuery(q)));
+ return summary+
+ fieldHtml(l,[label,label],'<input type="search" value="'+e(q)+'"'+data({...ids,action:'recipe-search'})+'>')+
+ '<fieldset class="bp-recipe-choices"><legend>'+e(text(l,'এই বেলার রেসিপিগুলো','Recipes for this meal'))+'</legend>'+
+ recipes.map(r=>{
+  const checked=selected.has(r.id),hidden=!recipeQuery(r.name).includes(recipeQuery(q));
+  return '<label class="bp-recipe-check"'+(hidden?' hidden':'')+data({'recipe-label':r.name})+'><input type="checkbox" value="'+e(r.id)+'"'+data({...ids,action:'toggle-recipe'})+
+  (checked?' checked':'')+(!checked&&selected.size>=10?' disabled':'')+'><span>'+e(r.name)+'</span></label>';
+ }).join('')+
+ '<p class="muted" role="status" data-bp-empty'+(matches.length?' hidden':'')+'>'+e(text(l,'খোঁজের সঙ্গে কোনো রেসিপি মেলেনি।','No recipes match the search.'))+'</p></fieldset>'+
+ (selected.size>=10?'<p class="muted">'+e(text(l,'এক বেলায় সর্বোচ্চ ১০টি পদ রাখা যায়।','A meal can contain up to 10 dishes.'))+'</p>':'')+'</details>';
+}
+function renderMeal(l, row, recipes, slots, block, i, opts) {
+ const ids={block,meal:row.id}, dishes=arr(row.dishes).filter(d=>d.recipeId), selected=new Set(dishes.map(d=>d.recipeId));
+ const energyDishes=dishes.filter(d=>!d.portions), shares=energyDishes.map(x=>x.share===''||x.share==null?NaN:Number(x.share));
+ const total=shares.length&&shares.every(Number.isFinite)?shares.reduce((s,x)=>s+x,0):null;
+ const name=mealName(row.meal,l)||text(l,'বেলা ','Meal ')+format(i+1,l,0);
+ return '<fieldset class="bp-meal"><legend>'+e(name)+'</legend><div class="bp-meal-head">'+
   fieldHtml(l,['নির্ধারিত বেলা','Scheduled meal'],'<select'+data({...ids,field:'meal'})+'>'+
      selectOptions(slots,row.meal,text(l,'বেলা বাছুন','Choose a meal'),text(l,'এই বেলা নির্ধারিত নেই','Meal is not scheduled'))+'</select>')+
   button('remove-meal',text(l,'বেলা সরান','Remove meal'),ids)+'</div>'+
-  arr(row.dishes).map(d=>renderDish(l,d,recipes,ids)).join('')+
-  '<div class="bp-actions">'+button('add-dish',text(l,'পদ যোগ করুন','Add dish'),ids,!recipes.length)+'</div>'+
-  (total===null||arr(row.dishes).length<2?'':'<p class="muted">'+e(text(l,'এই বেলায় পদগুলোর ভাগ: ','Total energy shares for this meal: ')+format(total,l)+'% · '+text(l,'সব পদ মিলে ১০০% দিন।','Use 100% across all dishes.'))+'</p>')+'</fieldset>';
+  renderRecipePicker(l,recipes,selected,ids,opts)+
+  dishes.map(d=>renderDish(l,d,recipes,ids)).join('')+
+  (total===null||dishes.length<2?'':'<p class="muted">'+e(text(l,'এই বেলায় শক্তিভিত্তিক পদগুলোর ভাগ: ','Total energy shares for this meal: ')+format(total,l)+'%'+
+    (energyDishes.length===dishes.length?' · '+text(l,'সব পদ মিলে ১০০% দিন।','Use 100% across all dishes.') :''))+'</p>')+'</fieldset>';
 }
-function renderBlock(l, block, recipes, slots, i) {
- const ids={block:block.id};
- return '<fieldset class="bp-block"><legend>'+e(text(l,'দিনের মেনু ','Day menu ')+format(i+1,l,0))+'</legend><div class="bp-day-fields">'+
+function renderBlock(l, block, recipes, slots, i, opts) {
+ const ids={block:block.id}, start=formatDate(block.start,l), finish=block.end&&block.end!==block.start?formatDate(block.end,l):'';
+ const day=start?(finish?start+' – '+finish:start):text(l,'তারিখ নেই','No date');
+ const open=opts.openBlocks?.has?.(block.id);
+ const summary='<details class="bp-block"'+data({...ids,open:'block'})+(open?' open':'')+'><summary><strong>'+
+  e(text(l,'দিন ','Day ')+format(i+1,l,0))+'</strong><span>'+e(day)+'</span></summary>';
+ if(!open)return summary+'</details>';
+ return summary+'<div class="bp-day-body"><div class="bp-day-fields">'+
    dateField(l,'start',block.start,['শুরুর তারিখ','Start date'],ids)+
    '<details'+(block.end&&block.end!==block.start?' open':'')+'><summary>'+e(text(l,'একই মেনু আরও দিনে দিন (ঐচ্ছিক)','Repeat this menu on more dates (optional)'))+'</summary>'+
    dateField(l,'end',block.end,['শেষ তারিখ, এই দিনসহ','End date, inclusive'],ids)+'</details>'+
    button('remove-block',text(l,'দিনের মেনু সরান','Remove day menu'),ids)+'</div>'+
-   arr(block.meals).map((m,j)=>renderMeal(l,m,recipes,slots,block.id,j)).join('')+
-   '<div class="bp-actions">'+button('add-meal',text(l,'বেলা যোগ করুন','Add meal'),ids,!slots.length)+'</div></fieldset>';
+   arr(block.meals).map((m,j)=>renderMeal(l,m,recipes,slots,block.id,j,opts)).join('')+
+   '<div class="bp-actions">'+button('add-meal',text(l,'বেলা যোগ করুন','Add meal'),ids,!slots.some(s=>!arr(block.meals).some(m=>m.meal===s.id)))+'</div></div></details>';
 }
-export function renderBatchProgramEditor({blocks=[], recipes=[],slots=[],language='bn',offset=0,hideAdd=false}={}) {
- const l=language;
+export function renderBatchProgramEditor({blocks=[], recipes=[],slots=[],language='bn',offset=0,hideAdd=false,openBlocks,openPickers,pickerQueries}={}) {
+ const l=language, opts={openBlocks,openPickers,pickerQueries};
  const safeRecipes=arr(recipes).map(o=>({id:o.id,name:o.name??o.recipe?.name??o.id}));
  const safeSlots=arr(slots).map(o=>({id:o.id,name:mealName(o.id,l)+(Number.isFinite(o.share)?' · '+format(o.share,l)+'%':'')}));
  return '<div class="bp-editor">'+(!safeRecipes.length?'<p class="muted">'+e(text(l,'পদ যোগ করতে আগে Recipe Studio-তে রেসিপি সংরক্ষণ করুন।','Save a recipe in Recipe Studio before adding dishes.'))+'</p>':'')+
  (!safeSlots.length?'<p class="muted">'+e(text(l,'Population Planner-এ বেলা ঠিক করে সংরক্ষণ করুন।','Choose and save meal slots in Population Planner.'))+'</p>':'')+
- arr(blocks).map((b,i)=>renderBlock(l,b,safeRecipes,safeSlots,i+offset)).join('')+
+ arr(blocks).map((b,i)=>renderBlock(l,b,safeRecipes,safeSlots,i+offset,opts)).join('')+
  '<div class="bp-actions">'+button('add-block',text(l,'দিনের মেনু যোগ করুন','Add day menu'),{},hideAdd)+'</div></div>';
 }
 function table(l, title, headings, rows, cls='') {
@@ -183,34 +220,30 @@ function renderNutrition(day,l) {
 }
 function renderServing(day,l) {
  const rows=[],batches=[];
+ let needWeight=false;
  for(const event of arr(day?.events)) {
-  if(event.report) batches.push([event.recipeName,e(mealName(event.meal,l)),e(kg(event.report.plan.production,l))]);
+  const name=event.recipeName??event.report?.recipeName??'—', meal=e(mealName(event.meal?.id??event.meal??event.options?.meal,l));
+  if(event.report) batches.push([name,meal,e(kg(event.report.plan.production,l))]);
+  if(!event.report&&event.error){
+   const message=typeof event.error==='string'?event.error:event.error.message;
+   rows.push([name,meal,'—','—','—','<small class="bp-inline-note">'+e(message??text(l,'পদের হিসাব হয়নি।','Could not calculate this dish.'))+'</small>']);
+  }
   for(const line of arr(event.report?.plan?.groupResults)) {
-   const recipe=event.recipeName??event.report?.recipeName??'—';
    const group=line.group?.label??line.group??'—';
-   rows.push([recipe,e(mealName(event.meal?.id??event.meal??event.options?.meal,l)),e(group),
-    rawCell(line.group?.count??line.count,l),rawCell(line.grams,l),e(kg(line.served_g,l))]);
+   if(line.grams==null)needWeight=true;
+   rows.push([name,meal,e(group),rawCell(line.group?.count??line.count,l),rawCell(line.grams,l),e(kg(line.served_g,l))]);
   }
  }
  const name=text(l,'তারিখ ও দল অনুযায়ী পরিবেশন','Serving by meal and group');
  const headers=[text(l,'পদ','Dish'),text(l,'বেলা','Meal'),text(l,'দল','Group'),text(l,'জন','People'),text(l,'গ্রাম / জন','g / person'),text(l,'দলের মোট (কেজি)','Group total (kg)')];
+ const asMeals=items=>arr(items).map(m=>mealName(m?.id??m?.meal??m?.slot??m,l)).filter(Boolean).join(', ');
+ const missing=asMeals(day?.missingMeals), partial=asMeals(day?.partialMeals);
  return '<section class="bp-result-set"><h3>'+e(name)+'</h3>'+
+ (missing?'<p class="bp-inline-note">'+e(text(l,'এই দিনে রেসিপি নেই: ','No recipes selected for: ')+missing)+'</p>':'')+
+ (partial?'<p class="bp-inline-note">'+e(text(l,'এই দিনে বেলার শক্তির ভাগ অসম্পূর্ণ: ','Incomplete meal energy shares for: ')+partial)+'</p>':'')+
  (batches.length?'<details class="bp-small-result"><summary>'+e(text(l,'রান্না শেষে আনুমানিক ওজন','Estimated cooked batch weight'))+'</summary>'+table(l,text(l,'প্রস্তুতির বাড়তি পরিমাণসহ','Includes preparation buffer'),[text(l,'পদ','Dish'),text(l,'বেলা','Meal'),text(l,'রান্না শেষে কেজি','Cooked kg')],batches,'bp-batch-cooked-table')+'</details>':'')+
- (rows.length?'<p class="muted">'+e(text(l,'গ্রাম বা কেজি অনির্ধারিত থাকলে রান্না-শেষের ওজন মাপুন।','When portion weight is unresolved, measure the finished cooked batch.'))+'</p>'+table(l,name,headers,rows,'bp-serving-table'):'<p class="muted">'+e(text(l,'এই দিনের পরিবেশন নির্ধারিত হয়নি।','Serving has not been determined for this date.'))+'</p>')+'</section>';
-}
-function eventIssue(item, l, fallbackDate) {
- if(typeof item==='string')return item;
- const slot=item?.meal?.id??item?.meal??item?.slot;
- return [formatDate(item?.date??fallbackDate,l),slot?mealName(slot,l):null,item?.recipeName,item?.error?.message??item?.error??item?.message??item?.reason].filter(Boolean).join(' · ');
-}
-function renderIssues(result,l,day){
- const items=[...arr(result.issues).map(r=>eventIssue(r,l)),...arr(day?.blockedEvents??day?.blocked).map(r=>eventIssue(r,l,day?.date)),
-  ...arr(day?.events).filter(o=>o?.error||o?.blocked).map(r=>eventIssue(r,l,day?.date)),
-  ...arr(day?.missingMeals).map(m=>mealName(m?.id??m?.meal??m?.slot??m,l)).map(label=>text(l,'বেলা বাদ আছে: ','Meal missing: ')+label),
-  ...arr(day?.partialMeals).map(m=>mealName(m?.id??m?.meal??m?.slot??m,l)).map(label=>text(l,'বেলার হিসাব অসম্পূর্ণ: ','Meal incomplete: ')+label)
- ].filter(Boolean);
- return items.length?'<section class="bp-issues"><h3>'+e(text(l,'যা এখনও ঠিক করতে হবে','What still needs attention'))+'</h3><ul>'+
- [...new Set(items)].map(x=>'<li>'+e(x)+'</li>').join('')+'</ul></section>':'';
+ (needWeight?'<p class="muted">'+e(text(l,'পরিবেশনের ওজন জানতে রান্না-শেষের ওজন মাপুন।','Measure the finished cooked batch where portion weight is unresolved.'))+'</p>':'')+
+ (rows.length?table(l,name,headers,rows,'bp-serving-table'):'<p class="muted">'+e(text(l,'এই দিনের পরিবেশন নির্ধারিত হয়নি।','Serving has not been determined for this date.'))+'</p>')+'</section>';
 }
 export function renderBatchProgramReport(result,{language='bn',shoppingPage=0,nutritionDate}={}){
  const l=language,days=arr(result?.days);
@@ -221,6 +254,6 @@ export function renderBatchProgramReport(result,{language='bn',shoppingPage=0,nu
   (arr(result.cooking).length?'<details class="bp-group"><summary>'+e(text(l,'রান্নায় দেবেন কতটুকু','How much to put in the recipe'))+'</summary>'+renderShopping(result,l,shoppingPage,dates,true)+'</details>':'')+renderDailyMatrix(days,l,shoppingPage)+
   '<div class="bp-report-date">'+fieldHtml(l,['পরিবেশন ও পুষ্টির তারিখ','Serving and nutrition date'],'<select'+data({action:'report-date'})+'>'+
   dates.map(d=>opt(d,formatDate(d,l),day.date)).join('')+'</select>')+'</div>'+
-  renderIssues(result,l,day)+renderServing(day,l)+renderNutrition(day,l)+'</div>';
+  renderServing(day,l)+renderNutrition(day,l)+'</div>';
 }
 

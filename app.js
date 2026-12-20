@@ -33,6 +33,7 @@ function setActiveRoute(route){
  });
 }
 function go(route,recipeTab,writeHistory=true){
+ if(route==='unifiedMenu'){const adv=$('uxAdvanced');if(adv)adv.open=true;}
  if(route==='recipe'&&recipeTab==='batch')route='recipeBatch';
  const id=route==='recipeBatch'?'recipe':route;
  if(!$(id)?.classList.contains('view'))return;

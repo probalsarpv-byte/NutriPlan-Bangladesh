@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.20 · Multi-dish cooking and serving
+
+- Choose multiple saved recipes per meal in a searchable bilingual list. Saved batch dates open individually; daily nutrition adds selected dishes across meals without substituting missing components.
+- Cooking & Serving uses the selected date and meal directly from Batch & Serving and shows each dish's group portions. Enter the whole measured batch per dish, or use the supported recipe yield. A shortfall changes portions only in an explicit preview.
+- Programme Calendar moved to legacy navigation; earlier reports, stock histories and Calendar data remain intact.
+
 ## 0.9.19 · Day-by-day Batch & Serving
 
 - Start with the saved Population schedule and its feeding dates and meal slots, or choose manual dates. Select one or more dishes per meal, optionally repeat a menu over a date range, or copy matching Calendar snapshots without modifying Calendar or Population.
