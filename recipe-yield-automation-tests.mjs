@@ -147,3 +147,35 @@ test('operator Recipe Studio batch uses one energy-only cooking event when cooke
 
 
 test('declaring a cooking protocol cannot mislabel an all-as-is recipe as cooked',()=>assert.throws(()=>calc({...base,ingredients:base.ingredients.map(i=>({...i,mode:'as_is',profile:'',cookingMethod:'as_is'}))}),/all ingredients are marked as-is/));
+
+test('saved approved Plain Khichuri supplies published energy for two meals targets without legacy checkbox',()=>{
+ const t=TEMPLATES.find(t=>t.food_code==='01_0035'),ingredients=templateDraft(t,state);
+ const cookingProtocol={method:'mixed',liquid:'kept',setup:'Annex 6: sauté then simmer/absorb; original water included'};
+ const recipe={name:'Plain Khichuri',ingredients,cookingProtocol,yieldMode:'auto',templateCode:t.food_code,templateApproval:templateProcessSignature(ingredients,cookingProtocol),usePublishedTemplate:false};
+ const p2={...profile,label:'Group 2',count:10,energy:2256.53},p1={...profile,label:'Group 1',count:10,energy:2102.46};
+ const cfg={groups:[p1,p2],schedule:{name:'Fixture lunch',start:'2026-12-20',days:1,coverageMode:'single',distribution:'custom',referenceAccepted:false,slots:[{id:'lunch',share:40}],weekdays:[0,1,2,3,4,5,6]}};
+ const opts={meal:'lunch',dishShare:100,portions:[{mode:'energy'},{mode:'energy'}],buffer:0};
+ const a=analyzeRecipe(state,recipe,profiles);
+ assert.equal(a.cookedBasis,'published_fct_dish');
+ approx(a.finalWeight,195.375);
+ approx(energy(a).per100Cooked,163);
+ assert.equal(energy(a).contributions[0].assumed,false);
+ const batch=recipeBatchPlan(state,guide,cfg,recipe,profiles,opts);
+ approx(batch.plan.groupResults[0].checks[0].amount,840.984);
+ approx(batch.plan.groupResults[1].checks[0].amount,902.612);
+ const stale=mutate(recipe,r=>r.ingredients.at(-1).grams+=10);
+ assert.throws(()=>recipeBatchPlan(state,guide,cfg,stale,profiles,opts),{code:'RECIPE_COOKED_ENERGY'});
+ const unresolved={...cfg,groups:[{...p1,minAge:10,maxAge:10,energyMode:'auto',energy:null,energySource:''},p2]};
+ assert.throws(()=>recipeBatchPlan(state,guide,unresolved,recipe,profiles,opts),{code:'POPULATION_MEAL_ENERGY'});
+});
+
+test('new kept-moist workflow estimates only eligible missing macros without a separate toggle',()=>{
+ const recipe={...base,assumeStableMacros:false,macroPolicy:'automatic_kept'};
+ const matched=calc(recipe);
+ approx(energy(matched).cooked.total,502.5);
+ assert(energy(matched).contributions.some(x=>x.assumed));
+ for(const key of ['iron_mg','vitamin_c_mg'])assert(matched.rows.find(r=>r.key===key).contributions.every(x=>!x.assumed));
+ for(const liquid of ['unknown','discarded'])assert(calc({...recipe,cookingProtocol:{...recipe.cookingProtocol,liquid}}).rows.flatMap(r=>r.contributions).every(c=>!c.assumed));
+ const ambiguous=mutate(recipe,r=>{r.ingredients[1].mode='unadjusted';r.ingredients[1].profile='';r.ingredients[1].cookingMethod='mixed'});
+ assert.notEqual(energy(calc(ambiguous)).cooked.status,'complete');
+});

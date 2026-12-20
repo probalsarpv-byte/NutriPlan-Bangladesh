@@ -9,7 +9,48 @@ function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('nutripl
 function readDB(){return new Promise((res,rej)=>{const r=db.transaction('data').objectStore('data').get('state');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function save(next,backupKey=null){validateState(next);if(db){await writeFoodState(db,next,persistedSignature,backupKey);persistedSignature=foodStateSignature(next);}state=next;syncPlan=null;syncControls();page=1;renderAll();if(!db)notice('Storage unavailable; changes are session-only. Export a backup before leaving.','error');}
 function download(name,contents,type='text/csv;charset=utf-8'){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([contents],{type}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function go(id,recipeTab){document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!==id);document.querySelectorAll('[data-view]').forEach(el=>{el.classList.toggle('active',el.dataset.view===id);if(el.dataset.view===id)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});if(id==='foods')renderFoods();if(id==='registry'||id==='audit')renderAudit();$('main').focus({preventScroll:true});window.scrollTo(0,0);$('main').scrollTop=0;if(id==='recipe')document.dispatchEvent(new CustomEvent('nutriplan:recipe-tab',{detail:recipeTab==='batch'?'batch':'studio'}));document.dispatchEvent(new CustomEvent('nutriplan:view-changed',{detail:id}));}
+const routeHash={home:'',population:'#population',recipe:'#recipe-studio',recipeBatch:'#batch-serving'};
+function routeHashFor(id){return Object.hasOwn(routeHash,id)?routeHash[id]:'#view='+id;}
+function currentRoute(){
+ const hash=window.location.hash;
+ if(!hash)return 'home';
+ const named=Object.keys(routeHash).find(id=>routeHash[id]===hash);
+ if(named)return named;
+ const match=hash.match(/^#view=([A-Za-z][A-Za-z0-9]*)$/);
+ return match&&$(match[1])?.classList.contains('view')?match[1]:null;
+}
+function setRouteHash(route){
+ const hash=routeHashFor(route);
+ if(window.location.hash===hash)return;
+ try{window.history.pushState(null,'',hash||window.location.pathname+window.location.search);}catch{/* Navigation still works without URL history. */}
+}
+function setActiveRoute(route){
+ document.querySelectorAll('[data-view]').forEach(el=>{
+  const active=el.dataset.view===route;
+  el.classList.toggle('active',active);
+  if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
+ });
+}
+function go(route,recipeTab,writeHistory=true){
+ if(route==='recipe'&&recipeTab==='batch')route='recipeBatch';
+ const id=route==='recipeBatch'?'recipe':route;
+ if(!$(id)?.classList.contains('view'))return;
+ document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!==id);
+ setActiveRoute(route);
+ if(writeHistory)setRouteHash(route);
+ if(id==='foods')renderFoods();if(id==='registry'||id==='audit')renderAudit();
+ $('main').focus({preventScroll:true});window.scrollTo(0,0);$('main').scrollTop=0;
+ if(id==='recipe')document.dispatchEvent(new CustomEvent('nutriplan:recipe-tab',{detail:route==='recipeBatch'?'batch':'studio'}));
+ document.dispatchEvent(new CustomEvent('nutriplan:view-changed',{detail:id}));
+}
+document.addEventListener('nutriplan:recipe-section-changed',e=>{
+ if($('recipe').hidden||!['batch','studio'].includes(e.detail))return;
+ const route=e.detail==='batch'?'recipeBatch':'recipe';
+ setActiveRoute(route);setRouteHash(route);
+});
+function goToLocation(){const route=currentRoute();if(route)go(route,undefined,false);}
+window.addEventListener('hashchange',goToLocation);
+if(window.location.hash)document.addEventListener('DOMContentLoaded',goToLocation,{once:true});
 const stat=(n,v)=>`<div class="stat"><small>${esc(n)}</small><strong>${esc(v)}</strong></div>`;
 const fmt=v=>status(v)==='numeric'?new Intl.NumberFormat('en',{maximumFractionDigits:8}).format(v):v==='Tr'?'Trace':'—';
 export const getFoodState=()=>state;
