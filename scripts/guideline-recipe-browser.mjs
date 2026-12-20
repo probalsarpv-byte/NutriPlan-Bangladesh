@@ -40,7 +40,7 @@ try{
  await library.locator('select').selectOption('sago-potato-fritters');
  assert.match(await library.innerText(),/245|২৪৫/);
  await library.locator('select').selectOption('ready-to-eat-mix');
- assert.match(await library.innerText(),/80\/20\/20/);
+ assert.match(await library.innerText(),/80\/20\/20|৮০\/২০\/২০/);
  await library.locator('select').selectOption('pumpkin-soup');
  assert.match(await library.innerText(),/398|৩৯৮/);
  assert.match(await library.innerText(),/চাল|chicken/i);
