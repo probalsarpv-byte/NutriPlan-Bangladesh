@@ -1,0 +1,1847 @@
+{
+  "version": "0.10.0",
+  "scope": "Numeric verification and review candidate, not an operational clinical endorsement",
+  "anthropometry": "data/child-anthro-reference-manifest.json",
+  "requirements": {
+    "datasetVersion": "bd-ndg-2025-child-v1",
+    "rules": [
+      {
+        "id": "BD-NDG2025-CF-ENERGY-6",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Guideline 1, Table 5",
+        "page": 38,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=60",
+        "ageMonths": [
+          6,
+          8
+        ],
+        "population": "Healthy breastfed children",
+        "definition": "Complementary-food energy estimate",
+        "limitations": "Healthy breastfed-child planning estimate; excludes breastmilk energy; not total intake, an individual assessment, or a clinical prescription.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "energy_kcal",
+        "unit": "kcal/day",
+        "kind": "reference_estimate",
+        "basis": "daily_complementary_food",
+        "range": [
+          200,
+          200
+        ]
+      },
+      {
+        "id": "BD-NDG2025-CF-ENERGY-9",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Guideline 1, Table 5",
+        "page": 38,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=60",
+        "ageMonths": [
+          9,
+          11
+        ],
+        "population": "Healthy breastfed children",
+        "definition": "Complementary-food energy estimate",
+        "limitations": "Healthy breastfed-child planning estimate; excludes breastmilk energy; not total intake, an individual assessment, or a clinical prescription.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "energy_kcal",
+        "unit": "kcal/day",
+        "kind": "reference_estimate",
+        "basis": "daily_complementary_food",
+        "range": [
+          300,
+          300
+        ]
+      },
+      {
+        "id": "BD-NDG2025-CF-ENERGY-12",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Guideline 1, Table 5",
+        "page": 38,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=60",
+        "ageMonths": [
+          12,
+          23
+        ],
+        "population": "Healthy breastfed children",
+        "definition": "Complementary-food energy estimate",
+        "limitations": "Healthy breastfed-child planning estimate; excludes breastmilk energy; not total intake, an individual assessment, or a clinical prescription.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "energy_kcal",
+        "unit": "kcal/day",
+        "kind": "reference_estimate",
+        "basis": "daily_complementary_food",
+        "range": [
+          550,
+          550
+        ]
+      },
+      {
+        "id": "BD-NDG2025-PROTEIN-12-M",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          12,
+          23
+        ],
+        "population": "Healthy children, sex as indicated",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "M",
+        "key": "protein_g",
+        "unit": "g/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          11.6,
+          11.6
+        ]
+      },
+      {
+        "id": "BD-NDG2025-PROTEIN-12-F",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          12,
+          23
+        ],
+        "population": "Healthy children, sex as indicated",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "F",
+        "key": "protein_g",
+        "unit": "g/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          10.8,
+          10.8
+        ]
+      },
+      {
+        "id": "BD-NDG2025-PROTEIN-24-M",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          24,
+          35
+        ],
+        "population": "Healthy children, sex as indicated",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "M",
+        "key": "protein_g",
+        "unit": "g/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          11.9,
+          11.9
+        ]
+      },
+      {
+        "id": "BD-NDG2025-PROTEIN-24-F",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          24,
+          35
+        ],
+        "population": "Healthy children, sex as indicated",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "F",
+        "key": "protein_g",
+        "unit": "g/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          11.4,
+          11.4
+        ]
+      },
+      {
+        "id": "BD-NDG2025-PROTEIN-36-M",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          36,
+          47
+        ],
+        "population": "Healthy children, sex as indicated",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "M",
+        "key": "protein_g",
+        "unit": "g/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          13.1,
+          13.1
+        ]
+      },
+      {
+        "id": "BD-NDG2025-PROTEIN-36-F",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          36,
+          47
+        ],
+        "population": "Healthy children, sex as indicated",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "F",
+        "key": "protein_g",
+        "unit": "g/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          12.7,
+          12.7
+        ]
+      },
+      {
+        "id": "BD-NDG2025-PROTEIN-48-M",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          48,
+          83
+        ],
+        "population": "Healthy children, sex as indicated",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "M",
+        "key": "protein_g",
+        "unit": "g/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          17.1,
+          17.1
+        ]
+      },
+      {
+        "id": "BD-NDG2025-PROTEIN-48-F",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          48,
+          83
+        ],
+        "population": "Healthy children, sex as indicated",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "F",
+        "key": "protein_g",
+        "unit": "g/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          16.2,
+          16.2
+        ]
+      },
+      {
+        "id": "BD-NDG2025-PROTEIN-84-M",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          84,
+          107
+        ],
+        "population": "Healthy children, sex as indicated",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "M",
+        "key": "protein_g",
+        "unit": "g/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          25.9,
+          25.9
+        ]
+      },
+      {
+        "id": "BD-NDG2025-PROTEIN-84-F",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          84,
+          107
+        ],
+        "population": "Healthy children, sex as indicated",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "F",
+        "key": "protein_g",
+        "unit": "g/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          26.2,
+          26.2
+        ]
+      },
+      {
+        "id": "BD-NDG2025-PROTEIN-108-M",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          108,
+          131
+        ],
+        "population": "Healthy children, sex as indicated",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "M",
+        "key": "protein_g",
+        "unit": "g/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          25.9,
+          25.9
+        ]
+      },
+      {
+        "id": "BD-NDG2025-PROTEIN-108-F",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          108,
+          131
+        ],
+        "population": "Healthy children, sex as indicated",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "F",
+        "key": "protein_g",
+        "unit": "g/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          26.2,
+          26.2
+        ]
+      },
+      {
+        "id": "BD-NDG2025-FAT-12",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          12,
+          35
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_range",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "fat_pct_energy",
+        "unit": "% total energy",
+        "kind": "published_daily_range",
+        "basis": "daily_total_diet",
+        "range": [
+          35,
+          35
+        ]
+      },
+      {
+        "id": "BD-NDG2025-FAT-36",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          36,
+          131
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_range",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "fat_pct_energy",
+        "unit": "% total energy",
+        "kind": "published_daily_range",
+        "basis": "daily_total_diet",
+        "range": [
+          25,
+          35
+        ]
+      },
+      {
+        "id": "BD-NDG2025-FIBRE-12",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          12,
+          47
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "fibre_g",
+        "unit": "g/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          14,
+          14
+        ]
+      },
+      {
+        "id": "BD-NDG2025-FIBRE-48",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.1",
+        "page": 107,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=129",
+        "ageMonths": [
+          48,
+          107
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "fibre_g",
+        "unit": "g/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          18,
+          18
+        ]
+      },
+      {
+        "id": "BD-NDG2025-VITA-12",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.2",
+        "page": 108,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=130",
+        "ageMonths": [
+          12,
+          47
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "vitamin_a_req_mcg",
+        "unit": "µg REq/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          400,
+          400
+        ]
+      },
+      {
+        "id": "BD-NDG2025-VITA-48",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.2",
+        "page": 108,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=130",
+        "ageMonths": [
+          48,
+          83
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "vitamin_a_req_mcg",
+        "unit": "µg REq/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          450,
+          450
+        ]
+      },
+      {
+        "id": "BD-NDG2025-VITA-84",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.2",
+        "page": 108,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=130",
+        "ageMonths": [
+          84,
+          119
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "vitamin_a_req_mcg",
+        "unit": "µg REq/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          500,
+          500
+        ]
+      },
+      {
+        "id": "BD-NDG2025-B12-12",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.2",
+        "page": 108,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=130",
+        "ageMonths": [
+          12,
+          47
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "vitamin_b12_mcg",
+        "unit": "µg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          0.9,
+          0.9
+        ]
+      },
+      {
+        "id": "BD-NDG2025-B12-48",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.2",
+        "page": 108,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=130",
+        "ageMonths": [
+          48,
+          83
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "vitamin_b12_mcg",
+        "unit": "µg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          1.2,
+          1.2
+        ]
+      },
+      {
+        "id": "BD-NDG2025-B12-84",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.2",
+        "page": 108,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=130",
+        "ageMonths": [
+          84,
+          119
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "vitamin_b12_mcg",
+        "unit": "µg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          1.8,
+          1.8
+        ]
+      },
+      {
+        "id": "BD-NDG2025-FOLATE-12",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.2",
+        "page": 108,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=130",
+        "ageMonths": [
+          12,
+          47
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "folate_dfe_mcg",
+        "unit": "µg DFE/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          150,
+          150
+        ]
+      },
+      {
+        "id": "BD-NDG2025-FOLATE-48",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.2",
+        "page": 108,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=130",
+        "ageMonths": [
+          48,
+          83
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "folate_dfe_mcg",
+        "unit": "µg DFE/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          200,
+          200
+        ]
+      },
+      {
+        "id": "BD-NDG2025-FOLATE-84",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.2",
+        "page": 108,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=130",
+        "ageMonths": [
+          84,
+          119
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "folate_dfe_mcg",
+        "unit": "µg DFE/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          300,
+          300
+        ]
+      },
+      {
+        "id": "BD-NDG2025-CA-12",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          12,
+          47
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "calcium_mg",
+        "unit": "mg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          500,
+          500
+        ]
+      },
+      {
+        "id": "BD-NDG2025-CA-48",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          48,
+          83
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "calcium_mg",
+        "unit": "mg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          600,
+          600
+        ]
+      },
+      {
+        "id": "BD-NDG2025-CA-84",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          84,
+          119
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "calcium_mg",
+        "unit": "mg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          700,
+          700
+        ]
+      },
+      {
+        "id": "BD-NDG2025-CA-120",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          120,
+          131
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "calcium_mg",
+        "unit": "mg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          1300,
+          1300
+        ]
+      },
+      {
+        "id": "BD-NDG2025-ZINC-12-high",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.4",
+        "page": 110,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=132",
+        "ageMonths": [
+          12,
+          47
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "zinc_mg",
+        "unit": "mg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          2.4,
+          2.4
+        ],
+        "zincBioavailability": "high"
+      },
+      {
+        "id": "BD-NDG2025-ZINC-12-moderate",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.4",
+        "page": 110,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=132",
+        "ageMonths": [
+          12,
+          47
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "zinc_mg",
+        "unit": "mg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          4.1,
+          4.1
+        ],
+        "zincBioavailability": "moderate"
+      },
+      {
+        "id": "BD-NDG2025-ZINC-12-low",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.4",
+        "page": 110,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=132",
+        "ageMonths": [
+          12,
+          47
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "zinc_mg",
+        "unit": "mg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          8.3,
+          8.3
+        ],
+        "zincBioavailability": "low"
+      },
+      {
+        "id": "BD-NDG2025-ZINC-48-high",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.4",
+        "page": 110,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=132",
+        "ageMonths": [
+          48,
+          83
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "zinc_mg",
+        "unit": "mg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          2.9,
+          2.9
+        ],
+        "zincBioavailability": "high"
+      },
+      {
+        "id": "BD-NDG2025-ZINC-48-moderate",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.4",
+        "page": 110,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=132",
+        "ageMonths": [
+          48,
+          83
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "zinc_mg",
+        "unit": "mg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          4.8,
+          4.8
+        ],
+        "zincBioavailability": "moderate"
+      },
+      {
+        "id": "BD-NDG2025-ZINC-48-low",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.4",
+        "page": 110,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=132",
+        "ageMonths": [
+          48,
+          83
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "zinc_mg",
+        "unit": "mg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          9.6,
+          9.6
+        ],
+        "zincBioavailability": "low"
+      },
+      {
+        "id": "BD-NDG2025-ZINC-84-high",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.4",
+        "page": 110,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=132",
+        "ageMonths": [
+          84,
+          119
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "zinc_mg",
+        "unit": "mg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          3.3,
+          3.3
+        ],
+        "zincBioavailability": "high"
+      },
+      {
+        "id": "BD-NDG2025-ZINC-84-moderate",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.4",
+        "page": 110,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=132",
+        "ageMonths": [
+          84,
+          119
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "zinc_mg",
+        "unit": "mg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          5.6,
+          5.6
+        ],
+        "zincBioavailability": "moderate"
+      },
+      {
+        "id": "BD-NDG2025-ZINC-84-low",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.4",
+        "page": 110,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=132",
+        "ageMonths": [
+          84,
+          119
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "published_daily_requirement",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "zinc_mg",
+        "unit": "mg/day",
+        "kind": "published_daily_requirement",
+        "basis": "daily_total_diet",
+        "range": [
+          11.2,
+          11.2
+        ],
+        "zincBioavailability": "low"
+      },
+      {
+        "id": "BD-NDG2025-IRON-12-15",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          12,
+          47
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "RNI",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "iron_mg",
+        "unit": "mg/day",
+        "kind": "RNI",
+        "basis": "daily_total_diet",
+        "range": [
+          3.9,
+          3.9
+        ],
+        "ironBioavailabilityPct": 15
+      },
+      {
+        "id": "BD-NDG2025-IRON-12-12",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          12,
+          47
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "RNI",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "iron_mg",
+        "unit": "mg/day",
+        "kind": "RNI",
+        "basis": "daily_total_diet",
+        "range": [
+          4.8,
+          4.8
+        ],
+        "ironBioavailabilityPct": 12
+      },
+      {
+        "id": "BD-NDG2025-IRON-12-10",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          12,
+          47
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "RNI",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "iron_mg",
+        "unit": "mg/day",
+        "kind": "RNI",
+        "basis": "daily_total_diet",
+        "range": [
+          5.8,
+          5.8
+        ],
+        "ironBioavailabilityPct": 10
+      },
+      {
+        "id": "BD-NDG2025-IRON-12-5",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          12,
+          47
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "RNI",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "iron_mg",
+        "unit": "mg/day",
+        "kind": "RNI",
+        "basis": "daily_total_diet",
+        "range": [
+          11.6,
+          11.6
+        ],
+        "ironBioavailabilityPct": 5
+      },
+      {
+        "id": "BD-NDG2025-IRON-48-15",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          48,
+          83
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "RNI",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "iron_mg",
+        "unit": "mg/day",
+        "kind": "RNI",
+        "basis": "daily_total_diet",
+        "range": [
+          4.2,
+          4.2
+        ],
+        "ironBioavailabilityPct": 15
+      },
+      {
+        "id": "BD-NDG2025-IRON-48-12",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          48,
+          83
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "RNI",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "iron_mg",
+        "unit": "mg/day",
+        "kind": "RNI",
+        "basis": "daily_total_diet",
+        "range": [
+          5.3,
+          5.3
+        ],
+        "ironBioavailabilityPct": 12
+      },
+      {
+        "id": "BD-NDG2025-IRON-48-10",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          48,
+          83
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "RNI",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "iron_mg",
+        "unit": "mg/day",
+        "kind": "RNI",
+        "basis": "daily_total_diet",
+        "range": [
+          6.3,
+          6.3
+        ],
+        "ironBioavailabilityPct": 10
+      },
+      {
+        "id": "BD-NDG2025-IRON-48-5",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          48,
+          83
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "RNI",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "iron_mg",
+        "unit": "mg/day",
+        "kind": "RNI",
+        "basis": "daily_total_diet",
+        "range": [
+          12.6,
+          12.6
+        ],
+        "ironBioavailabilityPct": 5
+      },
+      {
+        "id": "BD-NDG2025-IRON-84-15",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          84,
+          131
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "RNI",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "iron_mg",
+        "unit": "mg/day",
+        "kind": "RNI",
+        "basis": "daily_total_diet",
+        "range": [
+          5.9,
+          5.9
+        ],
+        "ironBioavailabilityPct": 15
+      },
+      {
+        "id": "BD-NDG2025-IRON-84-12",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          84,
+          131
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "RNI",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "iron_mg",
+        "unit": "mg/day",
+        "kind": "RNI",
+        "basis": "daily_total_diet",
+        "range": [
+          7.4,
+          7.4
+        ],
+        "ironBioavailabilityPct": 12
+      },
+      {
+        "id": "BD-NDG2025-IRON-84-10",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          84,
+          131
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "RNI",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "iron_mg",
+        "unit": "mg/day",
+        "kind": "RNI",
+        "basis": "daily_total_diet",
+        "range": [
+          8.9,
+          8.9
+        ],
+        "ironBioavailabilityPct": 10
+      },
+      {
+        "id": "BD-NDG2025-IRON-84-5",
+        "title": "National Dietary Guidelines for Bangladesh 2025",
+        "year": 2025,
+        "edition": "2025",
+        "section": "Annex 8.3",
+        "page": 109,
+        "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf#page=131",
+        "ageMonths": [
+          84,
+          131
+        ],
+        "population": "Healthy children, both sexes",
+        "definition": "RNI",
+        "limitations": "Daily whole-diet reference; not a deficiency determination, actual intake, upper limit or therapeutic target.",
+        "reviewStatus": "source verified; independent clinical review pending",
+        "datasetVersion": "bd-ndg-2025-child-v1",
+        "sex": "both",
+        "key": "iron_mg",
+        "unit": "mg/day",
+        "kind": "RNI",
+        "basis": "daily_total_diet",
+        "range": [
+          17.8,
+          17.8
+        ],
+        "ironBioavailabilityPct": 5
+      }
+    ]
+  },
+  "feeding": {
+    "breastfeed": {
+      "id": "WHO-IYCF-BF",
+      "title": "Infant and young child feeding",
+      "publicationYear": 2026,
+      "edition": "WHO fact sheet, 4 August 2026",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding",
+      "section": "Breastfeeding; complementary feeding",
+      "minMonths": 0,
+      "maxMonths": 23,
+      "population": "infants and young children",
+      "definition": "Exclusive breastfeeding in early infancy and continued breastfeeding with complementary foods.",
+      "units": "qualitative",
+      "limitations": "Not a substitute for individual feeding assessment.",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "WHO-IYCF-BF"
+    },
+    "cf": {
+      "id": "WHO-CF-2023",
+      "title": "WHO Guideline for complementary feeding of infants and young children 6–23 months of age",
+      "publicationYear": 2023,
+      "edition": "2023 guideline",
+      "url": "https://www.who.int/publications/i/item/9789240081864",
+      "section": "Recommendations 1–5 and 7",
+      "minMonths": 6,
+      "maxMonths": 23,
+      "population": "infants and young children",
+      "definition": "Evidence-based food variety, feeding behaviours and continued breastfeeding.",
+      "units": "qualitative",
+      "limitations": "Conditional milk recommendations are not prescriptions; country and child context matter.",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "WHO-CF-2023"
+    },
+    "bdTable5": {
+      "id": "BD-NDG-2025-T5",
+      "title": "National Dietary Guidelines for Bangladesh 2025",
+      "publicationYear": 2025,
+      "edition": "2025",
+      "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf",
+      "section": "pp. 37–39, Table 5 (printed p. 38) and footnote 29",
+      "minMonths": 6,
+      "maxMonths": 23,
+      "population": "infants and young children",
+      "definition": "Complementary-food energy excludes breastfeeding energy; adapted from material on feeding breastfed children.",
+      "units": "kcal/day; meals/day; mL/bowl",
+      "limitations": "Population planning estimate, not individual need; do not apply as total energy or to non-breastfed children. Amounts are volume, not cooked grams. See Table 5 and 6 conflict before using any national dietary diversity threshold.",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "BD-NDG-2025-T5"
+    },
+    "bdTable6": {
+      "id": "BD-NDG-2025-T6",
+      "title": "National Dietary Guidelines for Bangladesh 2025",
+      "publicationYear": 2025,
+      "edition": "2025",
+      "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf",
+      "section": "pp. 39–40, Table 6",
+      "minMonths": 6,
+      "maxMonths": 23,
+      "population": "infants and young children",
+      "definition": "Bangladesh complementary-food counseling lists eight food groups.",
+      "units": "food groups",
+      "limitations": "Table 5 says at least four, not equivalent to the later WHO–UNICEF 2021 minimum dietary diversity survey criterion (five of eight).",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "BD-NDG-2025-T6"
+    }
+  },
+  "observedIycf": {
+    "EBF": {
+      "id": "WHO-UNICEF-IYCF-2021-4",
+      "title": "Indicators for assessing infant and young child feeding practices: definitions and measurement methods",
+      "publicationYear": 2021,
+      "edition": "2021 revision",
+      "url": "https://www.who.int/publications/i/item/9789240018389",
+      "section": "Part 2, indicator 4, printed p. 34; Box 3; Annex 7",
+      "minAgeDays": 0,
+      "maxAgeDaysExclusive": 183,
+      "population": "children in indicator-specific age range with previous-day daytime and night-time feeding recall",
+      "units": "boolean observation; percentage of eligible children only when aggregating",
+      "label": {
+        "en": "exclusive breastfeeding",
+        "bn": "একমাত্র বুকের দুধ খাওয়ানো"
+      },
+      "limitations": "One previous-day recall is not a measure of usual diet or clinical adequacy. Survey age-days conventions are not clinical feeding-stage boundaries.",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "WHO-UNICEF-IYCF-2021"
+    },
+    "ISSSF": {
+      "id": "WHO-UNICEF-IYCF-2021-7",
+      "title": "Indicators for assessing infant and young child feeding practices: definitions and measurement methods",
+      "publicationYear": 2021,
+      "edition": "2021 revision",
+      "url": "https://www.who.int/publications/i/item/9789240018389",
+      "section": "Part 2, indicator 7, printed p. 35; Box 3; Annex 7",
+      "minAgeDays": 183,
+      "maxAgeDaysExclusive": 274,
+      "population": "children in indicator-specific age range with previous-day daytime and night-time feeding recall",
+      "units": "boolean observation; percentage of eligible children only when aggregating",
+      "label": {
+        "en": "solid, semi-solid or soft food consumption",
+        "bn": "শক্ত, আধা-শক্ত বা নরম খাবার গ্রহণ"
+      },
+      "limitations": "One previous-day recall is not a measure of usual diet or clinical adequacy. Survey age-days conventions are not clinical feeding-stage boundaries.",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "WHO-UNICEF-IYCF-2021"
+    },
+    "MDD": {
+      "id": "WHO-UNICEF-IYCF-2021-8",
+      "title": "Indicators for assessing infant and young child feeding practices: definitions and measurement methods",
+      "publicationYear": 2021,
+      "edition": "2021 revision",
+      "url": "https://www.who.int/publications/i/item/9789240018389",
+      "section": "Part 2, indicator 8, printed p. 35; Box 3; Annex 7",
+      "minAgeDays": 183,
+      "maxAgeDaysExclusive": 730,
+      "population": "children in indicator-specific age range with previous-day daytime and night-time feeding recall",
+      "units": "boolean observation; percentage of eligible children only when aggregating",
+      "label": {
+        "en": "minimum dietary diversity",
+        "bn": "ন্যূনতম খাদ্যবৈচিত্র্য"
+      },
+      "limitations": "One previous-day recall is not a measure of usual diet or clinical adequacy. Survey age-days conventions are not clinical feeding-stage boundaries.",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "WHO-UNICEF-IYCF-2021"
+    },
+    "MMF": {
+      "id": "WHO-UNICEF-IYCF-2021-9",
+      "title": "Indicators for assessing infant and young child feeding practices: definitions and measurement methods",
+      "publicationYear": 2021,
+      "edition": "2021 revision",
+      "url": "https://www.who.int/publications/i/item/9789240018389",
+      "section": "Part 2, indicator 9, printed p. 36; Box 3; Annex 7",
+      "minAgeDays": 183,
+      "maxAgeDaysExclusive": 730,
+      "population": "children in indicator-specific age range with previous-day daytime and night-time feeding recall",
+      "units": "boolean observation; percentage of eligible children only when aggregating",
+      "label": {
+        "en": "minimum meal frequency",
+        "bn": "ন্যূনতম খাবার দেওয়ার সংখ্যা"
+      },
+      "limitations": "One previous-day recall is not a measure of usual diet or clinical adequacy. Survey age-days conventions are not clinical feeding-stage boundaries.",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "WHO-UNICEF-IYCF-2021"
+    },
+    "MMFF": {
+      "id": "WHO-UNICEF-IYCF-2021-10",
+      "title": "Indicators for assessing infant and young child feeding practices: definitions and measurement methods",
+      "publicationYear": 2021,
+      "edition": "2021 revision",
+      "url": "https://www.who.int/publications/i/item/9789240018389",
+      "section": "Part 2, indicator 10, printed p. 37; Box 3; Annex 7",
+      "minAgeDays": 183,
+      "maxAgeDaysExclusive": 730,
+      "population": "children in indicator-specific age range with previous-day daytime and night-time feeding recall",
+      "units": "boolean observation; percentage of eligible children only when aggregating",
+      "label": {
+        "en": "minimum milk-feed frequency (not breastfed)",
+        "bn": "ন্যূনতম দুধ খাওয়ানোর সংখ্যা (বুকের দুধ না খেলে)"
+      },
+      "limitations": "One previous-day recall is not a measure of usual diet or clinical adequacy. Survey age-days conventions are not clinical feeding-stage boundaries.",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "WHO-UNICEF-IYCF-2021"
+    },
+    "MAD": {
+      "id": "WHO-UNICEF-IYCF-2021-11",
+      "title": "Indicators for assessing infant and young child feeding practices: definitions and measurement methods",
+      "publicationYear": 2021,
+      "edition": "2021 revision",
+      "url": "https://www.who.int/publications/i/item/9789240018389",
+      "section": "Part 2, indicator 11, printed p. 38; Box 3; Annex 7",
+      "minAgeDays": 183,
+      "maxAgeDaysExclusive": 730,
+      "population": "children in indicator-specific age range with previous-day daytime and night-time feeding recall",
+      "units": "boolean observation; percentage of eligible children only when aggregating",
+      "label": {
+        "en": "minimum acceptable diet",
+        "bn": "ন্যূনতম গ্রহণযোগ্য খাদ্যাভ্যাস"
+      },
+      "limitations": "One previous-day recall is not a measure of usual diet or clinical adequacy. Survey age-days conventions are not clinical feeding-stage boundaries.",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "WHO-UNICEF-IYCF-2021"
+    },
+    "EFF": {
+      "id": "WHO-UNICEF-IYCF-2021-12",
+      "title": "Indicators for assessing infant and young child feeding practices: definitions and measurement methods",
+      "publicationYear": 2021,
+      "edition": "2021 revision",
+      "url": "https://www.who.int/publications/i/item/9789240018389",
+      "section": "Part 2, indicator 12, printed p. 38; Box 3; Annex 7",
+      "minAgeDays": 183,
+      "maxAgeDaysExclusive": 730,
+      "population": "children in indicator-specific age range with previous-day daytime and night-time feeding recall",
+      "units": "boolean observation; percentage of eligible children only when aggregating",
+      "label": {
+        "en": "egg or flesh food consumption",
+        "bn": "ডিম বা মাছ-মাংস খাওয়া"
+      },
+      "limitations": "One previous-day recall is not a measure of usual diet or clinical adequacy. Survey age-days conventions are not clinical feeding-stage boundaries.",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "WHO-UNICEF-IYCF-2021"
+    },
+    "SWB": {
+      "id": "WHO-UNICEF-IYCF-2021-13",
+      "title": "Indicators for assessing infant and young child feeding practices: definitions and measurement methods",
+      "publicationYear": 2021,
+      "edition": "2021 revision",
+      "url": "https://www.who.int/publications/i/item/9789240018389",
+      "section": "Part 2, indicator 13, printed p. 39; Box 3; Annex 7",
+      "minAgeDays": 183,
+      "maxAgeDaysExclusive": 730,
+      "population": "children in indicator-specific age range with previous-day daytime and night-time feeding recall",
+      "units": "boolean observation; percentage of eligible children only when aggregating",
+      "label": {
+        "en": "sweet beverage consumption",
+        "bn": "মিষ্টি পানীয় গ্রহণ"
+      },
+      "limitations": "One previous-day recall is not a measure of usual diet or clinical adequacy. Survey age-days conventions are not clinical feeding-stage boundaries.",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "WHO-UNICEF-IYCF-2021"
+    },
+    "UFC": {
+      "id": "WHO-UNICEF-IYCF-2021-14",
+      "title": "Indicators for assessing infant and young child feeding practices: definitions and measurement methods",
+      "publicationYear": 2021,
+      "edition": "2021 revision",
+      "url": "https://www.who.int/publications/i/item/9789240018389",
+      "section": "Part 2, indicator 14, printed p. 39; Box 3; Annex 7",
+      "minAgeDays": 183,
+      "maxAgeDaysExclusive": 730,
+      "population": "children in indicator-specific age range with previous-day daytime and night-time feeding recall",
+      "units": "boolean observation; percentage of eligible children only when aggregating",
+      "label": {
+        "en": "selected unhealthy food consumption",
+        "bn": "নির্বাচিত অস্বাস্থ্যকর খাবার গ্রহণ"
+      },
+      "limitations": "One previous-day recall is not a measure of usual diet or clinical adequacy. Survey age-days conventions are not clinical feeding-stage boundaries.",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "WHO-UNICEF-IYCF-2021"
+    },
+    "ZVF": {
+      "id": "WHO-UNICEF-IYCF-2021-15",
+      "title": "Indicators for assessing infant and young child feeding practices: definitions and measurement methods",
+      "publicationYear": 2021,
+      "edition": "2021 revision",
+      "url": "https://www.who.int/publications/i/item/9789240018389",
+      "section": "Part 2, indicator 15, printed p. 39; Box 3; Annex 7",
+      "minAgeDays": 183,
+      "maxAgeDaysExclusive": 730,
+      "population": "children in indicator-specific age range with previous-day daytime and night-time feeding recall",
+      "units": "boolean observation; percentage of eligible children only when aggregating",
+      "label": {
+        "en": "zero vegetable or fruit consumption",
+        "bn": "ফল ও সবজি কোনোটিই না খাওয়া"
+      },
+      "limitations": "One previous-day recall is not a measure of usual diet or clinical adequacy. Survey age-days conventions are not clinical feeding-stage boundaries.",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "WHO-UNICEF-IYCF-2021"
+    },
+    "CBF": {
+      "id": "WHO-UNICEF-IYCF-2021-6",
+      "title": "Indicators for assessing infant and young child feeding practices: definitions and measurement methods",
+      "publicationYear": 2021,
+      "edition": "2021 revision",
+      "url": "https://www.who.int/publications/i/item/9789240018389",
+      "section": "Part 2, indicator 6, printed p. 35; Box 3; Annex 7",
+      "minAgeDays": 365,
+      "maxAgeDaysExclusive": 730,
+      "population": "children in indicator-specific age range with previous-day daytime and night-time feeding recall",
+      "units": "boolean observation; percentage of eligible children only when aggregating",
+      "label": {
+        "en": "continued breastfeeding",
+        "bn": "বুকের দুধ খাওয়ানো অব্যাহত"
+      },
+      "limitations": "One previous-day recall is not a measure of usual diet or clinical adequacy. Survey age-days conventions are not clinical feeding-stage boundaries.",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "WHO-UNICEF-IYCF-2021"
+    },
+    "MixMF": {
+      "id": "WHO-UNICEF-IYCF-2021-5",
+      "title": "Indicators for assessing infant and young child feeding practices: definitions and measurement methods",
+      "publicationYear": 2021,
+      "edition": "2021 revision",
+      "url": "https://www.who.int/publications/i/item/9789240018389",
+      "section": "Part 2, indicator 5, printed p. 34; Box 3; Annex 7",
+      "minAgeDays": 0,
+      "maxAgeDaysExclusive": 183,
+      "population": "children in indicator-specific age range with previous-day daytime and night-time feeding recall",
+      "units": "boolean observation; percentage of eligible children only when aggregating",
+      "label": {
+        "en": "mixed milk feeding",
+        "bn": "মিশ্র দুধ খাওয়ানো"
+      },
+      "limitations": "One previous-day recall is not a measure of usual diet or clinical adequacy. Survey age-days conventions are not clinical feeding-stage boundaries.",
+      "reviewStatus": "source cross-checked; independent scientific review pending",
+      "datasetVersion": "WHO-UNICEF-IYCF-2021"
+    }
+  },
+  "monitoring": {
+    "method": {
+      "id": "who-admin-2025-4.4",
+      "publication": "The use of nutrition administrative data to generate population-level child malnutrition estimates",
+      "year": 2025,
+      "edition": "WHO/HEP/NFS/25.1",
+      "section": "§4.4 (printed pp. 18–19)",
+      "url": "https://cdn.who.int/media/docs/default-source/malnutrition/technical-note-administrative-data-child-malnutrition.pdf?download=true",
+      "population": "Children 0–59 months",
+      "datasetVersion": "WHO/HEP/NFS/25.1",
+      "reviewStatus": "original-source-read",
+      "definition": "One most recent encounter per child within each local reporting window, not selected for favorable measurements.",
+      "limitations": "Latest visit is an operational choice; random selection is generally safer for population estimation. Not a survey estimator."
+    },
+    "survey": {
+      "id": "who-unicef-survey-2019",
+      "publication": "Recommendations for data collection, analysis and reporting on anthropometric indicators in children under 5 years old",
+      "year": 2019,
+      "edition": "WHO/UNICEF 2019",
+      "section": "Data processing, quality assessment, analysis and reporting",
+      "url": "https://www.who.int/publications/i/item/9789241515559",
+      "population": "Children 0–59 months in nationally representative surveys",
+      "datasetVersion": "9789241515559",
+      "reviewStatus": "original-source-read",
+      "limitations": "These local unweighted summaries do not implement the survey methodology."
+    },
+    "indicatorUrls": {
+      "stunting": "https://www.who.int/data/gho/indicator-metadata-registry/imr-details/72",
+      "wasting": "https://www.who.int/data/gho/indicator-metadata-registry/imr-details/302",
+      "underweight": "https://www.who.int/data/gho/indicator-metadata-registry/imr-details/27"
+    }
+  },
+  "nationalContext": {
+    "observed": {
+      "id": "bbs-unicef-mics-2025-final-tc8.1",
+      "publication": "Bangladesh MICS 2025 Survey Findings Report",
+      "surveyYear": 2025,
+      "publicationYear": 2026,
+      "edition": "Final",
+      "section": "Table TC.8.1",
+      "url": "https://www.unicef.org/bangladesh/media/13106/file/Bangladesh%202025%20MICS%20Survey%20Findings%20Report.pdf.pdf#page=188",
+      "population": "Bangladesh, children under 5 years",
+      "units": "percent (survey estimate)",
+      "reviewStatus": "original-table-read",
+      "datasetVersion": "MICS7 Final TC.8.1",
+      "indicators": {
+        "stunting": {
+          "percent": 24,
+          "n": 22274
+        },
+        "wasting": {
+          "percent": 12.9,
+          "n": 22247
+        },
+        "underweight": {
+          "percent": 23,
+          "n": 22530
+        }
+      }
+    },
+    "summit": {
+      "id": "user-supplied-summit-2027",
+      "publication": "National Nutrition Summit 2027 notice (as described by requester)",
+      "publicationYear": null,
+      "publicationDate": null,
+      "url": null,
+      "population": "Not independently verified",
+      "reviewStatus": "unverified-user-supplied-context",
+      "datasetVersion": "user-supplied-v1",
+      "targetYear": 2030,
+      "operator": "<",
+      "units": "percent",
+      "nationallyAdopted": null,
+      "indicators": {
+        "stunting": {
+          "reported": 24,
+          "target": 12
+        },
+        "wasting": {
+          "reported": 13,
+          "target": 7
+        },
+        "underweight": {
+          "reported": 24,
+          "target": 15
+        }
+      }
+    }
+  }
+}
