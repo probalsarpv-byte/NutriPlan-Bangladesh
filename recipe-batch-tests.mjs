@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {recipeBatchPlan,batchServingAtActual} from './recipe-batch-core.js';
+const read = n => JSON.parse(fs.readFileSync(new URL('./data/'+n,import.meta.url)));
+const [state,guide,profiles]=['fct-2013.json','guidelines-2025.json','retention-factors.json'].map(read);
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7*Math.max(1,Math.abs(b)),`${a} != ${b}`);
+const group=(label,minAge,maxAge,count,energy)=>({label,minAge,maxAge,count,sex:'F',stage:'base',menarche:'unknown',iron:'10',zinc:'',energy,energyMode:energy?'custom':'auto',energySource:energy?'Synthetic approved reference fixture':''});
+const g1=group('5 to 7',5,7,12,1200),g2=group('8 to 10',8,10,10,1600),g3=group('11 to 14',11,14,8,2000);
+const meal={id:'lunch',share:40};
+const schedule={name:'30 people test programme',start:'2026-12-21',days:3,coverageMode:'single',distribution:'single',referenceAccepted:false,slots:[meal]};
+const cfg={groups:[g1,g2,g3],schedule,overrides:{iron_mg:75}};
+const recipe={name:'Illustrative rice and lentils',ingredients:[
+ {code:'01_0012',grams:400,basis:'edible',mode:'retention',profile:'RF02',cookingMethod:'manual'},
+ {code:'02_0008',grams:200,basis:'edible',mode:'retention',profile:'RF04',cookingMethod:'manual'}
+ ],yieldMode:'measured',cookedWeight:2000,assumeStableMacros:true};
+const manual={meal:'lunch',dishShare:100,buffer:0,portions:[150,200,250].map(grams=>({mode:'manual',grams})),nutrientCoverage:{}};
+const pristine=JSON.stringify({cfg,recipe,manual});
+const batch=recipeBatchPlan(state,guide,cfg,recipe,profiles,manual);
+assert.equal(batch.plan.days,1,'recipe batch is one cooking event even when calendar spans several days');
+assert.equal(batch.plan.count,30);
+near(batch.plan.served,5800);near(batch.plan.production,5800);near(batch.plan.dailyScale,2.9);
+assert.deepEqual(batch.plan.groupResults.map(x=>x.served_g),[1800,2000,2000]);
+const short=batchServingAtActual(batch,5220);
+assert.equal(short.requiresDecision,true);
+near(short.shortage,580);
+assert.deepEqual(short.rows.map(g=>g.grams),[150,200,250]);
+const proportion=batchServingAtActual(batch,5220,true);
+assert.equal(proportion.requiresDecision,false);
+proportion.rows.forEach((g,i)=>near(g.grams,[135,180,225][i]));
+near(proportion.rows.reduce((s,g)=>s+g.totalGrams,0),5220);
+const extra=batchServingAtActual(batch,6000,true);
+near(extra.remaining,200);assert.equal(extra.factor,1);
+
+near(batch.kitchen.find(x=>x.code==='01_0012').grams,1160);
+near(batch.kitchen.find(x=>x.code==='02_0008').grams,580);
+near(batch.plan.procurement.find(x=>x.code==='01_0012').dailyEdible,1160);
+assert.equal(batch.nutrients.find(x=>x.key==='iron_mg').target,null,'do not apply the 75% whole-programme iron allocation to one dish');
+assert.equal(batch.nutrients.find(x=>x.key==='iron_mg').confirmedShortfall,false);
+const buffer=recipeBatchPlan(state,guide,cfg,recipe,profiles,{...manual,buffer:10});
+near(buffer.plan.production,6380);near(buffer.plan.served,5800);
+assert.deepEqual(buffer.nutrients,batch.nutrients,'buffer never increases served nutrients');
+const auto={...manual,dishShare:50,portions:cfg.groups.map(()=>({mode:'energy'})),nutrientCoverage:{protein_g:95}};
+const run=recipeBatchPlan(state,guide,cfg,recipe,profiles,auto);
+assert.deepEqual(run.nutrients.filter(x=>x.key==='energy_kcal').map(x=>x.target),[[240,240],[320,320],[400,400]]);
+assert.ok(run.nutrients.filter(x=>x.key==='protein_g').some(x=>x.confirmedShortfall),'shortfall only if allocated and reliably measured');
+assert.ok(run.nutrients.filter(x=>x.key==='iron_mg').every(x=>!x.confirmedShortfall));
+const alternative={...recipe,name:'Separate lentil-rich variant',ingredients:[{...recipe.ingredients[0],grams:350},{...recipe.ingredients[1],grams:250}]};
+const alt=recipeBatchPlan(state,guide,cfg,alternative,profiles,manual);
+near(alt.plan.served,batch.plan.served);near(alt.kitchen[1].grams,725);
+assert.notEqual(alt.nutrients.find(x=>x.key==='protein_g').amount,batch.nutrients.find(x=>x.key==='protein_g').amount);
+assert.equal(JSON.stringify({cfg,recipe,manual}),pristine,'neither baseline recipe nor population is mutated');
+assert.throws(()=>recipeBatchPlan(state,guide,cfg,{...recipe,yieldMode:'none',cookedWeight:null},profiles,manual),/known final cooked/);
+assert.throws(()=>recipeBatchPlan(state,guide,{...cfg,groups:[{...g1,energy:null,energyMode:'auto'},g2,g3]},recipe,profiles,auto),/single positive meal/);
+assert.throws(()=>recipeBatchPlan(state,guide,cfg,recipe,profiles,{...manual,meal:'dinner'}),/planned meal/);
+console.log('PASS recipe batching: 30-person, 5.8 kg fixed recipe, kitchen and purchase, event only, separate portion methods, deliberate nutrient goals, alternative comparison and missing-data gates.');
