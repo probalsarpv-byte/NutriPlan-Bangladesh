@@ -159,3 +159,6 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 - Added age/sex/activity FAO/WHO/UNU group reference estimates with explicit approval and documented custom totals; adult estimates require group mean weight. Supported maternal stages add the applicable Bangladesh NDG increment once.
 - Mixed or broad-age groups use actual subgroup counts for a weighted preview; split into exact reviewed groups before serving calculations. No midpoint of the Bangladesh adolescent envelope or 50/50 composition assumed.
 - Saved targets flow to Recipe Studio and Calendar through the existing Population handoff. Nutrient references, food composition data and v0.9.12 modes remain unchanged.
+
+## v0.9.14 — Per-person population energy input
+- Two choices: fixed calculation or manual kcal per person per day. The preview multiplies by headcount. Older records keep their original calculation history; exact accepted targets reopen with the same daily amount.
