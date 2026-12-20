@@ -154,3 +154,8 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 - Save a one-time same-kitchen cooked-weight observation for the same recipe proportions, food/method and setup. A changed basis invalidates the estimate; measured weight remains optional.
 - Interlinks with fixed Population batch sizing and the existing Calendar engine. An unresolved yield allows only eligible energy-based ingredient estimates; gram portions and cooked weight stay unresolved.
 - Preserves original recipes, food data, and NDG references. No blanket replacement of missing retention factors or unmeasured nutrient content.
+
+## v0.9.13 — Reviewed fixed Population energy targets
+- Added age/sex/activity FAO/WHO/UNU group reference estimates with explicit approval and documented custom totals; adult estimates require group mean weight. Supported maternal stages add the applicable Bangladesh NDG increment once.
+- Mixed or broad-age groups use actual subgroup counts for a weighted preview; split into exact reviewed groups before serving calculations. No midpoint of the Bangladesh adolescent envelope or 50/50 composition assumed.
+- Saved targets flow to Recipe Studio and Calendar through the existing Population handoff. Nutrient references, food composition data and v0.9.12 modes remain unchanged.

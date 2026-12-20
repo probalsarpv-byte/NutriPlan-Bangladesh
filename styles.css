@@ -79,3 +79,12 @@
 #recipeCookAutomation details{margin:.8rem 0}
 #recipeCookAutomation .table-wrap{margin:.4rem 0 .75rem}
 @media(max-width:650px){#recipeCookAutomation .pop-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Fixed energy planner: responsive actual subgroup cards. */
+.energy-reference-panel{border:1px solid var(--line);border-radius:.7rem;padding:.8rem;min-width:0;}
+.energy-reference-panel [hidden]{display:none!important;}
+.energy-stratum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.45rem .75rem;align-items:end;padding:.65rem 0;border-bottom:1px solid var(--line)}
+.energy-stratum label{min-width:0}
+.energy-reference-panel button{margin-top:.4rem}
+.energy-reference-panel .energy-approval{display:flex;align-items:center;min-height:44px;gap:.55rem;margin:.5rem 0}
+.energy-reference-panel .energy-approval input{flex:none;width:1.2rem;height:1.2rem}

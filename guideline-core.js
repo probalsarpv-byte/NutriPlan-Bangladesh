@@ -1,10 +1,10 @@
-import {energyFor,normalizeGroup,maternalReferenceSupported,stageIncrement} from './energy-core.js';
+import {energyFor,normalizeGroup,maternalReferenceSupported,stageIncrement,energyReferencePreview,canUseReferenceGroup} from './energy-core.js';
 // Pure, deterministic planning engine; no imputation or implicit bioavailability.
 export const FIELDS={energy_kcal:['Energy','kcal'],protein_g:['Protein','g'],fat_g:['Fat (from energy and Annex 8.1 %)','g'],fibre_g:['Fibre (Annex 8.1)','g'],vitamin_a_req_mcg:['Vitamin A (REq, not FCT RAE)','µg REq'],thiamin_mg:['Thiamin','mg'],riboflavin_mg:['Riboflavin','mg'],niacin_ne_mg:['Niacin equivalents','mg NE'],vitamin_b12_mcg:['Vitamin B12','µg'],folate_dfe_mcg:['Folate','µg DFE'],vitamin_c_mg:['Vitamin C','mg'],calcium_mg:['Calcium','mg'],phosphorus_mg:['Phosphorus','mg'],iron_mg:['Iron (selected bioavailability)','mg'],sodium_mg:['Sodium RI (not upper limit)','mg'],potassium_mg:['Potassium RI','mg'],magnesium_mg:['Magnesium','mg'],iodine_mcg:['Iodine','µg'],zinc_mg:['Zinc (selected bioavailability)','mg'],fruit_veg_g:['Fruit + vegetables (age guidance)','g']};
 export const PREGNANCY_STAGES=['preg1','preg2','preg3','pregUnknown'];
 export const LACTATION_STAGES=['lac1','lac2','lacUnknown'];
 export const STAGES=['base',...PREGNANCY_STAGES,...LACTATION_STAGES,'overlap'];
-export const GROUP_KEYS=['label','minAge','maxAge','sex','count','stage','iron','zinc','menarche','energy','energySource','energyMode','menopause','energyAverageAccepted','overlapPregnancy','overlapLactation'];
+export const GROUP_KEYS=['label','minAge','maxAge','sex','count','stage','iron','zinc','menarche','energy','energySource','energyMode','menopause','energyAverageAccepted','overlapPregnancy','overlapLactation','energyStrata','energyReferenceApproved','energyReferenceApprovalKey'];
 const num=v=>typeof v==='number'&&Number.isFinite(v);
 export function bounds(raw){if(num(raw)&&raw>=0)return [raw,raw];if(typeof raw!=='string'||!/^\+?\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?$/.test(raw))return null;let x=raw.replace(/^\+/,'').split('-').map(Number);return [Math.min(...x),Math.max(...x)];}
 function matches(a,age){if(a==='<1')return age===0;if(a.endsWith('+'))return age>=Number(a.split('-')[0].replace('+',''));let [l,h=l]=a.split('-').map(Number);return age>=l&&age<=h;}
@@ -16,13 +16,21 @@ export function validateGroup(g){
  if(!['M','F','mixed'].includes(g.sex)||!STAGES.includes(g.stage)||!['','15','12','10','5'].includes(g.iron)||!['','high','moderate','low'].includes(g.zinc)||!['unknown','pre','post'].includes(g.menarche))throw Error('Invalid population profile.');
  if(g.stage!=='base'&&(g.sex!=='F'||g.minAge<10))throw Error('Maternal cohort: use female population and record its actual ages (10+).');
  if(g.stage==='overlap'&&(!PREGNANCY_STAGES.includes(g.overlapPregnancy)||!LACTATION_STAGES.includes(g.overlapLactation)))throw Error('Select both stages or explicitly mark each unknown on the same-person cohort.');
- if(g.energyMode!==undefined&&!['auto','custom','baseline'].includes(g.energyMode))throw Error('Invalid energy mode');
+ if(g.energyMode!==undefined&&!['auto','custom','baseline','reference'].includes(g.energyMode))throw Error('Invalid energy mode');
  if(g.menopause!==undefined&&!['unknown','pre','peri','post'].includes(g.menopause))throw Error('Invalid menopause status');
  if(g.energyAverageAccepted!==undefined&&typeof g.energyAverageAccepted!=='boolean')throw Error('Invalid average energy acceptance');
  const mode=g.energyMode??(g.energy==null?'auto':'custom');
  if(mode==='baseline'&&!maternalReferenceSupported(g))throw Error('Baseline + NDG increment needs a supported single maternal stage and adult age 19–50.');
- if(mode!=='auto'&&(!num(g.energy)||g.energy<=0||g.energy>10000||typeof g.energySource!=='string'||!g.energySource.trim()||g.energySource.length>300))throw Error('Documented energy needs a positive value (≤10,000 kcal) and source.');
+ if((mode==='custom'||mode==='baseline')&&(!num(g.energy)||g.energy<=0||g.energy>10000||typeof g.energySource!=='string'||!g.energySource.trim()||g.energySource.length>300))throw Error('Documented energy needs a positive value (≤10,000 kcal) and source.');
  if(mode==='baseline'&&g.energy+stageIncrement(g.stage).kcal>10000)throw Error('Baseline plus increment exceeds 10,000 kcal.');
+ if(mode==='reference'){
+  const result=energyReferencePreview(g);
+  if(!result.ok)throw Error(result.reason||'Energy reference unavailable.');
+  if(!canUseReferenceGroup(g))throw Error('উপদলগুলো আলাদা করুন। / Split the mixed or broad-age composition into exact planning groups.');
+  if(g.energyReferenceApproved!==true||g.energyReferenceApprovalKey!==result.approvalKey)throw Error('প্রথমে ক্যালরির হিসাব দেখে অনুমোদন করুন। / Review and approve the reference energy target first.');
+  const {age,sex,count,activity,weight,pal}=g.energyStrata[0];
+  g={...g,energyStrata:[{age,sex,count,activity:activity||'',weight:weight??null,pal:pal??null}]};
+ }
  return normalizeGroup(g);
 }
 const envelope=xs=>[Math.min(...xs.map(x=>x[0])),Math.max(...xs.map(x=>x[1]))];
