@@ -202,3 +202,47 @@ Population: মোট calendar days এবং খাদ্য বিতরণে
   জন্মতারিখ ও স্বাস্থ্যতথ্য আছে; নিরাপদে রাখুন। এতে এনক্রিপশন নেই।
 - Privately test with synthetic data only until qualified clinical and field review.
   / পেশাগত ও মাঠপর্যায়ের যাচাইয়ের আগে শুধু কৃত্রিম ডাটা দিয়ে পরীক্ষা করুন।
+
+## 0.10.2 review candidate: child care / শিশু পুষ্টি
+
+1. **Child Nutrition → Dashboard & visits / শিশু পুষ্টি → ড্যাশবোর্ড ও সাক্ষাৎ।**
+   Search existing IDs and optional local names before adding a child. A new visit
+   has its own ID; save a draft before navigating, then resume it here. A correction
+   retains the original. Optional names or caregiver codes should be added only
+   on a private device. পুরোনো আইডি বা স্থানীয় নাম খুঁজে তারপর নতুন শিশু যোগ করুন।
+   নতুন সাক্ষাতের আলাদা আইডি থাকে। কাজ থামালে খসড়া সেভ করে পরে আবার খুলুন।
+2. **Growth assessment → IYCF & feeding → Dietary analysis / বৃদ্ধির মূল্যায়ন →
+   খাওয়ানো → খাদ্য বিশ্লেষণ।** Enter observed amounts separately from offered
+   and leftover quantities. Do not choose an approximate conversion without known
+   grams. IYCF and quantitative recall have different age clocks. An estimate or an
+   incomplete subtotal is not measured total intake. যা খেয়েছে, যা দেওয়া হয়েছিল
+   ও যা বাকি ছিল আলাদা লিখুন। অজানা পরিমাণকে শূন্য লিখবেন না।
+3. **Nutrient references / পুষ্টি রেফারেন্স।** Choose total diet, complementary
+   food, upper limit or breast milk; compare only like units and definitions.
+   Missing catalogue nutrient values say nothing about the child's deficiency.
+   বুকের দুধ, পরিপূরক খাবার ও মোট খাদ্যের রেফারেন্স এক নয়। রেফারেন্সের নিচে মান
+   পেলেই ঘাটতির রোগনির্ণয় হয় না।
+4. **Diet plan & counselling / খাদ্য পরিকল্পনা ও পরামর্শ।** This browser does not
+   print unverified named portions or supply clinical authorization. Referral flags
+   and unknown safety criteria block planning. Reports distinguish visits,
+   reported intake and past plans. বিপদসংকেত থাকলে খাদ্য পরিকল্পনা নয়; সরাসরি
+   স্বাস্থ্যসেবা নিন। যাচাইকৃত যোগ্যতা বা খাবারের প্রমাণ না থাকলে নামসহ পরিমাণ বের
+   হবে না।
+5. **Meal Planner → Mixed population programme / মিল প্ল্যানার → মিশ্র কর্মসূচি।**
+   Enter direct aggregate or screened cohorts. Verify counts are disjoint. Select
+   recipes in Recipe Studio, choose a preparation strategy, review the exact dated
+   serving matrix and transfer explicitly. A missing or held allocation is not food
+   served. প্রতিটি দলের বয়স ও পরিবেশন আলাদা রাখুন। একই বেসের উপকরণ একবার কেনার
+   হিসাবে আসে। রিভিউ বা ট্রান্সফার করলে মজুত নিজে থেকে বদলায় না।
+6. **Calendar Operations / ক্যালেন্ডার কার্যক্রম।** Open the exact programme ID.
+   To resume a mixed plan, use its ID back in Meal Planner and re-review current
+   sources and safety evidence. Old child archives are read-only; preview any
+   migration. Never merge stock across accounts. পুরোনো আর্কাইভ অক্ষত থাকে। আবার
+   চালু করতে সঠিক আইডি ও বর্তমান উৎস যাচাই করুন।
+7. **Local records & sources / স্থানীয় তথ্য ও উৎস।** Basic registry backup excludes
+   optional attachments; the explicit sensitive transfer preserves the supported
+   private care components and restores only into an empty database. Diet and
+   institutional records are not in that transfer. Keep readable backups securely;
+   do not send them to GitHub, analytics or AI tools. ব্যাকআপ এনক্রিপ্ট করা নয়।
+   ডেটা না মুছে আগের সংস্করণে ফিরুন; একটি নতুন না-বদলানো প্রোফাইলে রিস্টোর আগে
+   পরীক্ষা করুন।

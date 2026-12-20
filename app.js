@@ -38,6 +38,11 @@ function go(route,recipeTab,writeHistory=true){
  if(route==='recipe'&&recipeTab==='batch')route='recipeBatch';
  const id=route==='recipeBatch'?'recipe':route;
  if(!$(id)?.classList.contains('view'))return;
+ const from=document.querySelector('.view:not([hidden])')?.id??null;
+ if(from&&from!==id&&!document.dispatchEvent(new CustomEvent('nutriplan:before-view-change',{cancelable:true,detail:{from,to:id}}))){
+  if(!writeHistory){const current=document.querySelector('[data-view].active')?.dataset?.view??from;setRouteHash(current);}
+  return;
+ }
  document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!==id);
  setActiveRoute(route);
  if(writeHistory)setRouteHash(route);

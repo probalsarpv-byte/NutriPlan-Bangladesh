@@ -102,3 +102,30 @@ license, line endings and the SHA-256 manifest when preparing a release. Never
 reuse legacy population validation for an infant or let a child plan overwrite a
 legacy calendar or trigger a stock transaction. Release to clinical users requires
 separate local protocol sign-off and field review.
+
+## v0.10.2 staged release handover
+
+- Upstream baseline: `4aab776e7fc169dae9ebc3345a5bdb23810802e4` (PR #14);
+  candidate branch: `nutriplan-v0102-unified`. Every milestone is a separate Git
+  checkpoint. The downloadable patch is relative to that baseline. Never apply
+  it directly to production; compare SHA, run tests, and review authorizations.
+- The child registry DB version remains 1. Optional profiles, growth snapshots,
+  drafts, dietary history and maternal linkage are additive keys, not an in-place
+  bulk rewrite. Legacy readers can ignore new keys; deleting data in an old client
+  does not implement new-version cascade behavior. Do not use an old client to
+  administer a registry already used by the new version.
+- Institutional operations remain on the canonical store with additive
+  institutional metadata. Independent historical child archives remain in their
+  original store. Always preview a migration and reconcile stock identity; older
+  app versions do not understand the new review/resume capability. Preserve an
+  export of the affected programme before rollback or operational migration.
+- Run `node --test *tests.mjs scripts/test-child-anthro.mjs`,
+  `node scripts/refresh-release-cache.mjs --check` and
+  `node scripts/check-offline-closure.mjs`. Run dedicated Chromium scripts from
+  CHILD-V0102-BROWSER-QA.md, then verify the exact staged asset package.
+- When deploying an authorized PR, review all static assets and hashes as one
+  release. The existing service worker retains the old version if integrity
+  checks fail; users can close all tabs and reopen after the approved deploy.
+  To roll back, serve the exact baseline source/workers and reopen; never clear
+  IndexedDB/local storage to force an update. Use the reviewed data recovery path
+  if needed. No routine health-data upload, paid API, or credential is required.
