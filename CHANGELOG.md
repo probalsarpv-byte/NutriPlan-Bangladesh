@@ -165,3 +165,8 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 
 ## v0.9.15 — Pregnancy and lactation fixed calories
 - Use the selected maternity stage, female reference and a supported age band directly in the estimator. Shared-FAO-equation age bands no longer require fake exact age or count entry. Enter actual representative baseline weight and habitual activity, then use the explicit Calculate calories control. Overlap/unknown stages remain manual review only.
+
+## v0.9.16 — Recipe Studio before/after and Batch & Serving
+- Keep the before/after nutrient views and conditional cooking settings in one panel. Save directly below ingredients.
+- Move batch and serving into a dedicated tab with explicit saved-recipe selection; keep original Production and Calendar tools.
+- Add three FAO Bangladesh recipe drafts without transferring cooked yield or assigning ambiguous ingredients. Centralize recipe sources under Overview.
