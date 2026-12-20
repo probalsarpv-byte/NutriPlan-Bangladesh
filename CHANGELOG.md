@@ -131,3 +131,9 @@ See [Phase 09.5 notes](PHASE-09.5-NOTES.md). Weekly feeding schedules, editable 
 - Food database writes now compare the saved state in the same IndexedDB transaction as the write. A stale tab cannot overwrite newer data; file replacement and its rollback copy commit together. CSV and JSON import reject stale file selections.
 - Calendar and Population Planner agree that partial coverage requires at least two meals. Date inputs use a locale-independent Dhaka date; calendar selection stays in sync with its visible date input; applying the NDG reference checkbox recalculates instead of leaving stale reports.
 - The update control explains how to close/reopen the app without unnecessarily reloading the old app. No nutrient values, reference data, local storage keys or saved data formats were changed.
+
+## v0.9.9 — Faster ingredient entry
+- Search for a food and add that exact result in one click. The list shows the source name, preparation clue and Food ID, and stays available for the next ingredient.
+- Adds searchable Bengali, English, Roman Bangla and Food ID entry, feedback, a clear action, and touch-friendly row buttons.
+- Keeps measured household weights tied to the selected Food ID; adding a different food uses the usual editable starting weight without consuming the pending measure.
+- No change to nutrient data, recipe calculations or saved recipe format.
