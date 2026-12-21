@@ -4,7 +4,7 @@ import {MEALS,ALL_WEEKDAYS} from './unified-menu-core.js';
 import {AGE_CATEGORIES,energyFor,stageIncrement,menarcheApplicable,menopauseApplicable,energyReferencePreview,supportsReferencePlan,canUseReferenceGroup,referenceAgeAnchor} from './energy-core.js';
 import {FIELDS,GROUP_KEYS,STAGES,PREGNANCY_STAGES,LACTATION_STAGES,validateGuideline,validateGroup,calculate,groupRequirements} from './guideline-core.js';
 import {parseCSV,csvText} from './core.js';
-import {GENERAL_POPULATION_MIN_AGE,GENERAL_POPULATION_SCOPE_ERROR,assertGeneralPopulationScope,generalPopulationAgeChoices,hasUnderFiveGeneralGroups,preserveHistoricalPopulation,readHistoricalPopulationArchive} from './general-population-scope.js';
+import {GENERAL_POPULATION_MIN_AGE,GENERAL_PRESCHOOL_SCOPE,GENERAL_POPULATION_SCOPE_ERROR,isHistoricalPopulation,assertGeneralPopulationScope,generalPopulationAgeChoices,hasOutOfScopeGeneralGroups,preserveHistoricalPopulation,readHistoricalPopulationArchive} from './general-population-scope.js';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let data=null,report=null;const STORAGE='nutriplan-population-v2';const def=()=>({label:'Group 1',minAge:7,maxAge:9,sex:'mixed',count:1,stage:'base',iron:'',zinc:'',menarche:'unknown',energy:null,energySource:'',energyMode:'reference',menopause:'unknown'});
 const option=(v,t,current)=>`<option value="${esc(v)}" ${v===current?'selected':''}>${esc(t)}</option>`;
@@ -91,7 +91,7 @@ function appendGroup(inputGroup){assertGeneralPopulationScope([inputGroup]);cons
 ${field('label','Group name',input('label',g.label,'maxlength="120"'),true)}
 ${field('count','Count (integer)',input('count',g.count,'type="number" min="1" max="10000000" step="1"'))}
 ${field('stage','জীবনপর্যায় / Life stage',select('stage',stageOptions(STAGES),g.stage),true)}
-${field('category','Population category',`<select data-pop-category>${authoringAges.map(([id])=>option(id,id+' years',categoryFor(g))).join('')}${option('custom','Custom age range',categoryFor(g))}</select>`)}
+${field('category','Population category',`<select data-pop-category>${authoringAges.map(([id])=>option(id,id==='3-5'?'শিশু: ৩–৫ বছর / Children: 3–5 years':id+' years',categoryFor(g))).join('')}${option('custom','Custom age range',categoryFor(g))}</select>`)}
 ${field('minAge','Minimum age (completed years)',input('minAge',g.minAge,`type="number" min="${GENERAL_POPULATION_MIN_AGE}" max="120" step="1"`))}
 ${field('maxAge','Maximum age (completed years)',input('maxAge',g.maxAge,`type="number" min="${GENERAL_POPULATION_MIN_AGE}" max="120" step="1"`))}
 ${field('sex','Sex',select('sex',[['M','Male'],['F','Female'],['mixed','Mixed / unspecified']],g.sex))}
@@ -209,7 +209,7 @@ function updateBranch(el){
  if(maternal)get('sex').value='F';
  get('sex').disabled=maternal;
  const g={...groupObject(el),minAge:parseNum(get('minAge').value),maxAge:parseNum(get('maxAge').value)};
- if(hasUnderFiveGeneralGroups([g])){
+ if(hasOutOfScopeGeneralGroups([g])){
   el.querySelector('[data-energy-preview]').textContent=GENERAL_POPULATION_SCOPE_ERROR;
   const approval=el.querySelector('[data-energy-approval]');approval.checked=false;approval.dataset.approvalKey='';
   el.querySelector('[data-energy-reference-result]').textContent=GENERAL_POPULATION_SCOPE_ERROR;
@@ -250,7 +250,7 @@ function readSchedule(){const preset=$('popPreset').value;return {name:$('popMea
 function syncSchedule(){const sum=slots.reduce((n,s)=>n+s.share,0);$('popCoverage').value=Number.isFinite(sum)?sum:'';const ref=$('popPreset').value==='reference';$('popReferenceBox').hidden=!ref;$('popAddSlot').disabled=ref||slots.length>=6||$('popMode').value==='single';$('popScheduleSummary').textContent=`${slots.length} meal slots/day · ${Number($('popDays').value)||0} calendar days · ${Number.isFinite(sum)?sum.toFixed(2):'Invalid'}% daily energy. Planning presets are editable, not universal NDG targets.`;}
 function renderSlots(){const ref=$('popPreset').value==='reference';$('popSlots').innerHTML=slots.map((s,i)=>`<div class="um-slot-edit"><label>Meal / বেলা<select data-pop-slot="${i}" ${ref?'disabled':''}>${Object.entries(MEALS).map(([id,n])=>option(id,n,s.id)).join('')}</select></label><label>Daily energy %<input data-pop-share="${i}" type="number" min="0.001" max="100" step="any" value="${esc(s.share)}" ${ref?'disabled':''}/></label><button class="secondary" data-pop-slot-remove="${i}" ${ref||slots.length===1?'disabled':''}>Remove</button></div>`).join('');syncSchedule();}
 function applyPreset(preset){if(preset==='custom'){syncSchedule();return;}slots=PLANNING_PRESETS[preset].map(([id,share])=>({id,share}));$('popMode').value=preset==='single'?'single':'full';$('popReference').checked=false;renderSlots();}
-function readConfig(){ensurePopulationAuthoring();const groups=readGroups(),overrides={};for(const x of $('popOverrides').querySelectorAll('input'))if(x.value.trim()!=='')overrides[x.dataset.component]=parseNum(x.value);const schedule=readSchedule(),{coverage}=validateSchedule(schedule,overrides);return {groups,coverage:Math.min(100,coverage),overrides,meal:schedule.name,schedule};}
+function readConfig(){ensurePopulationAuthoring();const groups=readGroups(),overrides={};for(const x of $('popOverrides').querySelectorAll('input'))if(x.value.trim()!=='')overrides[x.dataset.component]=parseNum(x.value);const schedule=readSchedule(),{coverage}=validateSchedule(schedule,overrides);return {generalScope:GENERAL_PRESCHOOL_SCOPE,groups,coverage:Math.min(100,coverage),overrides,meal:schedule.name,schedule};}
 function setConfig(c,notify=true){assertGeneralPopulationScope(c.groups);$('popGroups').replaceChildren();c.groups.forEach(appendGroup);const sc=c.schedule||scheduleFromLegacy(c,today());$('popMeal').value=sc.name;$('popStart').value=sc.start;$('popDays').value=sc.days;for(const x of $('popWeekdays').querySelectorAll('input'))x.checked=(sc.weekdays||ALL_WEEKDAYS).includes(Number(x.value));$('popMode').value=sc.coverageMode;$('popPreset').value=sc.distribution;$('popReference').checked=!!sc.referenceAccepted;slots=structuredClone(sc.slots);for(const x of $('popOverrides').querySelectorAll('input'))x.value=c.overrides?.[x.dataset.component]??'';renderSlots();invalidate(notify);}
 function message(t,error=false){$('popStatus').textContent=t;$('popStatus').className=error?'error':'muted';}
 function invalidate(notify=true){report=null;$('popOutput').hidden=true;if(notify)document.dispatchEvent(new Event('nutriplan:population-dirty'));}
@@ -258,7 +258,7 @@ const fmt=v=>new Intl.NumberFormat('en',{maximumFractionDigits:6}).format(v);con
 function table(h,rows){return `<table><thead><tr>${h.map(x=>`<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(x=>`<td>${esc(x)}</td>`).join('')+'</tr>').join('')}</tbody></table>`;}
 let populationExternalChange=false;window.addEventListener('storage',e=>{if(e.key===STORAGE||e.key===null){populationExternalChange=true;invalidate();message('Population changed in another tab. Reload before saving.',true);}});
 let historicalPopulation=null;
-const archiveScope='Saved groups that include children under 5 are historical and remain unchanged. Start a separate 5+ draft or open Child Nutrition. / পাঁচ বছরের কম শিশুসহ সেভ করা দল পুরোনো রেকর্ড। এগুলো বদলাবে না। নতুন ৫+ খসড়া বা শিশু পুষ্টি খুলুন।';
+const archiveScope='This saved younger-child population is historical and remains unchanged. Start a separate 3+ draft or open Child Nutrition. / ছোট শিশুদের এই সেভ করা দল পুরোনো রেকর্ড। এগুলো বদলাবে না। নতুন ৩+ খসড়া বা শিশু পুষ্টি খুলুন।';
 function ensurePopulationAuthoring(){if(historicalPopulation!==null)throw Error(archiveScope);}
 function archivePanel(){
  const root=$('population');let panel=root.querySelector('[data-general-population-archive]');
@@ -281,22 +281,22 @@ function archiveEntry(raw,title){
  entry.append(subtitle,section,arcButton('Download original JSON / আসল JSON ডাউনলোড',()=>downloadHistoricalPopulation(raw)));return entry;
 }
 function renderPopulationArchive(){
- const panel=archivePanel(),note=arcNode('p','General meal planning: ages 5+. / মিল প্ল্যানার: ৫ বছর বা তার বেশি।');
+ const panel=archivePanel(),note=arcNode('p','Meal Planner: ages 3+. For child-specific texture and feeding guidance, use Child Nutrition. / মিল প্ল্যানার: ৩ বছর বা তার বেশি। শিশুদের খাবারের গঠন ও খাওয়ানোর নির্দেশনার জন্য শিশু পুষ্টি ব্যবহার করুন।');
  const child=arcButton('Open Child Nutrition / শিশু পুষ্টি খুলুন',()=>{});
  child.dataset.go='childGroup';
  panel.replaceChildren(note);
  if(historicalPopulation!==null){
   panel.append(child);
   panel.append(arcNode('p',archiveScope),
-   arcButton('Start a separate 5+ draft / আলাদা ৫+ খসড়া শুরু করুন',()=>{
-    if(!confirm('Keep the complete historical population in the local archive and start a blank, separate 5+ draft? No ages or counts will be carried over. / পুরোনো সব রেকর্ড রেখে আলাদা খালি ৫+ খসড়া শুরু করবেন? কোনো বয়স বা সংখ্যা নেওয়া হবে না।'))return;
+   arcButton('Start a separate 3+ draft / আলাদা ৩+ খসড়া শুরু করুন',()=>{
+    if(!confirm('Keep the complete historical population in the local archive and start a blank, separate 3+ draft? No ages or counts will be carried over. / পুরোনো সব রেকর্ড রেখে আলাদা খালি ৩+ খসড়া শুরু করবেন? কোনো বয়স বা সংখ্যা নেওয়া হবে না।'))return;
     try{
      if(populationExternalChange||localStorage.getItem(STORAGE)!==historicalPopulation)throw Error('Population changed in another tab. Reload before continuing.');
      preserveHistoricalPopulation(localStorage,historicalPopulation);
      historicalPopulation=null;
      const root=$('population');
      for(const el of root.querySelectorAll('[data-pop-archived-hidden]')){el.hidden=false;delete el.dataset.popArchivedHidden;}
-     invalidate();renderPopulationArchive();message('Separate 5+ draft ready. Historical population preserved. / আলাদা ৫+ খসড়া প্রস্তুত। পুরোনো রেকর্ড রাখা হয়েছে।');
+     invalidate();renderPopulationArchive();message('Separate 3+ draft ready. Historical population preserved. / আলাদা ৩+ খসড়া প্রস্তুত। পুরোনো রেকর্ড রাখা হয়েছে।');
     }catch(err){panel.append(arcNode('p',err.message));}
    }));
  }
@@ -321,7 +321,7 @@ function renderReport(c,result){report={c,result};$('popOutput').hidden=false;$(
 function download(name,rows){const safe=rows.map(r=>r.map(v=>typeof v==='string'&&/^[\s]*[=+@-]/.test(v)?"'"+v:v));const u=URL.createObjectURL(new Blob([csvText(safe)],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function exportReport(){if(!report)throw Error('Calculate first.');const {c,result}=report;const rows=[['programme','start','end','days','scope','group','meal','component','unit','people','coverage_pct','full_daily_person_min','full_daily_person_max','full_daily_group_min','full_daily_group_max','programme_daily_person_min','programme_daily_person_max','programme_daily_group_min','programme_daily_group_max','programme_total_min','programme_total_max','source_pages_printed','notes']];const pair=r=>r??['',''];for(const t of result.totals)rows.push([c.meal,c.schedule.start,result.end,result.days,'population','ALL','',t.key,t.unit,result.count,t.allocation,'','',...pair(t.dailyGroup),'','',...pair(t.programmeDailyGroup),...pair(t.programmeTotal),'','Known people '+t.knownPeople+'/'+result.count]);for(const r of result.rows)rows.push([c.meal,c.schedule.start,result.end,result.days,'group',r.group,'',r.key,r.unit,r.count,r.allocation,...pair(r.dailyPerson),...pair(r.dailyGroup),...pair(r.programmeDailyPerson),...pair(r.programmeDailyGroup),...pair(r.programmeTotal),r.pages.join(';'),r.notes.join('; ')]);for(const r of result.mealRows)rows.push([c.meal,c.schedule.start,result.end,result.days,'meal_energy',r.group,r.slot,'energy_kcal','kcal',r.count,r.share,'','','','',...pair(r.person),...pair(r.groupDaily),...pair(r.total),r.pages.join(';'),r.notes.join('; ')]);download('nutriplan-population-report.csv',rows);}
 function renderSources(){if(!data)return;const page=$('guidePage').value,q=$('guideSearch').value.toLowerCase().trim();const rows=data.rows.filter(r=>(!page||String(r.page)===page)&&(!q||[r.age,r.sex,r.stage,r.key,r.raw,r.note].join(' ').toLowerCase().includes(q)));$('guideRows').innerHTML=`<p class="muted">${rows.length} source cells</p>`+table(['Printed / PDF page','Age band','Sex','Stage','Component','Printed value','Status / note'],rows.map(r=>[`${r.page} / ${r.pdf_page}`,r.age,r.sex,r.stage,r.key,r.raw??'—',r.blocked?'Review required · '+r.note:r.raw===null?'Missing in source':r.note||'Source value']));$('guideRules').innerHTML=table(['Dietary factor','Target','Unit'],data.population_rules);$('guideDDP').innerHTML=table(['Food group','g/person/day'],data.ddp_2015_2430_kcal);$('guideAge').innerHTML=table(['Age (years)','Fruit + vegetables g/day','Food-based fibre g/day','Printed page'],data.age_food_rules.map(r=>[r.age,r.fruit_veg_g,r.fibre_g,r.page]));}
-async function start(){$('popStart').value=today();renderSlots();for(const [k,[label]] of Object.entries(FIELDS)){$('popOverrides').insertAdjacentHTML('beforeend',`<label>${esc(label)} (%)<input type="number" min="0" max="100" step="any" placeholder="Default" data-component="${esc(k)}"></label>`);}appendGroup(def());$('popGroups').firstElementChild.dataset.initialExample='1';renderPopulationArchive();try{const prior=localStorage.getItem(STORAGE);if(prior&&hasUnderFiveGeneralGroups(JSON.parse(prior)?.groups))holdHistoricalPopulation(prior);}catch{}try{const r=await fetch('./data/guidelines-2025.json');if(!r.ok)throw Error('HTTP '+r.status);data=validateGuideline(await r.json());renderSources();for(const el of $('popGroups').children)updateBranch(el);try{const saved=localStorage.getItem(STORAGE);if(saved){const c=JSON.parse(saved);if(hasUnderFiveGeneralGroups(c?.groups))holdHistoricalPopulation(saved);else{calculate(data,c.groups,c.coverage,c.overrides);setConfig(c,false);}}}catch(e){message('Saved population configuration not restored: '+e.message,true);}document.dispatchEvent(new Event('nutriplan:population-ready'));}catch(e){message('Guideline load failed: '+e.message,true);$('guideRows').textContent='Guideline source could not be loaded.';}}
+async function start(){$('popStart').value=today();renderSlots();for(const [k,[label]] of Object.entries(FIELDS)){$('popOverrides').insertAdjacentHTML('beforeend',`<label>${esc(label)} (%)<input type="number" min="0" max="100" step="any" placeholder="Default" data-component="${esc(k)}"></label>`);}appendGroup(def());$('popGroups').firstElementChild.dataset.initialExample='1';renderPopulationArchive();try{const prior=localStorage.getItem(STORAGE);if(prior&&isHistoricalPopulation(JSON.parse(prior)))holdHistoricalPopulation(prior);}catch{}try{const r=await fetch('./data/guidelines-2025.json');if(!r.ok)throw Error('HTTP '+r.status);data=validateGuideline(await r.json());renderSources();for(const el of $('popGroups').children)updateBranch(el);try{const saved=localStorage.getItem(STORAGE);if(saved){const c=JSON.parse(saved);if(isHistoricalPopulation(c))holdHistoricalPopulation(saved);else{calculate(data,c.groups,c.coverage,c.overrides);setConfig(c,false);}}}catch(e){message('Saved population configuration not restored: '+e.message,true);}document.dispatchEvent(new Event('nutriplan:population-ready'));}catch(e){message('Guideline load failed: '+e.message,true);$('guideRows').textContent='Guideline source could not be loaded.';}}
 function populationChanged(e){
  if(e.target.closest('#popCohortBuilder'))return;
  const el=e.target.closest('.pop-group');
@@ -387,4 +387,4 @@ export function fixedPopulationForRecipe(){
 export function restorePopulationDraft(c){ensurePopulationAuthoring();setConfig(c);invalidate();}
 export function rawPopulationDraft(){ensurePopulationAuthoring();return {groups:[...$('popGroups').querySelectorAll('.pop-group')].map(groupObject),coverage:$('popCoverage').value,meal:$('popMeal').value,schedule:readSchedule(),overrides:Object.fromEntries([...$('popOverrides').querySelectorAll('input')].map(i=>[i.dataset.component,i.value]))};}
 
-export function commitCalendarSchedule(c){ensurePopulationAuthoring();assertGeneralPopulationScope(c.groups);if(populationExternalChange)throw Error('Population changed in another tab. Reload before saving.');if(!data)throw Error('Population references loading');const r=programmeRequirements(data,c.groups,c.schedule,c.overrides);localStorage.setItem(STORAGE,JSON.stringify(c));setConfig(c,false);renderReport(c,r);return r;}
+export function commitCalendarSchedule(c){ensurePopulationAuthoring();assertGeneralPopulationScope(c.groups);if(populationExternalChange)throw Error('Population changed in another tab. Reload before saving.');if(!data)throw Error('Population references loading');const r=programmeRequirements(data,c.groups,c.schedule,c.overrides);localStorage.setItem(STORAGE,JSON.stringify({...c,generalScope:GENERAL_PRESCHOOL_SCOPE}));setConfig(c,false);renderReport(c,r);return r;}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.12 · Premium Green and preschool planning
+
+- Adds the 3–5 completed-years preset to Meal Planner Population Planner. Child Nutrition and its under-five-specific controls are unchanged; general planning is not an age-specific texture assessment. Existing legacy archives remain accessible.
+- Uses ivory, emerald and clay accents in a lighter dashboard, with Individual and Group entry cards before the summary counts.
+- Applies matching surfaces, clearer forms and table stripes to child routes while preserving printed reports, scientific logic, saved records and the Meal Planner.
+
 ## 0.10.11 · Home reference library
 
 - Keeps adult-cohort planning off Meal Planner Overview without removing ordinary population planning.

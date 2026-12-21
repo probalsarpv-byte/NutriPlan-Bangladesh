@@ -1,3 +1,4 @@
+import {GENERAL_POPULATION_MIN_AGE} from './general-population-scope.js';
 // A stored label, URL or ID prefix never authorises access. Historical mixed
 // books are classified from every persisted and valid cohort scope.
 function band(g){
@@ -10,7 +11,8 @@ export function operationsWorkspaceScope(book){
  if(kind==='child'||kind==='migrated-child')return 'child';
  if(kind===undefined){
   const declared=book?.generalScope;
-  return declared?.kind==='general-5plus-v1'&&Number.isInteger(declared.minAgeYears)&&declared.minAgeYears>=5&&Number.isInteger(declared.maxAgeYears)&&declared.maxAgeYears>=declared.minAgeYears&&declared.maxAgeYears<=120?'general':'quarantine';
+  const floor=declared?.kind==='general-5plus-v1'?5:declared?.kind==='general-3plus-v2'?GENERAL_POPULATION_MIN_AGE:null;
+  return floor!==null&&Number.isInteger(declared.minAgeYears)&&declared.minAgeYears>=floor&&Number.isInteger(declared.maxAgeYears)&&declared.maxAgeYears>=declared.minAgeYears&&declared.maxAgeYears<=120?'general':'quarantine';
  }
  if(kind!=='mixed')return 'quarantine';
  const reviews=book.institutional.reviews;
