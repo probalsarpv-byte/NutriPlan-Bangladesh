@@ -696,7 +696,7 @@ function summary(r){
    table([t('Observation','পর্যবেক্ষণ'),t('Recorded','নথিভুক্ত')],observed),
    n('p',t('Reported barriers may need a feeding, health or WASH assessment. They do not establish the cause of a growth result.','বাধাগুলোর জন্য খাবার, স্বাস্থ্য বা পানি-স্যানিটেশন বিষয়ে আলাদা মূল্যায়ন লাগতে পারে। এগুলো বৃদ্ধির ফলের কারণ প্রমাণ করে না।'))));
  }
- p.append(n('p',t('A measurement is not a diagnosis. Scientific sources and calculation versions are listed under Nutrient references.','মাপ থেকে রোগনির্ণয় হয় না। বৈজ্ঞানিক উৎস ও হিসাবের সংস্করণ পুষ্টি রেফারেন্সে আছে।')));
+ p.append(n('p',t('A measurement is not a diagnosis. Scientific sources and calculation versions are in Home → References.','মাপ থেকে রোগনির্ণয় হয় না। বৈজ্ঞানিক উৎস ও হিসাবের সংস্করণ হোম → রেফারেন্সে আছে।')));
  return p;
 }
 const metricLabels={haz:['Height for age','বয়স অনুযায়ী উচ্চতা'],waz:['Weight for age','বয়স অনুযায়ী ওজন'],wlz:['Weight for length','দৈর্ঘ্য অনুযায়ী ওজন'],whz:['Weight for height','উচ্চতা অনুযায়ী ওজন'],baz:['BMI for age','বয়স অনুযায়ী BMI'],muac:['MUAC trend','বাহুর পরিধির পরিবর্তন']};
@@ -872,8 +872,8 @@ function referrals(){
  }
  return add(p,btn(t('Print referral summary','রেফারাল রিপোর্ট প্রিন্ট'),print,{class:'cn-no-print'}));
 }
-function reference(){
- const p=box(t('Scientific sources and data controls','বৈজ্ঞানিক উৎস ও তথ্য নিয়ন্ত্রণ'));
+function renderHomeChildReferences(){
+ const p=box(t('Child nutrition: scientific sources','শিশু পুষ্টির বৈজ্ঞানিক উৎস'));
  const sources=[
  ['WHO 2006 Child Growth Standards','https://www.who.int/tools/child-growth-standards'],
  ['WHO 2007 Growth Reference','https://www.who.int/tools/growth-reference-data-for-5to19-years'],
@@ -894,6 +894,12 @@ function reference(){
  ];
  p.append(add(n('ul'),...sources.map(x=>add(n('li'),refs(...x)))));
  p.append(n('p',t('Clinical review, nationally approved referral workflows and field validation are separate release gates. Neither this programme nor its tables establish a diagnosis.','ক্লিনিক্যাল পর্যালোচনা, জাতীয়ভাবে অনুমোদিত রেফারাল প্রক্রিয়া ও মাঠ যাচাই আলাদা ধাপ। এই হিসাব থেকে রোগনির্ণয় হয় না।')));
+ document.getElementById('childReferenceSources')?.replaceChildren(p);
+}
+renderHomeChildReferences();
+document.addEventListener('nutriplan:language-changed',renderHomeChildReferences);
+function reference(){
+ const p=box(t('Local data controls','স্থানীয় তথ্য নিয়ন্ত্রণ'));
  if(!store)return p;
  const s=box(t('Local backup and deletion','স্থানীয় ব্যাকআপ ও রেকর্ড মুছুন'));
  s.append(tone(t('The basic backup contains dates of birth and health measurements. It does not contain optional names, drafts, dietary recalls, meal plans or maternal links. Anyone with the unencrypted file can read it. Never upload it to GitHub.','সাধারণ ব্যাকআপে জন্মতারিখ ও স্বাস্থ্যতথ্য থাকে। ঐচ্ছিক নাম, খসড়া, খাদ্যতথ্য, খাবারের পরিকল্পনা বা মায়ের সঙ্গে সংযোগ এতে থাকে না। এনক্রিপশন নেই। এটি GitHub-এ আপলোড করবেন না।')));

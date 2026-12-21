@@ -295,3 +295,8 @@ The group recipe calculator is the same editor as Recipe Studio. A saved manual 
 The Child Nutrition dashboard shows local active children, saved assessments, and child programmes. Individual and Group still open separately. Wider nutrient and operations tables scroll inside their own region rather than moving the entire page. Theme controls light/dark appearance; printed reports keep a plain background.
 
 বাংলা: শিশু পুষ্টির ড্যাশবোর্ডে এই ব্রাউজারে থাকা সক্রিয় শিশু, সেভ করা মূল্যায়ন ও দলগত কর্মসূচির সংখ্যা দেখা যায়। বড় টেবিল ফোনে টেবিলের ভেতরেই ডানে-বাঁয়ে সরবে। লাইট ও ডার্ক থিম বদলানো যাবে; প্রিন্টে সাদামাটা পটভূমি থাকবে।
+
+
+হোম → রেফারেন্স খুললে ক্যালরি হিসাব, জাতীয় নির্দেশিকা, শিশু পুষ্টি, খাদ্য ডাটাবেস ও রেসিপির উৎস একসঙ্গে পাবেন। মিল প্ল্যানারের পরিচিতি থেকে আলাদা প্রাপ্তবয়স্ক দলের পরিকল্পনা নেই; সাধারণ পরিকল্পনার জন্য Population Planner ব্যবহার করুন।
+
+Use Home → References for the source library. Use the Population Planner for general group calculations.

@@ -129,3 +129,6 @@ separate local protocol sign-off and field review.
   To roll back, serve the exact baseline source/workers and reopen; never clear
   IndexedDB/local storage to force an update. Use the reviewed data recovery path
   if needed. No routine health-data upload, paid API, or credential is required.
+
+
+v0.10.11 is a presentation-only release. No storage migration. `#references` and the legacy `#view=guideline` open the same reference view; `#recipeSourceReferences` still resolves. Report/CSV provenance is retained. Roll back by redeploying the prior release, including its service worker and both manifests, without clearing local site data.

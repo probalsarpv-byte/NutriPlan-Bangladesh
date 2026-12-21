@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "version": "0.10.10",
+  "version": "0.10.11",
   "baseline": "2dd803960ad4bfc2f1d2da5f6f654e8c59e98449",
-  "workerCache": "nutriplan-v0.10.10-7aea4a9d363b",
+  "workerCache": "nutriplan-v0.10.11-5ae24882b05d",
   "assets": {
     "USER-MANUAL.md": {
-      "bytes": 51238,
-      "sha256": "7d72c2a63198923caae677b90ae4fdfb877b72c4347d2b4e1ebf9ad2c5c22a76",
+      "bytes": 51951,
+      "sha256": "f844b6b7918ee101fd3e9304b150268c7145a51946934cdeae5923f440245820",
       "cache": "pinned"
     },
     "app.js": {
-      "bytes": 25742,
-      "sha256": "48b43cd88343df33eb1417d6bd177cc78b3cd760b0e02d0e179ab560105457cb",
+      "bytes": 25833,
+      "sha256": "401162ebf3c0ceddadd54dcf626516f1a9efc169f3826f4ecaa4e7322ec89303",
       "cache": "pinned"
     },
     "batch-program-core.js": {
@@ -185,8 +185,8 @@
       "cache": "pinned"
     },
     "child-nutrition-ui.js": {
-      "bytes": 103959,
-      "sha256": "72a0a27691c927471a6c232839719bea4cf9c6813b1845e106cca3d32c401d1a",
+      "bytes": 104261,
+      "sha256": "68cf3e2dcf9b666c97b28f7a941aa7ee5eb04fbd4d5caf8bd9548b9fa11342a8",
       "cache": "pinned"
     },
     "child-nutrition.css": {
@@ -475,8 +475,8 @@
       "cache": "pinned"
     },
     "guideline-ui.js": {
-      "bytes": 53802,
-      "sha256": "aee469211ba219d1492cf32da953b65a0a2c78b022f223b48ba6acc2de4de6a6",
+      "bytes": 53115,
+      "sha256": "e3474a68f60e5439a9de401c3f0bb41af2fb532725ccb1c437c15f3add45075f",
       "cache": "pinned"
     },
     "icon.svg": {
@@ -485,8 +485,8 @@
       "cache": "pinned"
     },
     "index.html": {
-      "bytes": 125534,
-      "sha256": "79adef769d4fc3c2c4c0606d04c3b07edb4c52059d12e16ef62a0f6d67f9a9e8",
+      "bytes": 127368,
+      "sha256": "cc970a8042cadaedf804cc955882384df13f7fb99deb3f542fb8dc2350bda2ae",
       "cache": "pinned"
     },
     "manifest.webmanifest": {
@@ -631,7 +631,7 @@
     },
     "sw.js": {
       "bytes": 13788,
-      "sha256": "2eb341a5b4dca4b08618535e2aa7be0715167abc63a64d69bb3e5822c7e459dc",
+      "sha256": "f8cf4f2721533839020bbd2c8d2caf80e00499785e0e040363f2fe67f271cc78",
       "cache": "worker"
     },
     "unified-menu-core.js": {
@@ -656,7 +656,7 @@
     },
     "version.json": {
       "bytes": 22,
-      "sha256": "92d5af9816b90a3ca533846bcff5d844a1f8c2e29444ab62309fd8b82522683d",
+      "sha256": "0c89fa631fefedc58dd4aac476d7fbf31ba0764bc4c5c33e21c20b18f9e06463",
       "cache": "pinned"
     },
     "workflow-core.js": {
