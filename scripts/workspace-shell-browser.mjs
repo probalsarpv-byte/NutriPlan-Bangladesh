@@ -142,3 +142,53 @@ test('real workspace entry: two cards, isolated route navigation, direct legacy 
   assert.deepEqual(crashes,[]);assert.deepEqual(outside,[]);
  }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 });
+
+test('Premium Green: desktop and Bengali phone layout, keyboard routes, dark mode', {skip:!pw||!chrome,timeout:110000},async()=>{
+ const {chromium}=await import(pathToFileURL(pw).href),server=testServer();
+ await new Promise(r=>server.once('listening',r));
+ const url='http://127.0.0.1:'+server.address().port;
+ const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox']});
+ try{
+  const context=await browser.newContext({viewport:{width:1200,height:900},serviceWorkers:'block'});
+  await context.addInitScript(()=>{localStorage.setItem('np-language','en');localStorage.setItem('nutriplan-theme','light');});
+  const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(22000);
+  await p.goto(url,{waitUntil:'domcontentloaded'});
+  await p.locator('#home [data-go=childDashboard]').click();
+  const dash=p.locator('.cn-dashboard'),hero=dash.locator('.cn-dash-hero'),cards=dash.locator('.cn-dash-card');
+  await hero.getByRole('heading',{name:'Child dashboard',exact:true}).waitFor();
+  assert.equal(await cards.count(),2);
+  assert.deepEqual(await dash.locator(':scope > *').evaluateAll(el=>el.map(e=>e.classList[0])),['cn-dash-hero','cn-dash-choices','cn-metrics']);
+  assert.equal(await hero.evaluate(e=>getComputedStyle(e).getPropertyValue('--cn-canvas').trim()),'#f7f5ec');
+  assert.ok((await hero.evaluate(e=>getComputedStyle(e).backgroundImage)).includes('rgb(255, 253, 247)'));
+  await p.locator('#mealWorkspaceNav').waitFor({state:'hidden'});
+  if(process.env.NP_SHOTS)await dash.screenshot({path:process.env.NP_SHOTS+'/desktop.png'});
+  await p.locator('#theme').click();
+  assert.equal(await hero.evaluate(e=>getComputedStyle(e).getPropertyValue('--cn-canvas').trim()),'#14271f');
+  if(process.env.NP_SHOTS)await dash.screenshot({path:process.env.NP_SHOTS+'/desktop-dark.png'});
+  await p.locator('#theme').click();
+  await p.setViewportSize({width:320,height:800});
+  await p.locator('#language').click();
+  await hero.getByRole('heading',{name:'শিশু ড্যাশবোর্ড',exact:true}).waitFor();
+  const bounds=await cards.evaluateAll(cc=>cc.map(x=>({x:x.offsetLeft,y:x.offsetTop})));
+  assert.equal(bounds[0].x,bounds[1].x);
+  assert.ok(bounds[1].y>bounds[0].y,'mobile child routes must stack');
+  const fits=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
+  assert.ok(await fits(),'child dashboard horizontally overflows');
+  if(process.env.NP_SHOTS)await dash.screenshot({path:process.env.NP_SHOTS+'/mobile-bn.png'});
+  const individual=dash.locator('[data-view=childNutrition]');
+  await p.keyboard.press('Tab');
+  await individual.focus();
+  assert.equal(await individual.evaluate(el=>getComputedStyle(el,'::after').outlineStyle),'solid');
+  await p.keyboard.press('Enter');
+  const app=p.locator('#childNutritionApp');
+  await p.locator('#childNutritionApp[data-child-mode=individual]').waitFor();
+  assert.match(p.url(),/#child-nutrition$/);
+  assert.ok(await fits(),'individual route horizontally overflows');
+  assert.ok((await app.evaluate(e=>getComputedStyle(e).getPropertyValue('--ci-surface'))).includes('#fffdf7'));
+  await p.goto(url+'/#child-nutrition-dashboard',{waitUntil:'domcontentloaded'});
+  await dash.locator('[data-dash-card=group] button').click();
+  await p.locator('#childNutritionApp[data-child-mode=group]').waitFor();
+  assert.ok(await fits(),'group route horizontally overflows');
+  assert.deepEqual(errors,[]);
+ }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
+});

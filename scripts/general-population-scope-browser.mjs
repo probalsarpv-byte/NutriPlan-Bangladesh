@@ -13,7 +13,7 @@ const heritage={groups:[{label:'Original spanning group',count:7,minAge:4,maxAge
 const storedKey='nutriplan-population-v2', archiveKey='nutriplan-population-historical-under-five-v1';
 const csv=age=>Buffer.from(GROUP_KEYS.join(',')+'\n'+GROUP_KEYS.map(k=>({label:'CSV group '+age,minAge:age,maxAge:age,sex:'mixed',count:7,stage:'base',menarche:'unknown',energy:1200,energyMode:'custom'}[k]??'')).join(',')+'\n');
 
-test('real Meal Planner population permits 5 exactly, blocks under-five authoring/CSV, and preserves all historical rows', {skip:!pw||!bin,timeout:120000},async()=>{
+test('real Meal Planner population permits preschool cohorts, blocks under-three authoring/CSV, and preserves all historical rows', {skip:!pw||!bin,timeout:120000},async()=>{
  const {chromium}=await import(pathToFileURL(pw).href);
  const server=createServer(async(req,res)=>{try{
    const pathname=new URL(req.url,'http://127.0.0.1').pathname,path=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
@@ -32,34 +32,49 @@ test('real Meal Planner population permits 5 exactly, blocks under-five authorin
   const enter=async()=>{await p.goto(base);await p.locator('button[data-go=mealPlanner]').first().click();await p.locator('button[data-view=population]').first().click();};
   await enter();
   const panel=p.locator('[data-general-population-archive]');
-  await panel.getByText(/Saved groups that include children under 5/).waitFor();
+  await panel.getByText(/This saved younger-child population is historical/).waitFor();
   assert.equal(await panel.getByText('Original spanning group',{exact:true}).count(),0);
   assert.equal(await p.locator('#popCalc').isVisible(),false);
   assert.ok(await p.evaluate(key=>localStorage.getItem(key),storedKey));
   assert.match(await p.evaluate(async()=>{try{(await import('/guideline-ui.js')).getPopulationConfig();return '';}catch(e){return e.message;}}),/historical/);
-  await panel.getByRole('button',{name:/Start a separate 5\+ draft/}).click();
+  await panel.getByRole('button',{name:/Start a separate 3\+ draft/}).click();
   await p.locator('#popCalc').waitFor();
   const age=p.locator('[data-pop-category]').first();
-  assert.deepEqual(await age.locator('option').evaluateAll(es=>es.slice(0,2).map(e=>e.value)),['5-6','7-9']);
-  assert.equal(await p.locator('[data-g=minAge]').first().getAttribute('min'),'5');
+  assert.deepEqual(await age.locator('option').evaluateAll(es=>es.slice(0,2).map(e=>e.value)),['3-5','5-6']);
+  assert.equal(await p.locator('[data-g=minAge]').first().getAttribute('min'),'3');
+  await age.selectOption('3-5');
+  assert.equal(await p.locator('[data-g=minAge]').first().inputValue(),'3');
+  assert.equal(await p.locator('[data-g=maxAge]').first().inputValue(),'5');
   await age.selectOption('custom');
-  await p.locator('[data-g=minAge]').first().fill('4');
+  await p.locator('[data-g=minAge]').first().fill('2');
   await p.locator('#popCalc').click();
   assert.match(await p.locator('#popStatus').textContent(),/Use Child Nutrition/);
   const sections=p.locator('#population details').filter({has:p.locator('#popFile')});
   if(!await p.locator('#popImport').isVisible())await sections.first().locator('summary').first().click();
-  await p.locator('#popFile').setInputFiles({name:'bad.csv',mimeType:'text/csv',buffer:csv(4)});
+  await p.locator('#popFile').setInputFiles({name:'bad.csv',mimeType:'text/csv',buffer:csv(2)});
   await p.locator('#popImport').click();
   await p.waitForFunction(()=>document.querySelector('#popStatus').textContent.includes('Use Child Nutrition'));
-  await p.locator('#popFile').setInputFiles({name:'age5.csv',mimeType:'text/csv',buffer:csv(5)});
+  await p.locator('#popFile').setInputFiles({name:'age3.csv',mimeType:'text/csv',buffer:csv(3)});
   await p.locator('#popImport').click();
-  await p.waitForFunction(()=>document.querySelector('#popGroups [data-g="label"]').value==='CSV group 5');
-  assert.equal(await p.locator('[data-g=minAge]').first().inputValue(),'5');
+  await p.waitForFunction(()=>document.querySelector('#popGroups [data-g="label"]').value==='CSV group 3');
+  assert.equal(await p.locator('[data-g=minAge]').first().inputValue(),'3');
   assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),archiveKey),[JSON.stringify(heritage)]);
   assert.equal(await p.evaluate(k=>localStorage.getItem(k),storedKey),JSON.stringify(heritage));
   await p.locator('#popCalc').click();
-  await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).groups[0].minAge===5,storedKey);
+  await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).groups[0].minAge===3,storedKey);
   assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),archiveKey),[JSON.stringify(heritage)]);
+  await p.reload({waitUntil:'domcontentloaded'});
+  await p.waitForFunction(()=>document.querySelector('#popGroups [data-g=minAge]')?.value==='3');
+  assert.equal(await p.locator('#popCalc').isVisible(),true);
+  await p.goto(base+'/#view=unifiedMenu');
+  await p.locator('#umGroups').getByText('CSV group 3',{exact:true}).waitFor({state:'attached'});
+  assert.match(await p.locator('#umGroups').textContent(),/3–3/);
+
+  assert.equal(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).generalScope,storedKey),'general-3plus-v2');
+  await p.goto(base+'/#child-nutrition-dashboard');
+  await p.locator('.cn-dash-card[data-dash-card=group] button').click();
+  await p.locator('#childNutritionApp[data-child-mode=group]').waitFor();
+  assert.match(await p.locator('#childNutritionApp').innerText(),/36[–-]59|36 to 59|৩৬[–-]৫৯/);
   assert.deepEqual(errors,[]);await ctx.close();
  }finally{await b?.close();await new Promise(r=>server.close(r));}
 });

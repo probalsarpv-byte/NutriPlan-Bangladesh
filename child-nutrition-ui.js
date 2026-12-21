@@ -272,7 +272,7 @@ function childDashboard(){
   choices.append(add(card,add(n('div',null,{class:'cn-card-heading'}),cnIcon(icon),n('span',eyebrow),add(n('span',null,{class:'cn-card-arrow','aria-hidden':'true'}),cnIcon('arrow'))),
    button,n('p',description,{id:'cnDashDescription'+i})));
  });
- dashboard.append(hero,metrics,choices);
+ dashboard.append(hero,choices,metrics);
  if(store)store.listCareProfiles().then(profiles=>{
   if(dashboard.isConnected)active.v.textContent=fnum(profiles.filter(x=>x.status==='active').length,0);
  }).catch(()=>{});

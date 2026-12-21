@@ -1,15 +1,19 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {assertGeneralPopulationScope,hasUnderFiveGeneralGroups,generalPopulationAgeChoices,preserveHistoricalPopulation,readHistoricalPopulationArchive,POPULATION_ARCHIVE_KEY} from './general-population-scope.js';
+import {assertGeneralPopulationScope,GENERAL_PRESCHOOL_SCOPE,isHistoricalPopulation,hasUnderFiveGeneralGroups,generalPopulationAgeChoices,preserveHistoricalPopulation,readHistoricalPopulationArchive,POPULATION_ARCHIVE_KEY} from './general-population-scope.js';
 import {AGE_CATEGORIES} from './energy-core.js';
 
-test('general population includes the fifth birthday and rejects any group spanning or below it',()=>{
+test('general population offers ages 3 through 5 and never admits children below age 3',()=>{
  const choices=generalPopulationAgeChoices(AGE_CATEGORIES);
- assert.deepEqual(choices[0],['5-6',5,6]);assert.ok(choices.every(([,min])=>min>=5));
+ assert.deepEqual(choices[0],['3-5',3,5]);assert.ok(choices.every(([,min])=>min>=3));
  assert.ok(AGE_CATEGORIES.some(([,min])=>min===1),'scientific registry keeps old reference categories');
- assert.doesNotThrow(()=>assertGeneralPopulationScope([{minAge:5,maxAge:5,energyStrata:[{age:5}]},{minAge:6,maxAge:8}]));
- for(const group of [{minAge:4,maxAge:6},{minAge:'4',maxAge:'4'},{minAge:5,maxAge:8,energyStrata:[{age:4}]}]){
+ const groups=[{minAge:3,maxAge:5,energyStrata:[{age:3},{age:4},{age:5}]},{minAge:6,maxAge:8}];
+ assert.doesNotThrow(()=>assertGeneralPopulationScope(groups));
+ assert.equal(isHistoricalPopulation({groups}),true);
+ assert.equal(isHistoricalPopulation({groups,generalScope:GENERAL_PRESCHOOL_SCOPE}),false);
+ for(const group of [{minAge:2,maxAge:5},{minAge:'2',maxAge:'2'},{minAge:3,maxAge:8,energyStrata:[{age:2}]}]){
   assert.throws(()=>assertGeneralPopulationScope([group]),/Child Nutrition/);
+  assert.equal(isHistoricalPopulation({groups:[group],generalScope:GENERAL_PRESCHOOL_SCOPE}),true);
  }
  assert.equal(hasUnderFiveGeneralGroups([{minAge:'5',maxAge:'6'}]),false);
 });
