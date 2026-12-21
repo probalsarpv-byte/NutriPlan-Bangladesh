@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "version": "0.10.9",
+  "version": "0.10.10",
   "baseline": "2dd803960ad4bfc2f1d2da5f6f654e8c59e98449",
-  "workerCache": "nutriplan-v0.10.9-5c5e7a90c173",
+  "workerCache": "nutriplan-v0.10.10-7aea4a9d363b",
   "assets": {
     "USER-MANUAL.md": {
-      "bytes": 50223,
-      "sha256": "6a7efe321f445b199d867d52139c6aa83cb7781210f96bd41bf1f50f409adb3c",
+      "bytes": 51238,
+      "sha256": "7d72c2a63198923caae677b90ae4fdfb877b72c4347d2b4e1ebf9ad2c5c22a76",
       "cache": "pinned"
     },
     "app.js": {
-      "bytes": 25707,
-      "sha256": "8b3ecf484908b289304be15f485d083e4c87358933df912a5ade303957c626aa",
+      "bytes": 25742,
+      "sha256": "48b43cd88343df33eb1417d6bd177cc78b3cd760b0e02d0e179ab560105457cb",
       "cache": "pinned"
     },
     "batch-program-core.js": {
@@ -115,8 +115,13 @@
       "cache": "pinned"
     },
     "child-group-menu-ui.js": {
-      "bytes": 47548,
-      "sha256": "9e0353cbdff218ad4882e19ece4740aba75194bedd0303989c87648c9563cfec",
+      "bytes": 47852,
+      "sha256": "cf250ab2ac2106f53d4538273a0282a88c75c8ce915b321d762390591672125b",
+      "cache": "pinned"
+    },
+    "child-group-polish.css": {
+      "bytes": 6807,
+      "sha256": "3f7d223e6368b76edf4f4d1566c2a6c91c9d3409fbc6c0e54638c1a34dfa7fc3",
       "cache": "pinned"
     },
     "child-group-texture-core.js": {
@@ -130,8 +135,13 @@
       "cache": "pinned"
     },
     "child-guideline-library-ui.js": {
-      "bytes": 13397,
-      "sha256": "e7ce33bcdd85e893ef8d3e7d2b274a6cdf948e9f70d8f1535ae52209dafaa21d",
+      "bytes": 13496,
+      "sha256": "383a0e9e83f360b5efc0193ee9be2eb864f39c3a3e1bbc12ca645dbb86acdd19",
+      "cache": "pinned"
+    },
+    "child-individual-polish.css": {
+      "bytes": 4150,
+      "sha256": "3df3bbe26fab199b04389d1f49861ca5d08ce29177aa2b61b00f1528f1529640",
       "cache": "pinned"
     },
     "child-integrated-report.js": {
@@ -175,13 +185,13 @@
       "cache": "pinned"
     },
     "child-nutrition-ui.js": {
-      "bytes": 100021,
-      "sha256": "8bcd1e3c22cf7318e06bfc87d02442c39db5bc6e635231616a29b6d4f57dc589",
+      "bytes": 103959,
+      "sha256": "72a0a27691c927471a6c232839719bea4cf9c6813b1845e106cca3d32c401d1a",
       "cache": "pinned"
     },
     "child-nutrition.css": {
-      "bytes": 3323,
-      "sha256": "831f971ffc6ee5dbd5b35dbed26c2c0d2819d7b1464a20587edfcafbffbe5ed3",
+      "bytes": 14119,
+      "sha256": "afbb5ae6d646a9abf71dcbceca24785eba98431d264a2e2e6ad552e521bc2ae2",
       "cache": "pinned"
     },
     "child-operations-core.js": {
@@ -232,6 +242,11 @@
     "child-recipe-library.js": {
       "bytes": 6580,
       "sha256": "4560c344ac5dd924ec8b26b77f40a1008b9056e534d2aa68ecb992ef459b12cd",
+      "cache": "pinned"
+    },
+    "child-recipe-polish.css": {
+      "bytes": 9329,
+      "sha256": "baf6a5a238cce0c8f08d127e15809db4e8bffabadead1977118ef4640c3b1718",
       "cache": "pinned"
     },
     "child-recipe-search.js": {
@@ -292,6 +307,11 @@
     "daily-targets-core.js": {
       "bytes": 784,
       "sha256": "05f7027f163056465481b46ee6dbc7d760b6ce760ad8e88a5990bc2ae8fadbd6",
+      "cache": "pinned"
+    },
+    "data-tables-polish.css": {
+      "bytes": 5972,
+      "sha256": "48dfe31d96d06fbdecc25207f7b2c793b88d43e19755712e8de2deb637b012eb",
       "cache": "pinned"
     },
     "data/audit-summary.json": {
@@ -465,8 +485,8 @@
       "cache": "pinned"
     },
     "index.html": {
-      "bytes": 125308,
-      "sha256": "87a57e1dc76d4de0401ed08c6aa83f674d2abd7b864724bcc022886a24ad6c41",
+      "bytes": 125534,
+      "sha256": "79adef769d4fc3c2c4c0606d04c3b07edb4c52059d12e16ef62a0f6d67f9a9e8",
       "cache": "pinned"
     },
     "manifest.webmanifest": {
@@ -610,8 +630,8 @@
       "cache": "pinned"
     },
     "sw.js": {
-      "bytes": 13413,
-      "sha256": "1765ac5e2e6a4a2d163701608f5cb4a6526fd61e72de275cc91f8a7bc027ddb8",
+      "bytes": 13788,
+      "sha256": "2eb341a5b4dca4b08618535e2aa7be0715167abc63a64d69bb3e5822c7e459dc",
       "cache": "worker"
     },
     "unified-menu-core.js": {
@@ -635,8 +655,8 @@
       "cache": "pinned"
     },
     "version.json": {
-      "bytes": 21,
-      "sha256": "89bd69b43b974769b95487cb7390b7b3a07eb8598923bd454425ae5fdc9a9acc",
+      "bytes": 22,
+      "sha256": "92d5af9816b90a3ca533846bcff5d844a1f8c2e29444ab62309fd8b82522683d",
       "cache": "pinned"
     },
     "workflow-core.js": {

@@ -1,0 +1,191 @@
+/* Data-table presentation. Keep the existing table markup and scroll owners. */
+:root {
+  --np-table-surface: #fffdf7;
+  --np-table-stripe: #f2f8f4;
+  --np-table-active: #e4f2ec;
+  --np-table-line: #c9ddd4;
+  --np-table-text: #173c34;
+  --np-table-header: #124139;
+  --np-table-heading: #fcfffe;
+  --np-table-header-line: #39635a;
+  --np-table-focus: #087f68;
+}
+
+html[data-theme="dark"] {
+  --np-table-surface: #142622;
+  --np-table-stripe: #192e29;
+  --np-table-active: #214137;
+  --np-table-line: #36574d;
+  --np-table-text: #e1f0e9;
+  --np-table-header: #214a40;
+  --np-table-heading: #f1f9f6;
+  --np-table-header-line: #527369;
+  --np-table-focus: #77d6bc;
+}
+
+:is(#main,#detail) :where(.table-wrap, .cn-scroll, .bp-table-wrap) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+:is(#main,#detail) :where(.table-wrap, .cn-scroll, .bp-table-wrap):has(> table) {
+  border: 1px solid var(--np-table-line);
+  border-radius: .65rem;
+  background-color: var(--np-table-surface);
+}
+
+:is(#main,#detail) :where(.table-wrap, .cn-scroll, .bp-table-wrap):focus-visible {
+  outline: 2px solid var(--np-table-focus);
+  outline-offset: 3px;
+}
+
+:is(#main,#detail) :where(table) {
+  color: var(--np-table-text);
+  background-color: var(--np-table-surface);
+  font-size: .875rem;
+  line-height: 1.43;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(#main,#detail) :where(table > caption) {
+  padding: .65rem .75rem;
+  text-align: start;
+  font-weight: 680;
+  overflow-wrap: anywhere;
+}
+
+:is(#main,#detail) :where(table > thead > tr > :is(th, td)) {
+  color: var(--np-table-heading);
+  background-color: var(--np-table-header);
+  border-block-end: 1px solid var(--np-table-header-line);
+  padding: .65rem .75rem;
+  font-size: .8125rem;
+  font-weight: 700;
+  text-align: start;
+  vertical-align: middle;
+}
+
+:is(#main,#detail) :where(table > thead > tr > :is(th, td)) :where(small, .muted) {
+  color: inherit;
+  opacity: 1;
+}
+
+:is(#main,#detail) :where(table > tbody > tr) {
+  --np-table-row: var(--np-table-surface);
+  background-color: var(--np-table-row);
+}
+
+:is(#main,#detail) :where(table > tbody > tr:nth-child(even)) {
+  --np-table-row: var(--np-table-stripe);
+}
+
+:is(#main,#detail) :where(table > tbody > tr:focus-within) {
+  --np-table-row: var(--np-table-active);
+}
+
+@media (hover: hover) {
+  :is(#main,#detail) :where(table > tbody > tr:hover) {
+    --np-table-row: var(--np-table-active);
+  }
+}
+
+:is(#main,#detail) :where(table > tbody > tr > :is(th, td), table > tfoot > tr > :is(th, td)) {
+  border-block-end: 1px solid var(--np-table-line);
+  padding: .55rem .75rem;
+}
+
+:is(#main,#detail) :where(table > tbody:last-child > tr:last-child > :is(th, td)) {
+  border-block-end-color: transparent;
+}
+
+:is(#main,#detail) :where(table > tbody > tr > th) {
+  color: inherit;
+  font-size: inherit;
+  font-weight: 680;
+}
+
+:is(#main,#detail) :where(table > tfoot > tr > :is(th, td)) {
+  color: var(--np-table-text);
+  background-color: var(--np-table-active);
+  font-weight: 700;
+}
+
+:is(#main,#detail) :where(table :is(th, td).num) {
+  text-align: end;
+}
+
+/* The stock register already freezes its first column; keep it opaque. */
+:is(#main,#detail) :where(.stock-register thead tr > :first-child) {
+  background-color: var(--np-table-header);
+  color: var(--np-table-heading);
+}
+
+:is(#main,#detail) :where(.stock-register tbody tr > :first-child) {
+  background-color: var(--np-table-row, var(--np-table-surface));
+}
+
+:is(#main,#detail) :where(.bp-shopping-table tbody td:last-child) {
+  color: var(--np-table-text);
+  background-color: var(--np-table-active);
+}
+
+@media (max-width: 540px) {
+  :is(#main,#detail) :where(table > :is(thead, tbody, tfoot) > tr > :is(th, td)) {
+    padding: .48rem .58rem;
+  }
+}
+
+@media print {
+  :is(#main,#detail) :where(.table-wrap, .cn-scroll, .bp-table-wrap, .meal-sheet, .stock-register),
+  #main #umOutput .table-wrap {
+    overflow: visible !important;
+    max-height: none !important;
+    border: 0;
+    border-radius: 0;
+  }
+
+  :is(#main,#detail) :where(table) {
+    min-width: 0 !important;
+    font-size: 9pt;
+  }
+
+  :is(#main,#detail) :where(table, table > caption, table > :is(thead, tbody, tfoot) > tr, table :is(th, td)) {
+    color: #111 !important;
+    background: #fff !important;
+    border-color: #aaa !important;
+    box-shadow: none !important;
+  }
+
+  :is(#main,#detail) :where(table thead) { display: table-header-group; }
+  :is(#main,#detail) :where(table tfoot) { display: table-footer-group; }
+  :is(#main,#detail) :where(table tr) { break-inside: avoid; }
+
+  :is(#main,#detail) :where(table :is(th, td)) {
+    position: static !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    padding: .3rem .4rem;
+  }
+}
+
+/* The Food Database uses real buttons rather than table rows. Give the
+   comparison list the same scan-friendly treatment without changing controls. */
+@media screen {
+  #foods #foodList{border:1px solid var(--np-table-line);border-radius:1rem;overflow:hidden;background:var(--np-table-surface)}
+  #foods #foodList:empty{display:none}
+  #foods #foodList .food-row{
+    width:100%;min-width:0;margin:0;padding:.8rem;min-height:3.65rem;
+    border:none;border-bottom:1px solid var(--np-table-line);border-radius:0;
+    background:var(--np-table-surface);color:var(--np-table-text);
+  }
+  #foods #foodList .food-row:nth-child(even){background:var(--np-table-stripe)}
+  #foods #foodList .food-row:last-child{border-bottom:none}
+  #foods #foodList .food-row:hover,#foods #foodList .food-row:focus-visible{background:var(--np-table-active)}
+  #foods #foodList .food-row:focus-visible{outline:3px solid var(--np-table-focus);outline-offset:-3px}
+  #foods #foodList .food-row>span{min-width:0;overflow-wrap:anywhere}
+  #foods #foodList .food-row .metrics{flex:none;text-align:end;font-weight:730;font-variant-numeric:tabular-nums;color:var(--np-table-text)}
+  #foods #results{color:var(--np-table-text);font-weight:700}
+}

@@ -14,7 +14,7 @@ export function mountChildGuidelineLibrary(host,{lang='en',stayInChild=false,onO
  for(const h of head){const c=el('th',h);c.scope='col';tr.append(c);}
  for(const row of rows){const r=el('tr');for(const item of row)r.append(el('td',item));body.append(r);}
  thead.append(tr);tab.append(thead,body);sc.append(tab);return sc;};
- const details=el('details');details.className='cn-box';details.setAttribute('data-no-translate','');
+ const details=el('details');details.className=stayInChild?'cn-box cn-guideline-recipe':'cn-box';details.setAttribute('data-no-translate','');
  details.append(el('summary',t('Guideline recipe calculator and sources','নির্দেশিকাভিত্তিক রেসিপি হিসাব ও উৎস')),
   el('p',t('Source ingredient weights and batch yields, mapped to the Bangladesh Food Composition Table. Reported yields are not a measurement of your batch or a recommended portion.','উৎসে দেওয়া উপকরণের ওজন ও রান্নার ফলন বাংলাদেশ খাদ্য উপাদান সারণির সঙ্গে মিলিয়ে হিসাব করা হয়েছে। প্রকাশিত ফলন আপনার রান্নার মাপ বা শিশুর জন্য নির্ধারিত পরিবেশন নয়।')));
  if(!stayInChild)details.append(link(t('Bangladesh National Dietary Guidelines 2025 · printed p. 41','বাংলাদেশের জাতীয় খাদ্য নির্দেশিকা ২০২৫ · মুদ্রিত পৃষ্ঠা ৪১'),GUIDELINE_DOCUMENT));
@@ -22,7 +22,7 @@ export function mountChildGuidelineLibrary(host,{lang='en',stayInChild=false,onO
  for(const r of GUIDELINE_RECIPE_FACTS){const option=el('option',bn?r.bn:r.en);option.value=r.id;select.append(option);}
  select.value='egg-khichuri';label.append(select);details.append(label);
  details.append(el('p',t('All 11 recipes from the booklet. These calculations are not child feeding recommendations.','বুকলেটের ১১টি রেসিপিই এখানে আছে। এই হিসাব শিশুর জন্য খাবারের সুপারিশ নয়।')));
- const body=el('div');body.setAttribute('aria-live','polite');details.append(body);
+ const body=el('div');if(stayInChild)body.className='cn-guideline-recipe__body';body.setAttribute('aria-live','polite');details.append(body);
  function render(){
   const f=GUIDELINE_RECIPE_FACTS.find(r=>r.id===select.value);if(!f)return;
   body.replaceChildren(el('h3',bn?f.bn:f.en),

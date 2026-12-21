@@ -166,15 +166,15 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
  const heading=(txt)=>{const e=n('h3',txt);e.tabIndex=-1;return e;};
  const figure=new Intl.NumberFormat(bn?'bn-BD':'en',{maximumFractionDigits:3});
  const fmt=x=>x===null? t('Unknown','অজানা'):figure.format(x);
- const status=n('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
- const panel=n('section'),report=n('div'),cohortList=n('div'),rowList=n('div');panel.className='cn-box';panel.setAttribute('data-child-group-menu','');
+ const status=n('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.dataset.childGroupStatus='';
+ const panel=n('section'),report=n('div'),cohortList=n('div'),rowList=n('div');panel.className='cn-box';panel.setAttribute('data-child-group-menu','');report.dataset.childGroupStepReport='';
  const grid=()=>{const e=n('div');e.className='cn-fields';return e;};
  const box=(title)=>add(n('fieldset'),n('legend',title));
  const table=(heads,rows)=>{
   const row=n('tr');for(const h of heads){const th=n('th',h);th.scope='col';row.append(th);}
   const body=n('tbody');
   for(const xs of rows){const tr=n('tr');for(const x of xs)tr.append(x?.nodeType?add(n('td'),x):n('td',String(x??'—')));body.append(tr);}
-  const wrap=n('div');wrap.className='cn-scroll';wrap.style.overflowX='auto';return add(wrap,add(n('table'),add(n('thead'),row),body));
+  const wrap=n('div');wrap.className='cn-scroll';wrap.style.overflowX='auto';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',heads.slice(0,3).join(' · '));return add(wrap,add(n('table'),add(n('thead'),row),body));
  };
  const message=k=>({
   date:t('Choose a valid start date.','সঠিক শুরুর তারিখ বাছুন।'),
@@ -355,7 +355,7 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
   function procurement(){
    const first=result.dates[0],last=result.dates.at(-1);
    const dates=input('date',first),end=input('date',last),budget=numeric(1e12,'any'),priceTable=n('div'),out=n('div');
-   budget.min='0';dates.min=end.min=first;dates.max=end.max=last;
+   out.dataset.childGroupBudgetResult='';budget.min='0';dates.min=end.min=first;dates.max=end.max=last;
    const unitPrices=new Map();
    const fields=new Map();
    budget.addEventListener('input',()=>out.replaceChildren());
@@ -385,6 +385,7 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
       table([t('Food','খাদ্য'),t('Known cost (BDT)','জানা খরচ (টাকা)'),t('Complete cost (BDT)','সম্পূর্ণ খরচ (টাকা)')],
        r.rows.map(x=>[x.name,fmt(x.knownGrossCost),fmt(x.grossCost)])));
    }));
+   calculate.dataset.childGroupPrimary='';
    dates.addEventListener('change',sync);end.addEventListener('change',sync);
    preview.append(n('h4',t('Calendar procurement and budget','ক্যালেন্ডারভিত্তিক ক্রয় ও বাজেট')),
     n('p',t('Unknown purchase weights and prices stay unknown. Only entered meals are included. No stock or payments change.','অজানা ক্রয়-ওজন ও মূল্য অজানাই থাকবে। শুধু লেখা বেলা অন্তর্ভুক্ত। মজুত বা অর্থ পরিশোধে পরিবর্তন হয় না।')),
@@ -457,6 +458,7 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
   go('batch');
   status.textContent=t('Preview calculated. Nothing was saved.','প্রিভিউ হিসাব হয়েছে। কিছু সেভ হয়নি।');
  }));
+ calc.dataset.childGroupPrimary='';
  menu.append(field(t('I checked distinct counts and the groups remain in the selected age bands and preventive screening scope on these dates.','একই শিশুকে একাধিকবার গোনা হয়নি এবং এসব তারিখে দলের বয়সের ধাপ ও প্রতিরোধমূলক স্ক্রিনিংয়ের পরিধি মিলেছে, তা যাচাই করেছি।'),confirmed),calc);
  panel.append(heading(t('Child group meal planner','শিশুদের দলভিত্তিক খাবার পরিকল্পনা')),
   n('p',t('Anonymous planning for groups aged 6–59 completed months. Previewing does not save a plan or post stock. Not for therapeutic diets or children needing individual clinical assessment.','৬–৫৯ পূর্ণ মাসের শিশুদের জন্য নাম ছাড়া দলভিত্তিক পরিকল্পনা। প্রিভিউ করলে পরিকল্পনা সেভ বা মজুত পোস্ট হয় না। চিকিৎসামূলক খাবার বা ব্যক্তিগত মূল্যায়ন দরকার এমন শিশুর জন্য নয়।')),

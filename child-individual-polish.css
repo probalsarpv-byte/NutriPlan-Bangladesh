@@ -1,0 +1,119 @@
+/* Individual care only: registry, visit, growth, diet and reporting surfaces.
+   Safety panels and native button semantics remain in child-nutrition.css. */
+@media screen {
+  #childNutritionApp[data-child-mode="individual"] {
+    --ci-surface: #fffdf8;
+    --ci-raised: #fffefa;
+    --ci-tint: #edf7f2;
+    --ci-line: #cbded6;
+    --ci-title: #124139;
+    --ci-accent: #087f68;
+    --ci-copy: #283e50;
+    --ci-depth: 0 2px 2px #153f3610, 0 10px 22px -12px #153f3640;
+  }
+
+  html[data-theme="dark"] #childNutritionApp[data-child-mode="individual"] {
+    --ci-surface: #132622;
+    --ci-raised: #172d28;
+    --ci-tint: #1e3730;
+    --ci-line: #3a5a50;
+    --ci-title: #d4f1e6;
+    --ci-accent: #74d7be;
+    --ci-copy: #dae8f0;
+    --ci-depth: 0 2px 3px #0005, 0 10px 22px -12px #000a;
+  }
+
+  #childNutritionApp[data-child-mode="individual"] :is(.cn-section,.cn-box):not(:is(.cn-alert,.cn-review,.cn-warning,.warning,[role="alert"])) {
+    min-inline-size: 0;
+    border-color: var(--ci-line);
+    border-radius: 1rem;
+    background: var(--ci-surface);
+    box-shadow: var(--ci-depth);
+    padding: clamp(.875rem, 2vw, 1.35rem);
+  }
+
+  #childNutritionApp[data-child-mode="individual"] :is(.cn-box,.cn-section) :is(.cn-box,.cn-section):not(:is(.cn-alert,.cn-review,.cn-warning,.warning,[role="alert"])) {
+    background: var(--ci-raised);
+    box-shadow: 0 1px 2px #183e3520;
+  }
+
+  #childNutritionApp[data-child-mode="individual"] :is(.cn-section,.cn-box) > :is(h2,h3) {
+    color: var(--ci-title);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    margin-block: 0 .8rem;
+  }
+
+  /* Entry forms and visit-to-assessment controls. */
+  #childNutritionApp[data-child-mode="individual"] :is(.cn-fields,form) > label:not(:has([type="checkbox"],[type="radio"])) {
+    color: var(--ci-copy);
+    min-inline-size: 0;
+    font-weight: 650;
+  }
+
+  #childNutritionApp[data-child-mode="individual"] :is(input:not([type="checkbox"],[type="radio"],[type="file"],[type="range"],[type="hidden"]),select,textarea) {
+    background-color: var(--ci-raised);
+    border-color: var(--ci-line);
+    border-radius: .65rem;
+    min-block-size: 2.75rem;
+    max-inline-size: 100%;
+  }
+
+  #childNutritionApp[data-child-mode="individual"] :is(a,button,input,select,textarea,summary):focus-visible {
+    outline: 2px solid var(--ci-accent);
+    outline-offset: 3px;
+  }
+
+  #childNutritionApp[data-child-mode="individual"] .cn-actions {
+    padding-block-start: .8rem;
+    border-block-start: 1px solid var(--ci-line);
+  }
+
+  /* Programme graphs: frame the chart, not the SVG data or clinical line colours. */
+  #childNutritionApp[data-child-mode="individual"] svg.cn-chart {
+    border: 1px solid var(--ci-line);
+    border-radius: .9rem;
+    background: var(--ci-raised);
+    box-shadow: var(--ci-depth);
+  }
+
+  /* Reports, growth metrics and dietary recall tables. */
+  #childNutritionApp[data-child-mode="individual"] .cn-scroll {
+    border: 1px solid var(--ci-line);
+    border-radius: .8rem;
+    scrollbar-color: var(--ci-line) var(--ci-raised);
+  }
+
+  #childNutritionApp[data-child-mode="individual"] .cn-table th {
+    background: var(--ci-tint);
+    color: var(--ci-title);
+    font-weight: 700;
+  }
+
+  #childNutritionApp[data-child-mode="individual"] .cn-table td {
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #childNutritionApp[data-child-mode="individual"] .cn-table :is(th,td) {
+    padding: .65rem .75rem;
+  }
+
+  #childNutritionApp[data-child-mode="individual"] .cn-stat:not(:is(.cn-alert,.cn-review,.cn-warning,.warning,[role="alert"])) {
+    background: var(--ci-raised);
+    border-block-color: var(--ci-line);
+    border-inline-end-color: var(--ci-line);
+    border-radius: .75rem;
+    box-shadow: 0 1px 2px #183e3518;
+  }
+
+  @media (max-width: 520px) {
+    #childNutritionApp[data-child-mode="individual"] .cn-fields { grid-template-columns: minmax(0,1fr); }
+    #childNutritionApp[data-child-mode="individual"] .cn-actions button {
+      min-block-size: 2.75rem;
+      max-inline-size: 100%;
+      white-space: normal;
+    }
+    #childNutritionApp[data-child-mode="individual"] .cn-table :is(th,td) { padding: .55rem; }
+  }
+}

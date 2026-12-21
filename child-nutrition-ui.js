@@ -225,16 +225,56 @@ function updateChildSidebar(list=getVisibleChildTabs()){
  }
  host.replaceChildren(...items);
 }
+const cnIconPaths={
+ arrow:'<path d="M6 18 18 6M9 6h9v9"/>',
+ person:'<circle cx="12" cy="7.3" r="3.3"/><path d="M4 20v-1.5a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5V20"/>',
+ group:'<circle cx="12" cy="7" r="2.5"/><path d="M8 19v-2.7a4 4 0 0 1 8 0V19M5.2 11.5a2 2 0 1 1 .1-4M18.8 11.5a2 2 0 1 0-.1-4M2 19v-2.3a3 3 0 0 1 3-3h.5M22 19v-2.3a3 3 0 0 0-3-3h-.5"/>',
+ visits:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2m6 2V2M8 10h8m-8 4h6m-6 4h4"/>',
+ programme:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M7.5 3v4m9-4v4M4 9.5h16m-12 5 2.2 2.2 4.8-4.6"/>'
+};
+function cnIcon(kind){
+ const wrapper=n('span',null,{class:'cn-symbol','aria-hidden':'true'});
+ wrapper.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">'+cnIconPaths[kind]+'</svg>';
+ return wrapper;
+}
+function cnDashboardMetric(kind,label,value){
+ const v=n('strong',value==null?'—':fnum(value,0));
+ const tile=add(n('div',null,{class:'cn-metric'}),cnIcon(kind),add(n('div'),n('span',label),v));
+ return {tile,v};
+}
 function childDashboard(){
- const dashboard=box(t('Child dashboard','শিশু ড্যাশবোর্ড'));
- const label=t('Children receiving care: ','সেবা নিচ্ছে: '),count=n('p',label+'—');
- dashboard.append(count,
-  n('p',t('Choose an individual child visit or start a plan for one or more child age groups.','একজন শিশুর সাক্ষাৎ খুলুন, অথবা বয়স অনুযায়ী এক বা একাধিক শিশু দলের খাবার পরিকল্পনা করুন।')));
- const choices=n('nav',null,{class:'cn-nav cn-no-print',id:'childNutritionModeTabs','aria-label':t('Child Nutrition modes','শিশু পুষ্টির ধরন')});
- for(const [,route,en,bn] of childModes)choices.append(routeButton(t(en,bn),route,false,'primary'));
- dashboard.append(choices);
+ const dashboard=n('section',null,{class:'cn-dashboard','aria-labelledby':'cnDashboardTitle'});
+ const hero=add(n('header',null,{class:'cn-dash-hero'}),
+  add(n('div',null,{class:'cn-dash-copy'}),n('p',t('NUTRIPLAN · CARE WORKSPACE','NUTRIPLAN · শিশু পুষ্টি কর্মক্ষেত্র'),{class:'cn-kicker'}),
+   n('h2',t('Child dashboard','শিশু ড্যাশবোর্ড'),{id:'cnDashboardTitle'}),
+   n('p',t('Track a child’s growth and feeding, or plan meals for more than one age group.','একজন শিশুর বৃদ্ধি ও খাবার মূল্যায়ন করুন, অথবা বয়সভিত্তিক দলের খাবার পরিকল্পনা করুন।')),
+   add(n('p',null,{class:'cn-local-pill'}),n('span',null,{'aria-hidden':'true'}),n('span',t('Records stay on this device','নথি এই ডিভাইসেই থাকে')))),
+  add(n('div',null,{class:'cn-dash-art','aria-hidden':'true'}),
+    n('div',null,{class:'cn-art-orbit'}),n('div',null,{class:'cn-art-back'}),
+    add(n('div',null,{class:'cn-art-board'}),n('i'),n('i'),n('i'),n('i'),n('i')),
+    add(n('div',null,{class:'cn-art-dot'}),cnIcon('person'))));
+ let programmes=null;
+ try{programmes=listScopedOperationsBooks('child').length;}catch{}
+ const active=cnDashboardMetric('person',t('Children receiving care','সেবা নিচ্ছে'),null);
+ const visits=cnDashboardMetric('visits',t('Saved assessments','সেভ করা মূল্যায়ন'),snapshot?.assessments?.length);
+ const plans=cnDashboardMetric('programme',t('Saved group programmes','সেভ করা দলগত কর্মসূচি'),programmes);
+ const metrics=add(n('div',null,{class:'cn-metrics','aria-label':t('Workspace at a glance','একনজরে কর্মক্ষেত্র')}),active.tile,visits.tile,plans.tile);
+ const choices=n('nav',null,{class:'cn-dash-choices cn-no-print',id:'childNutritionModeTabs','aria-label':t('Child Nutrition modes','শিশু পুষ্টির ধরন')});
+ const descriptions=[
+  [t('INDIVIDUAL CARE','একজন শিশুর জন্য'),t('Growth, dietary assessment, visit history and a printable diet chart.','বৃদ্ধি, খাদ্য মূল্যায়ন, সাক্ষাতের নথি ও প্রিন্ট করার মতো ডায়েট চার্ট।'),'person'],
+  [t('GROUP MEAL PLANNING','শিশুদের দলের জন্য'),t('Age groups, recipes, serving quantities, procurement and budget.','বয়সভিত্তিক দল, রেসিপি, পরিবেশনের পরিমাণ, ক্রয় ও বাজেট।'),'group']
+ ];
+ childModes.forEach(([,route,en,bn],i)=>{
+  const [eyebrow,description,icon]=descriptions[i];
+  const card=n('div',null,{class:'cn-dash-card','data-dash-card':icon});
+  const button=routeButton(t(en,bn),route,false,'cn-dash-link');
+  button.setAttribute('aria-describedby','cnDashDescription'+i);
+  choices.append(add(card,add(n('div',null,{class:'cn-card-heading'}),cnIcon(icon),n('span',eyebrow),add(n('span',null,{class:'cn-card-arrow','aria-hidden':'true'}),cnIcon('arrow'))),
+   button,n('p',description,{id:'cnDashDescription'+i})));
+ });
+ dashboard.append(hero,metrics,choices);
  if(store)store.listCareProfiles().then(profiles=>{
-  if(dashboard.isConnected)count.textContent=label+fnum(profiles.filter(x=>x.status==='active').length,0);
+  if(dashboard.isConnected)active.v.textContent=fnum(profiles.filter(x=>x.status==='active').length,0);
  }).catch(()=>{});
  return dashboard;
 }
@@ -245,17 +285,19 @@ function render(){
  careMount?.dispose?.();dietMount?.dispose?.();careMount=null;dietMount=null;
  releaseScopedChildProgrammeOperations();
  groupBuilder?.destroy();groupBuilder=null;
- root.replaceChildren();root.dataset.childMode=mode;
+ root.replaceChildren();root.dataset.childMode=mode;root.dataset.childPage=page;
  if(mode==='dashboard'){
   updateChildSidebar();root.append(childDashboard());return;
  }
  const intro=n('div',null,{class:'cn-banner'});
+ const context=add(n('div',null,{class:'cn-screen-mast'}),cnIcon(mode==='group'?'group':'person'),
+  n('p',mode==='group'?t('Group Child Nutrition','দলগত শিশু পুষ্টি'):t('Individual child care','একজন শিশুর পরিচর্যা'),{class:'cn-screen-context'}));
  add(intro,n('p',mode==='individual'?t('Individual child nutrition: screening and preventive support, not diagnosis or treatment.','একজন শিশুর পুষ্টি: স্ক্রিনিং ও প্রতিরোধমূলক সহায়তা; রোগনির্ণয় বা চিকিৎসা নয়।'):t('Group-based nutrition for children under five. Use separate age bands, reviewed textures and quantities.','পাঁচ বছরের কম বয়সী শিশুদের দলগত পুষ্টি। বয়সদল, যাচাই করা খাবারের গঠন ও পরিমাণ আলাদা রাখুন।')),
  n('p',t('Records stay in this browser. Anyone using this browser profile may be able to read them. This is not encrypted clinical storage.','তথ্য এই ব্রাউজারেই থাকে। একই ব্রাউজার প্রোফাইল ব্যবহারকারীরা তা দেখতে পারেন। এটি এনক্রিপ্ট করা চিকিৎসা-রেকর্ড নয়।')));
  const visibleTabs=getVisibleChildTabs();
  if(!visibleTabs.some(([id])=>id===page))page=mode==='group'?'childGroup':page==='feeding'?'analysis':'care';
  updateChildSidebar(visibleTabs);
- add(root,intro,n('p',message,{role:'status',class:'cn-status'}));
+ add(root,context,intro,n('p',message,{role:'status',class:'cn-status'}));
  if(starting&&mode==='individual'){root.append(n('p',t('Loading local registry and WHO references…','স্থানীয় রেজিস্ট্রি ও WHO রেফারেন্স লোড হচ্ছে…')));return;}
  if(mode==='individual'){
   if(page!=='care')root.append(picker());

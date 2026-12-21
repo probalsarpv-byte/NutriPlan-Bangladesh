@@ -289,3 +289,9 @@ Use **Home → Child Nutrition → Individual** for visits, growth, dietary anal
 বাংলা: **হোম → শিশু পুষ্টি → Individual** থেকে বাড়ার মাপ, খাদ্য বিশ্লেষণ, রিপোর্ট ও ডায়েট চার্ট দেখুন। **দলগত শিশু পুষ্টি** থেকে প্রথমে বয়সদল, তারপর রেসিপি ও দলগত মেনু ঠিক করুন। এরপর **ব্যাচ ও পরিবেশন**, **রান্না ও পরিবেশন** ও **ক্যালেন্ডারভিত্তিক ক্রয় ও বাজেট** দেখুন।
 
 The group recipe calculator is the same editor as Recipe Studio. A saved manual recipe or usable guideline recipe can be selected in group meals. Unresolved mappings are drafts, not calculated whole dishes. Actuals require the existing independent review workflow; a budget preview does not affect stock.
+
+### v0.10.10 · Visual update / ডিজাইনের হালনাগাদ
+
+The Child Nutrition dashboard shows local active children, saved assessments, and child programmes. Individual and Group still open separately. Wider nutrient and operations tables scroll inside their own region rather than moving the entire page. Theme controls light/dark appearance; printed reports keep a plain background.
+
+বাংলা: শিশু পুষ্টির ড্যাশবোর্ডে এই ব্রাউজারে থাকা সক্রিয় শিশু, সেভ করা মূল্যায়ন ও দলগত কর্মসূচির সংখ্যা দেখা যায়। বড় টেবিল ফোনে টেবিলের ভেতরেই ডানে-বাঁয়ে সরবে। লাইট ও ডার্ক থিম বদলানো যাবে; প্রিন্টে সাদামাটা পটভূমি থাকবে।

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.10 · Child Nutrition and data presentation
+
+- Redesigned the child dashboard and Individual and Group screens with clearer hierarchy, layered surfaces, responsive controls, and light/dark palettes.
+- Improved readability of data tables, food search results, recipes, and reports without changing calculations, workflows, or saved records.
+
 ## 0.10.9 · Child Nutrition dashboard and group workflow
 
 - Removes the mixed-cohort workbench from the Meal Planner overview. Group-based child programmes remain in Child Nutrition. Existing general planning tools and saved programmes are unchanged.

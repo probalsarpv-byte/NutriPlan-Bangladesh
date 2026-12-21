@@ -1,0 +1,326 @@
+/* Child Nutrition presentation only: the original calculator and its IDs stay intact. */
+#childRecipeCalculator,
+#childNutritionApp .cn-guideline-recipe {
+  --cr-card:#fffdf7;
+  --cr-ink:#173c34;
+  --cr-body:#334d44;
+  --cr-muted:#4d645a;
+  --cr-line:#c6d5cc;
+  --cr-control:#fffefa;
+  --cr-control-line:#819f91;
+  --cr-soft:#e9f3eb;
+  --cr-soft-hover:#dceee3;
+  --cr-teal:#124139;
+  --cr-action:#087f68;
+  --cr-action-hover:#075f4e;
+  --cr-action-ink:#fff;
+  --cr-ring:#08715a;
+  --cr-warning:#762e19;
+  --cr-warning-bg:#fff0dc;
+  --cr-depth:0 12px 30px #123b2d14,0 2px 7px #123b2d0d;
+  color:var(--cr-body);
+  min-width:0;
+  max-width:100%;
+}
+html[data-theme=dark] #childRecipeCalculator,
+html[data-theme=dark] #childNutritionApp .cn-guideline-recipe {
+  --cr-card:#192f2d;
+  --cr-ink:#edf8f2;
+  --cr-body:#d3e7df;
+  --cr-muted:#b1c9bf;
+  --cr-line:#406058;
+  --cr-control:#182825;
+  --cr-control-line:#739c8c;
+  --cr-soft:#233d37;
+  --cr-soft-hover:#294b41;
+  --cr-teal:#122f2b;
+  --cr-action:#83d9bd;
+  --cr-action-hover:#a4e6d0;
+  --cr-action-ink:#102e24;
+  --cr-ring:#8aefd0;
+  --cr-warning:#ffd2a4;
+  --cr-warning-bg:#4a3629;
+  --cr-depth:0 14px 31px #0003,0 1px 6px #0005;
+}
+#childRecipeCalculator {
+  margin-block:clamp(1.2rem,3vw,2rem);
+  scroll-margin-block-start:1rem;
+}
+#childRecipeCalculator :is(.formulation-layout,.panel,.recipe-line,.recipe-grid,.recipe-finder,.table-wrap),
+#childNutritionApp .cn-guideline-recipe :is(.cn-guideline-recipe__body,.cn-scroll) {
+  min-width:0;
+  max-width:100%;
+}
+#childRecipeCalculator .formulation-layout {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(.75rem,1.7vw,1.25rem);
+}
+#childRecipeCalculator :is(.panel,.recipe-line),
+#childNutritionApp .cn-guideline-recipe {
+  background:var(--cr-card);
+  border:1px solid var(--cr-line);
+  border-radius:1rem;
+  box-shadow:var(--cr-depth);
+}
+#childRecipeCalculator .panel {
+  padding:clamp(.75rem,2vw,1.35rem);
+}
+#childRecipeCalculator .formulation-layout>.panel {
+  border-block-start:3px solid var(--cr-control-line);
+}
+#childRecipeCalculator :is(h2,h3),
+#childNutritionApp .cn-guideline-recipe__body h3 {
+  color:var(--cr-ink);
+  font-weight:740;
+  line-height:1.32;
+  overflow-wrap:anywhere;
+}
+#childRecipeCalculator .formulation-layout>.panel>h2 {
+  font-size:clamp(1.12rem,1.65vw,1.42rem);
+  margin:0 0 .8rem;
+}
+#childRecipeCalculator :is(.muted, small),
+#childNutritionApp .cn-guideline-recipe>p {
+  color:var(--cr-muted);
+}
+#childRecipeCalculator :is(input:not([type=checkbox],[type=radio],[type=hidden]),select),
+#childNutritionApp .cn-guideline-recipe :is(input,select) {
+  color:var(--cr-ink);
+  background:var(--cr-control);
+  border:1px solid var(--cr-control-line);
+  border-radius:.62rem;
+  box-shadow:inset 0 1px 2px #0a272710;
+  min-height:44px;
+  min-width:0;
+  max-width:100%;
+}
+#childRecipeCalculator :is(input,select):disabled {
+  opacity:.7;
+}
+#childRecipeCalculator button,
+#childNutritionApp .cn-guideline-recipe button {
+  min-height:44px;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#childRecipeCalculator button.primary,
+#childNutritionApp .cn-guideline-recipe__body button {
+  background:var(--cr-action);
+  color:var(--cr-action-ink);
+  border-color:transparent;
+  box-shadow:0 2px 4px #102e2920;
+}
+#childRecipeCalculator button.primary:hover:not(:disabled),
+#childNutritionApp .cn-guideline-recipe__body button:hover:not(:disabled) {
+  background:var(--cr-action-hover);
+}
+#childRecipeCalculator button.secondary,
+#childNutritionApp .cn-guideline-recipe>button {
+  background:var(--cr-soft);
+  color:var(--cr-ink);
+  border-color:var(--cr-line);
+}
+#childRecipeCalculator button.secondary:hover:not(:disabled),
+#childNutritionApp .cn-guideline-recipe>button:hover:not(:disabled) {
+  background:var(--cr-soft-hover);
+}
+#childRecipeCalculator :is(button,input,select,summary,[tabindex]):focus-visible,
+#childNutritionApp .cn-guideline-recipe :is(button,input,select,summary,[tabindex]):focus-visible {
+  outline:2px solid var(--cr-ring);
+  outline-offset:3px;
+}
+#childRecipeCalculator .recipe-finder {
+  background:var(--cr-soft);
+  border:1px solid var(--cr-line);
+  border-radius:.9rem;
+  padding:clamp(.55rem,1.5vw,.9rem);
+}
+#childRecipeCalculator .recipe-finder label {
+  color:var(--cr-ink);
+  font-weight:650;
+}
+#childRecipeCalculator .recipe-results {
+  background:var(--cr-control);
+  border-color:var(--cr-line);
+  padding:.4rem;
+  scrollbar-gutter:stable;
+}
+#childRecipeCalculator .recipe-results li {
+  padding:.4rem;
+  min-height:52px;
+}
+#childRecipeCalculator .recipe-results li:nth-child(even) {
+  background:var(--cr-soft);
+  border-radius:.5rem;
+}
+#childRecipeCalculator .recipe-results li+li {
+  border-color:var(--cr-line);
+}
+#childRecipeCalculator .recipe-line {
+  padding:clamp(.6rem,2vw,1rem);
+}
+#childRecipeCalculator .recipe-line .pop-group-head {
+  flex-wrap:wrap;
+}
+#childRecipeCalculator :is(details,#recipeCookAutomation) {
+  border:1px solid var(--cr-line);
+  border-radius:.7rem;
+  padding:.55rem .65rem;
+}
+#childRecipeCalculator summary {
+  cursor:pointer;
+  color:var(--cr-ink);
+  min-height:36px;
+  padding:.35rem 0;
+  line-height:1.45;
+  font-weight:650;
+}
+#childRecipeCalculator :is(#recipeLiveSummary,#recipeSummary) .stat {
+  background:var(--cr-soft);
+  border:1px solid var(--cr-line);
+  min-width:0;
+}
+#childRecipeCalculator .stat strong {
+  color:var(--cr-ink);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+#childRecipeCalculator #recipeNotice:not(:empty) {
+  color:var(--cr-ink);
+  background:var(--cr-soft);
+  border-inline-start:3px solid var(--cr-ring);
+  border-radius:.6rem;
+  padding:.65rem .75rem;
+}
+#childRecipeCalculator #recipeNotice.error:not(:empty) {
+  color:var(--cr-warning);
+  background:var(--cr-warning-bg);
+  border-inline-start-color:var(--cr-warning);
+}
+#childNutritionApp .cn-guideline-recipe {
+  overflow-wrap:anywhere;
+  padding:clamp(.75rem,2.3vw,1.35rem);
+}
+#childNutritionApp .cn-guideline-recipe>summary {
+  background:var(--cr-teal);
+  border:1px solid #517c70;
+  border-radius:.72rem;
+  color:#f7fff9;
+  cursor:pointer;
+  font-size:clamp(1rem,2vw,1.18rem);
+  font-weight:700;
+  min-height:48px;
+  padding:.7rem .8rem;
+}
+#childNutritionApp .cn-guideline-recipe>label,
+#childNutritionApp .cn-guideline-recipe__body>label {
+  display:block;
+  color:var(--cr-ink);
+  max-width:25rem;
+  font-weight:650;
+}
+#childNutritionApp .cn-guideline-recipe__body {
+  margin-block:.85rem;
+  border:1px solid var(--cr-line);
+  border-radius:.85rem;
+  padding:clamp(.6rem,2vw,1rem);
+  background:var(--cr-soft);
+}
+#childNutritionApp .cn-guideline-recipe__body:empty {
+  display:none;
+}
+#childNutritionApp .cn-guideline-recipe__body h3 {
+  margin-block:0 .25rem;
+}
+#childNutritionApp .cn-guideline-recipe__body .cn-scroll {
+  overflow:auto;
+  border:1px solid var(--cr-line);
+  border-radius:.6rem;
+  background:var(--cr-control);
+}
+#childNutritionApp .cn-guideline-recipe__body :is(th,td) {
+  padding:.62rem .65rem;
+  text-align:start;
+  vertical-align:top;
+  border-bottom:1px solid var(--cr-line);
+}
+#childNutritionApp .cn-guideline-recipe__body th {
+  color:var(--cr-ink);
+  background:var(--cr-soft);
+}
+#childNutritionApp .cn-guideline-recipe__body :is(td,th):nth-child(2) {
+  font-variant-numeric:tabular-nums;
+}
+#childNutritionApp .cn-guideline-recipe__body tr:last-child td {
+  border-bottom:0;
+}
+@media (max-width:1050px) {
+  #childRecipeCalculator .formulation-layout {
+    grid-template-columns:minmax(0,1fr);
+  }
+  #childRecipeCalculator .formulation-nutrition {
+    position:static;
+  }
+}
+@media (max-width:440px) {
+  #childRecipeCalculator .recipe-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  #childRecipeCalculator .recipe-search-controls {
+    flex-wrap:wrap;
+  }
+  #childRecipeCalculator input#recipeSearch {
+    flex-basis:min(100%,10rem);
+  }
+  #childRecipeCalculator .recipe-results button {
+    padding-inline:.5rem;
+  }
+}
+@media (forced-colors:active) {
+  #childRecipeCalculator :is(button,input,select,summary,[tabindex]):focus-visible,
+  #childNutritionApp .cn-guideline-recipe :is(button,input,select,summary,[tabindex]):focus-visible {
+    outline-color:Highlight;
+  }
+}
+@media print {
+  #childRecipeCalculator,
+  #childNutritionApp .cn-guideline-recipe {
+    color:#111;
+  }
+  #childRecipeCalculator :is(.panel,.recipe-line,.stat,details),
+  #childNutritionApp .cn-guideline-recipe,
+  #childNutritionApp .cn-guideline-recipe :is(.cn-guideline-recipe__body,.cn-scroll,th) {
+    color:#111;
+    background:#fff;
+    border-color:#bfc3be;
+    box-shadow:none;
+  }
+  #childNutritionApp .cn-guideline-recipe>summary {
+    color:#111;
+    background:#fff;
+    border-color:#777;
+  }
+  #childRecipeCalculator :is(h2,h3,.muted,small,.stat strong),
+  #childNutritionApp .cn-guideline-recipe :is(h3,p) {
+    color:#111;
+  }
+  #childRecipeCalculator :is(button,.recipe-finder),
+  #childNutritionApp .cn-guideline-recipe button {
+    display:none;
+  }
+  #childRecipeCalculator .formulation-nutrition {
+    position:static;
+  }
+  #childRecipeCalculator :is(.table-wrap,#recipeLiveTable,#recipeLiveContrib),
+  #childNutritionApp .cn-guideline-recipe .cn-scroll {
+    overflow:visible;
+    max-height:none;
+  }
+  #childNutritionApp .cn-guideline-recipe__body table {
+    min-width:0;
+  }
+  #childNutritionApp .cn-guideline-recipe__body tr {
+    break-inside:avoid;
+  }
+}
