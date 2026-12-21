@@ -7,6 +7,7 @@ import {validateGroup,groupRequirements,validateGuideline,FIELDS} from './guidel
 import {dayRange,MEALS} from './unified-menu-core.js';
 import {calendarProcurement} from './procurement-calendar-core.js';
 import {commonBaseMassBalance,mixedRecipeSnapshot,mixedPurchase,mixedComposition} from './mixed-common-base-core.js';
+import {reconcileProgrammeCohorts} from './programme-cohort-reconciliation-core.js';
 const ensure=(e,m)=>{if(!e)throw Error(m);};
 const qty=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
 const number=(v,min,max)=>Number.isSafeInteger(v)&&qty(v,min,max);
@@ -182,7 +183,7 @@ export function previewMixedProgramme(opts={}){
  const input={...opts,today:opts.today??childToday(),cohortPolicy:policyValue(opts.cohortPolicy),approvalEvidence:[]}, {foodState,profiles,guide,plan}=input;
  ensure(Array.isArray(foodState?.foods)&&Array.isArray(profiles)&&date(input.today),'Canonical food and cooking reference inputs are required');
  ensure(plain(plan)&&plan.kind==='mixed-programme'&&plan.schema===MIXED_PROGRAMME_SCHEMA&&/^mixed_[A-Za-z0-9_-]{1,75}$/.test(plan.id)&&label(plan.name,120),'Invalid mixed programme identity');
- ensure(list(plan.cohorts,30)&&plan.cohorts.length>=1&&unique(plan.cohorts,g=>g?.id),'Use 1–30 cohorts with distinct IDs');
+ ensure(list(plan.cohorts,30)&&plan.cohorts.length>=1,'Use 1–30 population cohorts');
  if(input.cohortPolicy==='adult-only'){
   ensure(input.registry==null&&plan.cohorts.every(g=>mixedCohortAllowed(g,input.cohortPolicy)),
    'The Meal Planner adult cohort workspace does not accept child cohorts or child registry data. Use Child Nutrition.');
@@ -190,10 +191,15 @@ export function previewMixedProgramme(opts={}){
   ensure(plan.cohorts.every(g=>mixedCohortAllowed(g,input.cohortPolicy)),
    'Child Group Planning only accepts child cohorts from birth through 59 completed months.');
  }else ensure(plan.cohorts.some(g=>g.type==='child'),'Add at least one child cohort; for adult-only use the existing Meal Planner.');
- ensure(plan.distinctMembershipReviewed===true,'Confirm cohort counts do not overlap, including direct children vs local screened children');
+ const membership=reconcileProgrammeCohorts(plan.cohorts.map(g=>validateCohort(g,input)),
+  {programmeId:plan.id,confirmed:plan.distinctMembershipReviewed===true});
  validateGuideline(guide);
- const groups=plan.cohorts.map(g=>validateCohort(g,input)), lookup=new Map(groups.map(g=>[g.id,g]));
- const groupRefs=groups.map(g=>({id:g.id,label:g.label,type:g.type,count:g.count,age:g.age,sex:g.sex,coverage:g.coverage,feedingStage:g.feedingStage??null,
+ const groups=membership.cohorts, lookup=new Map(groups.map(g=>[g.id,g]));
+ const groupRefs=groups.map(g=>({id:g.id,programmeId:g.programmeId,sourceWorkspace:g.sourceWorkspace,populationSource:g.populationSource,
+  ageUnit:g.ageUnit,ageRange:g.ageRange,referenceSex:g.referenceSex,beneficiaryCount:g.beneficiaryCount,sourceRevision:g.sourceRevision,
+  sourceRevisionStatus:g.sourceRevisionStatus,membershipScope:g.membershipScope,overlapReviewStatus:g.overlapReviewStatus,
+  label:g.label,type:g.type,source:g.source,count:g.count,age:g.age,sex:g.sex,coverage:g.coverage,feedingStage:g.feedingStage??null,
+  profile:g.profile,distribution:g.distribution,
   breastfeeding:g.breastfeeding??null,assumptions:g.assumptions,restrictions:g.restrictions,foodGroups:g.foodGroups,reference:references(guide,g)}));
  ensure(list(plan.recipes,100)&&plan.recipes.every(x=>id(x?.id)&&label(x.recipe?.name))&&unique(plan.recipes,x=>x.id),'Choose distinct named snapshots from Recipe Studio');
  const recipes=new Map(plan.recipes.map(x=>[x.id,x.recipe]));
@@ -259,7 +265,8 @@ export function previewMixedProgramme(opts={}){
  const covered=new Set(dishes.map(r=>r.groupId));
  ensure(groups.every(g=>!g.reviewable||covered.has(g.id)),'Every eligible selected group needs at least one reviewed serving; held or incomplete child groups must remain unserved');
  const result=freeze({kind:'mixed-programme-preview',schema:1,programmeId:plan.id,name:plan.name,days,feedingDays,dishes,purchase,missing:[],
-  unresolved:missing,preparations,groups:groupRefs,reviewDate:input.today,warnings:[...approvalWarnings]});
+  unresolved:missing,preparations,groups:groupRefs,cohortReconciliation:membership,reviewDate:input.today,
+  warnings:[...approvalWarnings,membership.uncertainty]});
  previews.set(result,{input:inputReceipt(input),output:JSON.stringify(result),foodState,registry:input.registry,approvalEvidence:input.approvalEvidence});
  return result;
 }
@@ -275,10 +282,12 @@ export function reviewMixedProgramme(opts,preview,{confirmed=false,acknowledgeUn
   'Transfer withheld: independent programme ingredient evidence was not verified for each child serving.');
  const approved=freeze({...preview,kind:'mixed-programme-reviewed'});
  const p=opts.plan;
- const keys=['id','type','source','label','count','age','sex','coverage','feedingStage','breastfeeding','profile','distribution','restrictions','assumptions','foodGroups','ironBioavailabilityPct','zincBioavailability'];
+ const keys=['id','programmeId','sourceWorkspace','populationSource','sourceRevision','sourceRevisionStatus','membershipScope','overlapReviewStatus',
+  'type','source','label','count','age','ageUnit','ageRange','referenceSex','beneficiaryCount','sex','coverage','feedingStage','breastfeeding',
+  'profile','distribution','min','max','reviewable','restrictions','assumptions','foodGroups','ironBioavailabilityPct','zincBioavailability'];
  const aggregate={kind:'mixed-programme',id:p.id,name:p.name,schema:MIXED_PROGRAMME_SCHEMA,
-  distinctMembershipReviewed:p.distinctMembershipReviewed,groups:approved.groups,
-  cohorts:p.cohorts.map(g=>Object.fromEntries(keys.filter(k=>Object.hasOwn(g,k)).map(k=>[k,g[k]]))),
+  distinctMembershipReviewed:p.distinctMembershipReviewed,cohortReconciliation:approved.cohortReconciliation,groups:approved.groups,
+  cohorts:current.groups.map(g=>Object.fromEntries(keys.filter(k=>Object.hasOwn(g,k)).map(k=>[k,g[k]]))),
   meals:p.meals.map(m=>({date:m.date,slot:m.slot,strategy:m.strategy,decisionReason:m.decisionReason,...(m.strategy==='common-base'?{common:m.common}:{dishes:m.dishes})})),
   recipes:p.recipes.map(r=>({id:r.id,recipe:r.recipe}))};
  const f=opts.foodState.source??{};
@@ -305,7 +314,10 @@ export function mixedProcurement(result,range){
 }
 export function compareMixedPreparations(first,second){
  ensure((previews.has(first)||approvals.has(first))&&(previews.has(second)||approvals.has(second)),'Compare two app-issued preparation results');
- const groupSig=r=>r.groups.map(({id,type,count,age,coverage,sex,feedingStage,breastfeeding,restrictions,reference})=>({id,type,count,age,coverage,sex,feedingStage,breastfeeding,restrictions,reference}));
+ const groupSig=r=>r.groups.map(({id,type,count,age,coverage,sex,feedingStage,breastfeeding,restrictions,reference,
+  programmeId,sourceWorkspace,populationSource,sourceRevision,membershipScope,overlapReviewStatus})=>
+  ({id,type,count,age,coverage,sex,feedingStage,breastfeeding,restrictions,reference,programmeId,sourceWorkspace,populationSource,
+   sourceRevision,membershipScope,overlapReviewStatus}));
  ensure(equal(groupSig(first),groupSig(second))&&equal(first.feedingDays,second.feedingDays)&&equal(first.preparations.map(x=>[x.date,x.slot]),second.preparations.map(x=>[x.date,x.slot])),'Compare the same groups, requirements and meal/date scope');
  const row=(r,d)=>r.dishes.find(x=>x.date===d.date&&x.slot===d.slot&&x.groupId===d.groupId);
  const anchors=new Map([...first.dishes,...second.dishes].map(d=>[d.date+'|'+d.slot+'|'+d.groupId,d]));

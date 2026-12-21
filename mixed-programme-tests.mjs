@@ -13,10 +13,12 @@ const today='2026-12-20';
 const rice={name:'Synthetic rice',ingredients:[{code:'01_0012',grams:100,basis:'edible',mode:'as_is'}],yieldMode:'measured',yieldSource:'Synthetic measured cooked fixture',cookedWeight:200};
 const other={name:'Synthetic pulse',ingredients:[{code:'02_0001',grams:40,basis:'edible',mode:'as_is'}],yieldMode:'measured',yieldSource:'Synthetic measured cooked fixture',cookedWeight:40};
 const profile=(stage='base')=>({stage,iron:'',zinc:'',menarche:'unknown',energyMode:'custom',energy:1900,energySource:'Synthetic reference scenario only'});
-const kid=(id,min,max,count,sex='F')=>({id,type:'child',source:'direct-aggregate',label:'Synthetic '+min+'-'+max,count,age:{min,max,unit:'months'},sex,feedingStage:mixedChildStage(min),
+const kid=(id,min,max,count,sex='F')=>({id,type:'child',source:'direct-aggregate',sourceWorkspace:'child-nutrition',populationSource:'manual-aggregate',
+ sourceRevision:null,membershipScope:{kind:'anonymous-aggregate',key:null},label:'Synthetic '+min+'-'+max,count,age:{min,max,unit:'months'},sex,feedingStage:mixedChildStage(min),
  breastfeeding:min<24?'yes':'unknown',coverage:'selected-meals',restrictions:[],assumptions:[],foodGroups:[]});
 const adult=(id,type,stage='base',max=37)=>({id,type,source:'direct-adult',label:'Synthetic '+type+' '+id,count:2,
- age:{min:35,max,unit:'years'},sex:'F',profile:profile(stage),coverage:'selected-meals',restrictions:[]});
+ sourceWorkspace:'general-meal-planner',populationSource:'manual-aggregate',sourceRevision:null,
+ membershipScope:{kind:'anonymous-aggregate',key:null},age:{min:35,max,unit:'years'},sex:'F',profile:profile(stage),coverage:'selected-meals',restrictions:[]});
 const choose=(cohortId,grams=20,texture='mashed')=>({cohortId,grams,texture});
 const common=()=>({
  baseRecipeId:'rice',baseBatches:1,reservedBaseG:5,baseWasteG:5,homogeneous:true,assembly:'separate-before-addition-no-reheat',
@@ -49,6 +51,34 @@ test('Independent stages across exact requested cohorts and mixed life-cycle gro
  assert.equal(out.dishes[0].energy,34.4);
  assert.equal(out.dishes.length,8);
 });
+test('Cohort contract carries provenance and reports membership uncertainty',()=>{
+ const input=args(),out=previewMixedProgramme(input),child=out.groups[0];
+ assert.equal(child.programmeId,'mixed_test');
+ assert.equal(child.sourceWorkspace,'child-nutrition');
+ assert.equal(child.populationSource,'manual-aggregate');
+ assert.deepEqual(child.ageRange,{min:6,max:8});
+ assert.equal(child.ageUnit,'months');
+ assert.equal(child.referenceSex,'F');
+ assert.equal(child.beneficiaryCount,2);
+ assert.equal(child.feedingStage,'6-8');
+ assert.equal(child.sourceRevisionStatus,'not-recorded');
+ assert.equal(child.overlapReviewStatus,'operator-reviewed-uncertainty');
+ assert.match(out.cohortReconciliation.uncertainty,/Different cohort IDs do not prove/);
+ const plan=readReviewedMixedProgrammePlan(reviewMixedProgramme(input,out,{confirmed:true}));
+ assert.equal(plan.cohorts[0].programmeId,'mixed_test');
+ assert.equal(plan.cohorts[0].sourceRevision,null);
+});
+test('Repeated stable cohort IDs are rejected and same-source age overlap is surfaced',()=>{
+ const duplicate=args({cohorts:[kid('known',6,8,2),adult('known','adult')]});
+ assert.throws(()=>previewMixedProgramme(duplicate),/same known cohort ID is repeated/i);
+ const first=adult('adult_a','adult'),second=adult('adult_b','adult');
+ first.sourceRevision=second.sourceRevision='register-r4';
+ first.membershipScope=second.membershipScope={kind:'anonymous-aggregate',key:'institutional-cohort'};
+ const overlap=previewMixedProgramme(args({cohorts:[kid('child',6,8,2),first,second]}));
+ assert.equal(overlap.cohortReconciliation.possibleOverlaps.length,1);
+ assert.deepEqual(overlap.cohortReconciliation.possibleOverlaps[0].cohortIds,['adult_a','adult_b']);
+ assert.equal(overlap.cohortReconciliation.possibleOverlaps[0].reason,'same-source-revision-and-overlapping-age');
+});
 test('Disjoint confirmation, stage boundaries, unresolved registry/feeding, safe date and scoped review',()=>{
  const no=args({authorizeChild:()=>false}); assert.throws(()=>previewMixedProgramme(no),/current child review/);
  const held=args({cohorts:[kid('infant',1,5,2),adult('adults','adult')],preparation:[{id:'rice_dish',recipeId:'rice',allocations:[choose('adults',40,null)]}]});
@@ -61,7 +91,7 @@ test('Disjoint confirmation, stage boundaries, unresolved registry/feeding, safe
  const counts=args();counts.plan.cohorts[0].distribution=[{age:6,sex:'M',count:2}];
  assert.throws(()=>previewMixedProgramme(counts),/sex\/age strata/i);
  const unconfirmed=args();unconfirmed.plan.distinctMembershipReviewed=false;
- assert.throws(()=>previewMixedProgramme(unconfirmed),/do not overlap/);
+ assert.throws(()=>previewMixedProgramme(unconfirmed),/reconcile cohort membership/i);
 });
 test('Common base routes physical grams, preserves purchase equivalence and canonical capture',()=>{
  const input=args({strategy:'common-base'}),o=previewMixedProgramme(input);

@@ -141,14 +141,23 @@ export function mountMixedProgramme(host,{lang=document.documentElement.lang,pro
     const x=line.split(':');if(x.length!==3||!['M','F'].includes(x[1].trim())||!/^\d+$/.test(x[0].trim())||!/^\d+$/.test(x[2].trim()))throw Error(t('Enter strata as age:M/F:count.','বিন্যাস দিন বয়স:M/F:সংখ্যা।'));
     return {age:Number(x[0]),sex:x[1].trim(),count:Number(x[2])};
    });
-   state.cohorts.push({id:'cohort_'+crypto.randomUUID(),type,source:child?'direct-aggregate':'direct-adult',label:name,count,age:{min:lo,max:hi,unit},sex:sx,
+   const stableId=first(data,'cohortId').trim()||'cohort_'+crypto.randomUUID();
+   if(!/^[A-Za-z0-9_-]{1,90}$/.test(stableId))throw Error(t('Use a stable cohort ID containing letters, numbers, underscores or hyphens.','দলের স্থায়ী আইডিতে ইংরেজি অক্ষর, সংখ্যা, আন্ডারস্কোর বা হাইফেন ব্যবহার করুন।'));
+   if(state.cohorts.some(g=>g.id===stableId))throw Error(t('This known cohort ID is already in the programme. Do not count it twice.','এই পরিচিত দলের আইডি কর্মসূচিতে আছে। একই দল দুইবার গুনবেন না।'));
+   const sourceRevision=first(data,'sourceRevision').trim()||null;
+   const membershipKey=first(data,'membershipScope').trim()||null;
+   state.cohorts.push({id:stableId,type,source:child?'direct-aggregate':'direct-adult',
+    sourceWorkspace:child?'child-nutrition':'general-meal-planner',populationSource:'manual-aggregate',sourceRevision,
+    membershipScope:{kind:'anonymous-aggregate',key:membershipKey},overlapReviewStatus:'unreviewed',label:name,count,age:{min:lo,max:hi,unit},sex:sx,
     coverage:first(data,'coverage'),feedingStage:child?mixedChildStage(min):null,breastfeeding:child?first(data,'breastfeeding'):null,
     profile:child?null:{stage:type==='maternal'?ms:'base',iron:'',zinc:'',menarche:'unknown',menopause:'unknown',energyMode:'auto'},
     distribution,restrictions:words(data.get('restricted')),assumptions:words(data.get('assumptions')),foodGroups:words(data.get('foodGroups'))});
+   state.distinct=false;
    sayText(t('Cohort added to this draft.','এই খসড়ায় দল যোগ হয়েছে।'));invalidate();redraw();
   }));
   const g=grid(), add=(a,b)=>appendField(g,a,b);
   add(t('Cohort type','দলের ধরন'),select('type',headings,adults?'general':'child'));add(t('Cohort label (no names)','দলের নাম (কারও ব্যক্তিগত নাম নয়)'),input('name','text',{required:'',maxlength:100}));
+  add(t('Stable cohort ID (reuse for the same known cohort)','দলের স্থায়ী আইডি (একই পরিচিত দলের জন্য পুনরায় ব্যবহার করুন)'),input('cohortId','text',{maxlength:90,placeholder:'Optional; generated if blank'}));
   add(t('Headcount','সদস্যসংখ্যা'),input('count','number',{required:'',min:1,max:1e7,step:1}));
   add(t('Minimum completed age','সর্বনিম্ন পূর্ণ বয়স'),input('minAge','number',{required:'',min:adults?18:0,step:1}));
   add(t('Maximum completed age','সর্বোচ্চ পূর্ণ বয়স'),input('maxAge','number',{required:'',min:adults?18:0,step:1}));
@@ -156,6 +165,8 @@ export function mountMixedProgramme(host,{lang=document.documentElement.lang,pro
   add(t('Reference sex','রেফারেন্সে লিঙ্গ'),select('sex',adults?sex.filter(([k])=>k!=='unknown'):sex,'mixed'));if(!adults)add(t('Feeding status (children)','বুকের দুধের অবস্থা (শিশু)'),select('breastfeeding',feeding,'unknown'));
   if(!underFive)add(t('Maternal stage (if applicable)','মাতৃত্বের ধাপ (প্রযোজ্য হলে)'),select('maternal',stage,'base'));
   add(t('Coverage scope','পরিকল্পনার পরিধি'),select('coverage',cover,'selected-meals'));
+  add(t('Source revision (leave blank if not recorded)','উৎসের সংস্করণ (নথিভুক্ত না থাকলে ফাঁকা রাখুন)'),input('sourceRevision','text',{maxlength:200}));
+  add(t('Non-identifying membership scope key (optional)','ব্যক্তি-শনাক্তহীন সদস্যপদ পরিধির কোড (ঐচ্ছিক)'),input('membershipScope','text',{maxlength:100}));
   add(t('Optional exact age:sex:count strata, comma separated','সুনির্দিষ্ট বয়স:লিঙ্গ:সংখ্যা, কমা দিয়ে (ঐচ্ছিক)'),input('split','text',{placeholder:'18:F:12, 18:M:8'}));
   add(t('Restricted canonical food IDs, comma separated','বাদ দেওয়া খাবারের মূল ID, কমা দিয়ে'),input('restricted'));
   add(t('Food group notes, comma separated','খাবারের গ্রুপের নোট, কমা দিয়ে'),input('foodGroups'));
@@ -168,9 +179,11 @@ export function mountMixedProgramme(host,{lang=document.documentElement.lang,pro
    const today=childToday(),reg=collectMixedRegistryCohorts({snapshot,from:registryFrom.value,to:today,tables:await providers.loadChildAnthroReferences(),language:lang,today});
    if(!alive)return;
    if(state.meals.length)throw Error(t('Remove drafted meals before rebuilding registry cohorts.','স্ক্রিনিং দল আবার তৈরির আগে বেলার খসড়া সরান।'));
-   const allowed=reg.groups.filter(g=>mixedCohortAllowed(g,cohortPolicy));
+   const allowed=reg.groups.filter(g=>mixedCohortAllowed(g,cohortPolicy)).map(g=>({...g,sourceWorkspace:'child-nutrition',
+    populationSource:'screened-registry',sourceRevision:String(reg.revision),membershipScope:{kind:'screened-registry',key:'local-child-registry'},
+    overlapReviewStatus:'unreviewed'}));
    const ageExcluded=reg.groups.filter(g=>!mixedCohortAllowed(g,cohortPolicy)).reduce((sum,g)=>sum+g.count,0);
-   state.registry=reg;state.cohorts=[...state.cohorts.filter(g=>g.source!=='screened-registry'),...allowed];
+   state.registry=reg;state.cohorts=[...state.cohorts.filter(g=>g.source!=='screened-registry'),...allowed];state.distinct=false;
    sayText(t('Assessed / held: ','মূল্যায়িত / পরিকল্পনার বাইরে: ')+reg.assessed+' / '+reg.held+
     (ageExcluded?t('; outside this age scope: ','; এই বয়সসীমার বাইরে: ')+ageExcluded:''));invalidate();redraw();
   },e)));
@@ -180,14 +193,18 @@ export function mountMixedProgramme(host,{lang=document.documentElement.lang,pro
    if(state.meals.length)throw Error(t('Remove drafted meals before importing groups.','দল আনার আগে বেলার খসড়া সরান।'));
    state.cohorts=[...state.cohorts.filter(g=>g.source!=='saved-population'),...selected.map(g=>({id:'pop_'+crypto.randomUUID(),
     type:g.stage!=='base'?'maternal':g.minAge>=60?'older-adult':g.sex==='mixed'?'mixed':'general',
-    source:'saved-population',label:g.label,count:g.count,age:{min:g.minAge,max:g.maxAge,unit:'years'},sex:g.sex,profile:g,
+    source:'saved-population',sourceWorkspace:'general-meal-planner',populationSource:'saved-population',sourceRevision:null,
+    membershipScope:{kind:'saved-population',key:null},overlapReviewStatus:'unreviewed',
+    label:g.label,count:g.count,age:{min:g.minAge,max:g.maxAge,unit:'years'},sex:g.sex,profile:g,
     restrictions:[],assumptions:[],foodGroups:[],coverage:'selected-meals'}))];
+   state.distinct=false;
    sayText(t('Read saved adult and maternal groups without changing Population.','Population না বদলে সেভ করা দল পড়া হয়েছে।'));invalidate();redraw();
   },e)));
-  if(state.cohorts.length)p.append(tbl([t('Cohort','দল'),t('Type','ধরন'),t('Age and unit','বয়স ও একক'),t('Count','সংখ্যা'),t('Coverage','পরিধি'),t('Action','কাজ')],
-   state.cohorts.map(g=>[g.label,cohortNames[g.type],g.age.min+'–'+g.age.max+' '+g.age.unit,tx(g.count),cover.find(x=>x[0]===g.coverage)?.[1],btn(t('Remove','সরান'),e=>run(async()=>{
+  if(state.cohorts.length)p.append(tbl([t('Stable cohort ID','দলের স্থায়ী আইডি'),t('Cohort','দল'),t('Type','ধরন'),t('Age and unit','বয়স ও একক'),t('Count','সংখ্যা'),t('Overlap status','সদস্যপদ যাচাই'),t('Action','কাজ')],
+   state.cohorts.map(g=>[g.id,g.label,cohortNames[g.type],g.age.min+'–'+g.age.max+' '+g.age.unit,tx(g.count),
+    state.distinct?'Operator-reviewed; membership uncertainty remains':'Not reconciled',btn(t('Remove','সরান'),e=>run(async()=>{
     if(state.meals.some(m=>m.members.includes(g.id)))throw Error(t('Remove this group’s drafted meals first.','আগে এই দলের খসড়া বেলা সরান।'));
-    state.cohorts=state.cohorts.filter(x=>x.id!==g.id);invalidate();redraw();
+    state.cohorts=state.cohorts.filter(x=>x.id!==g.id);state.distinct=false;invalidate();redraw();
    },e))])));
   return p;
  }
@@ -317,6 +334,11 @@ export function mountMixedProgramme(host,{lang=document.documentElement.lang,pro
   const byId=new Map(out.groups.map(g=>[g.id,g]));
   const storageView=mixedProcurement(out,{start:out.days[0],end:out.days.at(-1)});
   p.append(note(t('Differentiate whole-day references from complementary food only. Portions are model output, not actual eating. “—” is unresolved.','সারাদিনের রেফারেন্স ও শুধু পরিপূরক খাবার আলাদা করে দেখুন। পরিবেশন মডেলের হিসাব, প্রকৃত খাওয়া নয়। “—” মানে অনির্ধারিত।')));
+  p.append(E('h4',t('Cohort membership reconciliation','দলের সদস্যপদ সমন্বয়')),
+   note(out.cohortReconciliation.uncertainty));
+  if(out.cohortReconciliation.possibleOverlaps.length)p.append(tbl([t('Potential overlap IDs','সম্ভাব্য ওভারল্যাপ আইডি'),t('Reason','কারণ')],
+   out.cohortReconciliation.possibleOverlaps.map(x=>[x.cohortIds.join(' ↔ '),x.reason])));
+  else p.append(note(t('No same-source overlap candidate was detected; membership may still overlap.','একই উৎসের সম্ভাব্য ওভারল্যাপ পাওয়া যায়নি; সদস্যপদ তবুও মিলে যেতে পারে.')));
   p.append(tbl([t('Cohort','দল'),t('Count','সংখ্যা'),t('Date','তারিখ'),t('Recipe','রেসিপি'),t('Texture','টেক্সচার'),t('g/person','গ্রাম/জন'),t('Planned kcal/person','পরিকল্পিত কিলোক্যালরি/জন')],out.dishes.map(x=>[
    x.group,tx(x.count),x.date,x.recipe,texture.find(z=>z[0]===x.texture)?.[1]??'—',tx(x.grams),tx(x.energy)
   ])));
