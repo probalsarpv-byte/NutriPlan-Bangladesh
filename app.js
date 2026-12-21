@@ -10,7 +10,7 @@ function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('nutripl
 function readDB(){return new Promise((res,rej)=>{const r=db.transaction('data').objectStore('data').get('state');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function save(next,backupKey=null){validateState(next);if(db){await writeFoodState(db,next,persistedSignature,backupKey);persistedSignature=foodStateSignature(next);}state=next;syncPlan=null;syncControls();page=1;renderAll();if(!db)notice('Storage unavailable; changes are session-only. Export a backup before leaving.','error');}
 function download(name,contents,type='text/csv;charset=utf-8'){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([contents],{type}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-const routeHash={home:'',mealPlanner:'#meal-planner',childDashboard:'#child-nutrition-dashboard',childNutrition:'#child-nutrition',childGroup:'#child-nutrition-group',population:'#population',recipe:'#recipe-studio',recipeBatch:'#batch-serving'};
+const routeHash={home:'',mealPlanner:'#meal-planner',childDashboard:'#child-nutrition-dashboard',childNutrition:'#child-nutrition',childGroup:'#child-nutrition-group',population:'#population',guideline:'#references',recipe:'#recipe-studio',recipeBatch:'#batch-serving'};
 function routeHashFor(id){return Object.hasOwn(routeHash,id)?routeHash[id]:'#view='+id;}
 function currentRoute(){
  const hash=window.location.hash;
@@ -45,7 +45,7 @@ function hideWorkspaceMenu(){
  if(workspaceMenuOpen){workspaceMenuOpen=false;showWorkspaceMenu();}
 }
 function updateWorkspace(route){
- const group=route==='home'?'home':['childDashboard','childNutrition','childGroup'].includes(route)?'child':'meal';
+ const group=['home','guideline'].includes(route)?'home':['childDashboard','childNutrition','childGroup'].includes(route)?'child':'meal';
  $('workspaceShell').dataset.workspace=group;
  $('workspaceSidebar').hidden=group==='home';
  $('mealWorkspaceNav').hidden=group!=='meal';
@@ -100,11 +100,11 @@ document.addEventListener('nutriplan:recipe-section-changed',e=>{
 });
 function goToLocation(){
  const hash=window.location.hash,sourceAnchor=hash==='#sourcePanel'||hash==='#recipeSourceReferences';
- const route=sourceAnchor?'foods':currentRoute();
+ const route=hash==='#recipeSourceReferences'?'guideline':sourceAnchor?'foods':currentRoute();
  if(!route)return;
  go(route,undefined,false);
- if(sourceAnchor&&!$('foods').hidden){
-  $('sourcePanel').open=true;
+ if(sourceAnchor){
+  if(route==='foods')$('sourcePanel').open=true;
   // The dynamic citation list can be appended later during startup.
   requestAnimationFrame(()=>$(hash.slice(1))?.scrollIntoView({block:'start'}));
  }
@@ -139,8 +139,8 @@ async function init(){try{theme(localStorage.getItem('nutriplan-theme')|| (match
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{if(b.dataset.view||b.dataset.go){go(b.dataset.view||b.dataset.go,b.dataset.recipeTab);return;}if(b.dataset.food){detail(b.dataset.food);return;}switch(b.id){case 'theme':theme(document.documentElement.dataset.theme==='dark'?'light':'dark');break;case 'loadSeed':await loadSeed(true);break;case 'fctSyncPreview':await previewFctSync();break;case 'fctSyncApply':await applyFctSync();break;case 'fctSyncExport':await exportFctSync();break;case 'fctSyncBackup':await backupFctSync();break;case 'prev':page--;renderFoods();break;case 'next':page++;renderFoods();break;case 'closeDetail':$('detail').close();break;case 'parse':{const f=$('csvFile').files[0];if(!f)throw Error('Select a CSV file first');if(f.size>20*1024*1024)throw Error('CSV limit: 20 MB');invalidate();const csv=parseCSV(await f.text());if($('csvFile').files[0]!==f)throw Error('CSV selection changed; read the newly selected file again');parsed=csv;mappingUI();notice('CSV parsed. Review column mappings.');break;}case 'review':preview();break;case 'apply':{if(busy||!plan||plan.errors.length||plan.revision!==state.revision||plan.mode!==$('mode').value||!$('basis')?.checked)throw Error('Preview is stale or invalid; validate again');if($('mode').value==='replace'&&!confirm('Replace all foods? Export a backup first.'))return;busy=true;b.disabled=true;try{await save(plan.next,plan.mode==='replace'?'pre011-backup':null);invalidate();$('mapping').innerHTML='';parsed=null;notice('CSV import committed.'+(db?'':' Session only; export a backup.'));}finally{busy=false;}break;}case 'template':download('nutriplan-template.csv',csvText([[...META,...Object.keys(state.registry)],[...['CUSTOM_001','Example name','উদাহরণ','Custom'],...Array(META.length+Object.keys(state.registry).length-4).fill('')]]));break;case 'exportCSV':download('nutriplan-foods.csv',exportFoodCSV(state));break;case 'oldBackup':{if(!db)throw Error('Local backup unavailable');const old=await new Promise((res,rej)=>{const r=db.transaction('data').objectStore('data').get('pre011-backup');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});if(!old)throw Error('No previous replacement backup saved');download('nutriplan-pre011-backup.json',JSON.stringify(old,null,2),'application/json');break;}case 'recoverInvalid':if(rejectedState)download('nutriplan-invalid-previous-recovery.json',JSON.stringify(rejectedState,null,2),'application/json');break;case 'backup':download('nutriplan-backup.json',JSON.stringify(state,null,2),'application/json');break;case 'restore':{if(busy)throw Error('Another database operation is in progress');const f=$('restoreFile').files[0];if(!f)throw Error('Choose a JSON backup');if(f.size>50*1024*1024)throw Error('Backup limit: 50 MB');busy=true;try{const next=JSON.parse(await f.text());if($('restoreFile').files[0]!==f)throw Error('Backup selection changed; choose Validate & restore again');validateState(next);if(!confirm(`Restore ${next.foods.length} foods and replace local data?`))return;next.revision=(state.revision||0)+1;next.updated=new Date().toISOString();await save(next,'pre011-backup');invalidate();notice('Backup restored.'+(db?'':' Session only; export a backup.'));}finally{busy=false;}break;}case 'auditExport':download('nutriplan-audit.csv',csvText([['code','name','field','value','issue'],...audit(state).issues]));break;}}catch(err){notice(err.message,'error');}});
 ['search','category','sort'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',()=>{page=1;renderFoods();}));$('mode').addEventListener('change',invalidate);$('csvFile').addEventListener('change',()=>{parsed=null;invalidate();$('mapping').innerHTML='';});$('mapping').addEventListener('input',invalidate);init();
 
-// Keep document provenance in Food database, not in either workspace landing page.
-const referenceOverview=$('sourcePanel');
+// The home References tab owns recipe and food composition source links.
+const referenceOverview=$('recipeReferenceSources');
 if(referenceOverview){
  const block=document.createElement('section');block.className='panel';block.id='recipeSourceReferences';
  const heading=document.createElement('h2');heading.textContent='রেসিপির উৎস / Recipe sources';block.append(heading);

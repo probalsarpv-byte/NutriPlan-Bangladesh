@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.11 · Home reference library
+
+- Keeps adult-cohort planning off Meal Planner Overview without removing ordinary population planning.
+- Moves scientific source links to Home → References, including calorie, life-stage, child, food and recipe sources. The calculator and saved data are unchanged.
+
 ## 0.10.10 · Child Nutrition and data presentation
 
 - Redesigned the child dashboard and Individual and Group screens with clearer hierarchy, layered surfaces, responsive controls, and light/dark palettes.

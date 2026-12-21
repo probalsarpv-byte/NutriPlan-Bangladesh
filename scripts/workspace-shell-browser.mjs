@@ -40,14 +40,51 @@ test('real workspace entry: two cards, isolated route navigation, direct legacy 
   assert.deepEqual(await home.locator('button[data-go]').evaluateAll(x=>x.map(b=>b.dataset.go)),['mealPlanner','childDashboard']);
   await sidebar.waitFor({state:'hidden'});
   assert.equal(await home.locator('#sourcePanel').count(),0);
+  const refTab=home.getByRole('button',{name:'References',exact:true});
+  await refTab.click();
+  const refs=page.locator('#guideline');
+  await refs.getByRole('heading',{name:'Nutrition references',exact:true}).waitFor();
+  assert.match(page.url(),/#references$/);
+  await sidebar.waitFor({state:'hidden'});
+  assert.equal(await refs.locator('#energyReferenceSources a').count(),3);
+  assert.ok(await refs.locator('#childReferenceSources a').count()>10);
+  assert.ok(await refs.locator('#recipeSourceReferences a').count()>5);
+  await refs.getByRole('button',{name:'Home',exact:true}).click();
   await chooseMeal.click();
   await meal.waitFor();
   await page.locator('#mealPlanner h1').waitFor();
   assert.match(page.url(),/#meal-planner$/);
   await child.waitFor({state:'hidden'});
+  assert.equal(await page.locator('#mealPlanner').getByText(/Adult.cohort meal planning|প্রাপ্তবয়স্ক দলের খাবার পরিকল্পনা|Mixed population meal planning/).count(),0);
+  assert.equal(await page.locator('#mealPlanner [data-go=population]').count(),2);
+  await page.locator('#mealPlanner [data-go=population]').first().click();
+  const pop=page.locator('#population');
+  await pop.waitFor();
+  const g=pop.locator('.pop-group').first();
+  await g.locator('[data-g=energyMode]').selectOption('reference');
+  assert.equal(await g.locator('[data-energy-reference] a').count(),0);
+  assert.equal(await g.locator('[data-energy-details]').count(),0);
+  await g.locator('[data-pop-category]').selectOption('19-29');
+  await g.locator('[data-g=sex]').selectOption('M');
+  await g.locator('[data-g=count]').fill('10');
+  for(const [key,value] of [['age','25'],['count','10']]){
+   const control=g.locator('[data-energy-key='+key+']').first();
+   if(await control.isEnabled())await control.fill(value);
+  }
+  const subgroupSex=g.locator('[data-energy-key=sex]').first();
+  if(await subgroupSex.isEnabled())await subgroupSex.selectOption('M');
+  await g.locator('[data-energy-key=activity]').first().selectOption('moderate');
+  await g.locator('[data-energy-key=weight]').first().fill('65');
+  await g.locator('[data-energy-calc]').click();
+  assert.match(await g.locator('[data-energy-reference-result]').innerText(),/\b[1-9][\d,]+ kcal/);
+  const approve=g.locator('[data-energy-approval]');
+  if(await approve.isVisible())await approve.check();
+  await page.goBack();
+  await page.locator('#mealPlanner').waitFor();
+
   assert.equal(await meal.locator('[data-view=mealPlanner]').getAttribute('aria-current'),'page');
   assert.deepEqual(await meal.locator('#mealRoutes [data-view]').evaluateAll(items=>items.map(x=>x.dataset.view)),[
-   'population','recipe','recipeBatch','production','calendarProcurement','calendarOperations','reports','help','contact','unifiedMenu','wizard','procurement','optimization','menu','operations','completion','foods','import','registry','guideline','audit'
+   'population','recipe','recipeBatch','production','calendarProcurement','calendarOperations','reports','help','contact','unifiedMenu','wizard','procurement','optimization','menu','operations','completion','foods','import','registry','audit'
   ]);
   await meal.locator('[data-view=recipe]').click();
   await page.locator('#recipe').waitFor();
@@ -74,6 +111,10 @@ test('real workspace entry: two cards, isolated route navigation, direct legacy 
   await page.locator('#foods #sourcePanel > summary').waitFor();
   await page.goto(url+'/#sourcePanel',{waitUntil:'domcontentloaded'});
   await page.locator('#foods #sourcePanel[open]').waitFor();
+  await page.goto(url+'/#recipeSourceReferences',{waitUntil:'domcontentloaded'});
+  await page.locator('#guideline #recipeSourceReferences').waitFor();
+  await page.goto(url+'/#view=guideline',{waitUntil:'domcontentloaded'});
+  await page.locator('#guideline #guideRows').waitFor();
   await page.goto(url+'/#view=unifiedMenu',{waitUntil:'domcontentloaded'});
   await meal.locator('#uxAdvanced[open] [data-view=unifiedMenu][aria-current=page]').waitFor();
 

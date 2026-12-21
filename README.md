@@ -175,3 +175,6 @@ automatically suitable dishes. Named child portions and therapeutics are withhel
 in public browser-only mode when the necessary independent evidence is unavailable.
 Data is local and not encrypted medical-record storage. Only synthetic records are
 included in the tests and examples.
+
+
+Open **Home → References** for the calorie-method sources, national population tables, child nutrition, and food/recipe provenance. The Meal Planner Overview does not offer a separate adult-cohort workbench.
