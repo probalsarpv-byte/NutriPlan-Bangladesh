@@ -2,11 +2,11 @@
   "schema": 1,
   "version": "0.10.12",
   "baseline": "2dd803960ad4bfc2f1d2da5f6f654e8c59e98449",
-  "workerCache": "nutriplan-v0.10.12-ba2d8073c384",
+  "workerCache": "nutriplan-v0.10.12-46dfeb659ae4",
   "assets": {
     "USER-MANUAL.md": {
-      "bytes": 52995,
-      "sha256": "bf5e26d8e64463da4b49af7b4b1ff4271e41abf85a4ebf7d2c62d5a651b6643c",
+      "bytes": 52951,
+      "sha256": "be03f6a39a7104b6d18e6542b21584b58541b0c038b947413f867064c9ef1d8b",
       "cache": "pinned"
     },
     "app.js": {
@@ -631,7 +631,7 @@
     },
     "sw.js": {
       "bytes": 13788,
-      "sha256": "8295b718b55e85eb538be327545f26cb1049b4b2eb072a1f688982de163d1587",
+      "sha256": "75e38756e22ad2343f30cf254c1cbf95c5d64a823a656f1742a5ca443f50f16f",
       "cache": "worker"
     },
     "unified-menu-core.js": {
