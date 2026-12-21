@@ -36,3 +36,157 @@ html[data-theme=dark] #childNutritionApp{--cn-blue:#80c9f4;--cn-teal:#58d6cb;--c
 /* Nested child navigation is expanded only for the selected workspace. */
 #childWorkspaceSections .cn-subnav{padding-inline-start:.9rem;border-inline-start:2px solid var(--line,#b9d2c9);margin:.1rem 0 .4rem}
 #childRecipeCalculator{scroll-margin-top:1rem}
+
+/* Child workspace visual system. These tokens leave the planning engines untouched. */
+#workspaceShell[data-workspace=child]{
+ --cn-paper:#fffef8;--cn-paper-muted:#f2f8f2;--cn-edge:#c8ddd4;--cn-strong:#123f36;
+ --cn-good:#086958;--cn-soft-fg:#3d685c;--cn-focus:#087e71;--cn-gold:#be9251;
+ --cn-card-shadow:0 2px 2px #1a4c3210,0 14px 34px #1a4c3210;
+}
+html[data-theme=dark] #workspaceShell[data-workspace=child]{
+ --cn-paper:#1b2d2b;--cn-paper-muted:#172c29;--cn-edge:#3a5e54;--cn-strong:#e3f7ec;
+ --cn-good:#a1e6ce;--cn-soft-fg:#b4d3c7;--cn-focus:#75e0c4;--cn-gold:#e3bd7c;
+ --cn-card-shadow:0 2px 2px #0003,0 14px 30px #0004;
+}
+#workspaceShell[data-workspace=child] main{min-inline-size:0}
+/* The route moves focus to this non-tabbable landmark; interactive controls keep their visible focus. */
+#workspaceShell[data-workspace=child] #main:focus{outline:none}
+#childNutrition{--card:var(--cn-paper)}
+#childNutrition>h1{
+ color:var(--cn-strong);font-size:clamp(1.65rem,3.15vw,2.75rem);line-height:1.2;
+ margin:0 0 .65rem;letter-spacing:-.035em;
+}
+#childNutrition:has([data-child-mode=dashboard])>h1{
+ position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+#childNutritionApp .cn-section{
+ border-color:var(--cn-edge);border-radius:1.125rem;padding:clamp(.85rem,2vw,1.35rem);
+ box-shadow:var(--cn-card-shadow);
+}
+#childNutritionApp .cn-section>.cn-section{box-shadow:none}
+#childNutritionApp :is(h2,h3){line-height:1.24}
+html[lang=bn] #childNutritionApp :is(h2,h3){line-height:1.42;letter-spacing:0}
+#childNutritionApp .cn-status:empty{min-height:0;margin:0}
+#childNutritionApp .cn-banner{border:1px solid var(--cn-edge);border-inline-start:4px solid var(--cn-focus);background:var(--cn-paper-muted);color:var(--cn-soft-fg);font-size:.89rem;line-height:1.55}
+#childNutritionApp .cn-banner p:first-child{color:var(--cn-strong);font-weight:720}
+#childNutritionApp :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible,
+#childWorkspaceSections button:focus-visible{outline:3px solid var(--cn-focus);outline-offset:3px}
+#childNutritionApp :is(button,summary){touch-action:manipulation}
+#childWorkspaceLabel{color:var(--cn-strong);font-weight:800}
+#childWorkspaceSections>button{
+ background:var(--cn-paper);border:1px solid var(--cn-edge);
+ box-shadow:0 2px 0 color-mix(in srgb,var(--cn-edge),transparent 46%);min-height:44px;border-radius:.65rem;font-weight:700;
+}
+#childWorkspaceSections .cn-subnav{
+ background:var(--cn-paper-muted);border-radius:.45rem;border-inline-start-color:var(--cn-edge);
+ padding:.25rem .3rem .3rem .5rem;margin:0 0 .4rem;grid-column:1/-1;
+}
+#childWorkspaceSections .cn-subnav button{font-size:.86rem;min-height:42px}
+#workspaceSidebar #childWorkspaceSections button[aria-current=page]{
+ border-color:var(--cn-edge);border-inline-start:3px solid var(--cn-focus);
+ background:var(--cn-paper-muted);color:var(--cn-strong);font-weight:800;
+}
+.cn-screen-mast{
+ display:flex;align-items:center;gap:.6rem;margin:0 0 1.1rem;padding:0 0 .85rem;
+ border-bottom:1px solid var(--cn-edge);color:var(--cn-good);
+}
+.cn-screen-mast .cn-symbol{width:2rem;height:2rem;border-radius:.625rem}
+.cn-screen-mast .cn-symbol svg{width:1.15rem;height:1.15rem}
+.cn-screen-context{margin:0;font-size:.92rem;font-weight:750}
+.cn-dashboard{display:grid;gap:clamp(.9rem,2vw,1.35rem);color:var(--cn-strong);min-inline-size:0}
+.cn-dash-hero{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,29%);align-items:center;
+ position:relative;isolation:isolate;overflow:hidden;min-height:16rem;
+ margin:0;padding:clamp(1.25rem,4vw,2.65rem);border:1px solid #396d5e;border-radius:1.55rem;
+ color:#f7fff8;background:radial-gradient(ellipse at 93% 2%,#23706299,transparent 64%),linear-gradient(134deg,#102e2a 10%,#143c34 57%,#0b4a3f);
+ box-shadow:0 3px 0 #103932,0 18px 38px #153e3828,inset 0 1px 0 #ffffff31;
+}
+.cn-dash-hero::after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:repeating-linear-gradient(90deg,transparent 0 39px,#f3fff708 39px 40px),repeating-linear-gradient(0deg,transparent 0 39px,#f3fff708 39px 40px);
+ mask-image:linear-gradient(100deg,transparent 38%,#000);
+}
+.cn-dash-copy{position:relative;z-index:1}
+.cn-dash-copy .cn-kicker,.cn-card-heading>span:nth-child(2){font-size:.73rem;font-weight:820;letter-spacing:.105em}
+html[lang=bn] :is(.cn-dash-copy .cn-kicker,.cn-card-heading>span:nth-child(2)){letter-spacing:0}
+.cn-dash-copy .cn-kicker{color:#a6e0cc;margin:0 0 .5rem}
+#childNutritionApp .cn-dash-copy h2{font-size:clamp(1.85rem,4.6vw,3.75rem);line-height:1.13;color:#f7fff8;margin:0 0 .6rem;letter-spacing:-.045em}
+html[lang=bn] #childNutritionApp .cn-dash-copy h2{letter-spacing:0;line-height:1.3}
+.cn-dash-copy>p:not(.cn-kicker):not(.cn-local-pill){margin:.35rem 0 .95rem;color:#d3eee4;max-width:36rem}
+.cn-local-pill{display:inline-flex;align-items:center;gap:.45rem;font-size:.8rem;font-weight:720;border:1px solid #87d2bb64;border-radius:99px;padding:.32rem .59rem;color:#e0fbee;background:#0b302d70;margin:0}
+.cn-local-pill>span:first-child{width:.45rem;height:.45rem;border-radius:50%;background:#89eac8;box-shadow:0 0 0 3px #89eac82a}
+.cn-dash-art{position:relative;height:10.2rem;pointer-events:none;isolation:isolate}
+.cn-art-orbit{position:absolute;inset:-.85rem 0 -.35rem;border:1px solid #a3dec877;border-radius:50%;transform:rotate(-18deg) scaleY(.78);box-shadow:0 0 40px #19977740}
+.cn-art-back,.cn-art-board{
+ position:absolute;inset:1.2rem 10% 1.6rem 10%;border-radius:1rem;transform:rotate(-12deg) skewX(-8deg);
+ border:1px solid #a1dcc888;background:linear-gradient(145deg,#528b72bd,#1d5b4e);
+}
+.cn-art-back{transform:translate(.75rem,.6rem) rotate(-12deg) skewX(-8deg);box-shadow:2px 6px 0 #133c33,6px 13px 14px #061e1999}
+.cn-art-board{
+ display:flex;align-items:end;justify-content:center;gap:7%;padding:19% 12% 13%;
+ background:repeating-linear-gradient(0deg,#b4efdc2a 0 1px,transparent 1px 24%),linear-gradient(146deg,#265f50,#142f29);
+ box-shadow:inset 1px 1px 0 #ffffff29,1px 4px 0 #153e34;
+}
+.cn-art-board i{width:11%;height:27%;border-radius:.18rem .18rem 0 0;background:linear-gradient(90deg,#b1eed6,#58bc98 72%,#2a8c6a);box-shadow:2px 1px 0 #155b48}
+.cn-art-board i:nth-child(2){height:53%}.cn-art-board i:nth-child(3){height:42%}.cn-art-board i:nth-child(4){height:71%}.cn-art-board i:nth-child(5){height:88%;background:linear-gradient(90deg,#f9db9c,#d7ad69 72%,#a97c44)}
+.cn-art-dot{position:absolute;right:3%;bottom:.6rem;transform:rotate(10deg);filter:drop-shadow(2px 5px 6px #061e19aa)}
+.cn-art-dot .cn-symbol{background:linear-gradient(150deg,#f7e6b9,#d3a862);color:#173c34;border:1px solid #f6e7b9;box-shadow:0 3px 0 #ae8952}
+.cn-symbol{
+ flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.77rem;
+ color:var(--cn-good);background:var(--cn-paper-muted);border:1px solid var(--cn-edge);
+ box-shadow:inset 0 1px 0 #ffffff39,0 2px 0 color-mix(in srgb,var(--cn-edge),transparent 30%);
+}
+.cn-symbol svg{display:block;width:1.48rem;height:1.48rem}
+.cn-metrics,.cn-dash-choices{display:grid;gap:.75rem;min-width:0}
+.cn-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cn-metric{
+ display:flex;align-items:center;gap:.68rem;min-width:0;padding:.75rem clamp(.65rem,2vw,.95rem);
+ border:1px solid var(--cn-edge);border-radius:1rem;background:var(--cn-paper);box-shadow:var(--cn-card-shadow);
+}
+.cn-metric>div{min-width:0}
+.cn-metric span:not(.cn-symbol){color:var(--cn-soft-fg);font-size:.84rem;line-height:1.36;display:block;overflow-wrap:anywhere}
+.cn-metric strong{font-size:clamp(1.22rem,2.2vw,1.75rem);line-height:1.25;font-variant-numeric:tabular-nums}
+.cn-dash-choices{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.cn-dash-card{
+ position:relative;display:flex;flex-direction:column;gap:.62rem;min-width:0;
+ border:1px solid var(--cn-edge);border-top:3px solid var(--cn-focus);border-radius:1.15rem;background:var(--cn-paper);
+ padding:clamp(.9rem,2.3vw,1.3rem);box-shadow:0 3px 0 color-mix(in srgb,var(--cn-edge),transparent 34%),var(--cn-card-shadow);
+}
+.cn-dash-card[data-dash-card=group]{border-top-color:var(--cn-gold)}
+.cn-card-heading{display:flex;align-items:center;gap:.65rem;color:var(--cn-good)}
+.cn-card-arrow{margin-inline-start:auto}
+.cn-card-arrow .cn-symbol{width:1.55rem;height:1.55rem;border:0;box-shadow:none;background:transparent}
+.cn-card-arrow svg{width:1.05rem;height:1.05rem}
+#childNutritionApp button.cn-dash-link{
+ align-self:flex-start;padding:0;background:none;border:0;box-shadow:none;color:var(--cn-strong);font-weight:850;font-size:clamp(1.1rem,2.45vw,1.55rem);
+ text-align:start;cursor:pointer;min-height:2.4rem;line-height:1.25;
+}
+#childNutritionApp button.cn-dash-link::after{content:"";position:absolute;inset:0;border-radius:inherit}
+#childNutritionApp button.cn-dash-link:focus-visible{outline:none}
+#childNutritionApp button.cn-dash-link:focus-visible::after{outline:3px solid var(--cn-focus);outline-offset:3px;border-radius:1.15rem}
+.cn-dash-card p{margin:0;color:var(--cn-soft-fg);font-size:.92rem;line-height:1.55}
+@media(hover:hover){.cn-dash-card:hover{border-color:var(--cn-focus);transform:translateY(-2px)}}
+@media(max-width:730px){
+ .cn-dash-hero{grid-template-columns:minmax(0,1fr) minmax(4.8rem,24%);min-height:13rem}
+ .cn-dash-art{height:7rem}.cn-art-orbit{inset:.25rem -.4rem 0}
+ .cn-art-back,.cn-art-board{inset:1rem 0 1rem 5%}.cn-art-dot{bottom:0;right:-.2rem}
+ .cn-art-dot .cn-symbol{height:1.85rem;width:1.85rem}.cn-art-dot svg{width:1.2rem;height:1.2rem}
+ .cn-metric{gap:.4rem;align-items:flex-start;flex-direction:column}
+ .cn-metric .cn-symbol{width:1.85rem;height:1.85rem;border-radius:.5rem}.cn-metric .cn-symbol svg{width:1.1rem;height:1.1rem}
+}
+@media(max-width:470px){
+ .cn-dash-hero{grid-template-columns:minmax(0,1fr);min-height:0;padding-inline-end:2.5rem}
+ .cn-dash-art{position:absolute;width:5rem;right:.15rem;bottom:.55rem;opacity:.48;z-index:0}
+ .cn-dash-choices{grid-template-columns:minmax(0,1fr)}
+ .cn-metrics{gap:.38rem}.cn-metric{padding:.53rem .42rem}.cn-metric span:not(.cn-symbol){font-size:.72rem}
+ #workspaceSidebar #childWorkspaceSections .cn-subnav button{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.cn-dash-card:hover{transform:none}}
+@media print{
+ .cn-dash-hero,.cn-metric,.cn-dash-card,#childNutritionApp .cn-section{box-shadow:none!important;background:#fff!important;color:#111!important;border-color:#aaa!important}
+ .cn-dash-art,.cn-screen-mast,.cn-local-pill{display:none!important}
+ .cn-dash-copy>*{color:#111!important}
+}
+/* A quiet, successful first load belongs in Food, not above a care task.
+   Load errors and notices about older or session-only data remain visible. */
+#workspaceShell[data-workspace=child] #notice[data-kind=dataset-ready]{display:none}
