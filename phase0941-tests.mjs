@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 
 import {calendarProcurement,alternativeProgramme} from './procurement-calendar-core.js';import {dayRange,MEALS} from './unified-menu-core.js';import {csvText,bnOf} from './core.js';
 // Run the actual procurement UI module in a small deterministic DOM-event fixture.
 // This exercises wiring and state transitions, not browser rendering or actual navigation.
-const source=fs.readFileSync('procurement-calendar-ui.js','utf8').replace(/^import .*;\n/gm,'');
+const source=fs.readFileSync('procurement-calendar-ui.js','utf8').replace(/^import[^\r\n]*(?:\r?\n|$)/gm,'');
 const html=fs.readFileSync('index.html','utf8');const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 const start='2026-12-08',end='2026-12-09';const item=(date,slot,code,g)=>({date,slot,code,name:code,purchase_g:g,edible_g:g,source:'test'});
 const original={programmeId:'p1',days:[start,end],missing:[],purchase:[item(start,'lunch','rice',10000),item(start,'dinner','rice',5000),item(end,'lunch','rice',20000),item(end,'lunch','fish',10000)]};
