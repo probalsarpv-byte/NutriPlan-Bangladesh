@@ -99,7 +99,7 @@ test('Child individual and group are separate primary modes with deep links and 
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Group-based workspace overflows on 320px Bengali mobile');
 }));
 
-test('General Meal Planner cannot create under-five cohorts or expose child recipe and archive surfaces', {skip:!pw||!bin,timeout:90000},()=>runApp(async(p,url)=>{
+test('General Meal Planner can create preschool cohorts without younger-child authoring or expose child recipe and archive surfaces', {skip:!pw||!bin,timeout:90000},()=>runApp(async(p,url)=>{
  const errors=[];
  const expect=(v,m)=>{if(!v)errors.push(m);};
  await p.locator('#home [data-go=mealPlanner]').click();await p.locator('#mealPlanner').waitFor();
@@ -121,12 +121,12 @@ test('General Meal Planner cannot create under-five cohorts or expose child reci
  await p.goto(url+'/#population',{waitUntil:'domcontentloaded'});
  const category=p.locator('#population select[data-pop-category]').first();
  await category.waitFor();
- expect(await category.locator('option[value="1-3"]').count()===0,'Under-five 1–3 quick population category still visible');
- expect(await category.locator('option[value="4-6"]').count()===0,'Cross-boundary 4–6 quick population category still admits age 4');
+ expect(await category.locator('option[value="1-3"]').count()===0,'1–3 quick population category incorrectly admits under-three children');
+ expect(await category.locator('option[value="3-5"]').count()===1,'Preschool 3–5 planning category is missing');
  expect(await category.locator('option[value="7-9"]').count()===1,'Existing non-under-five category is missing');
  await category.selectOption('custom');
  const min=p.locator('#population input[data-g=minAge]').first();
- expect(Number(await min.getAttribute('min'))>=5,'Minimum custom population age below five');
+ expect(Number(await min.getAttribute('min'))===3,'Minimum custom population age is not three');
  await p.goto(url+'/#view=calendarOperations',{waitUntil:'domcontentloaded'});await p.locator('#calendarOperations').waitFor();
  expect(!await p.locator('#calendarOperations #legacyChildArchiveMigration').isVisible(),'Legacy child archive is visible under general Calendar Operations');
  assert.deepEqual(errors,[]);
