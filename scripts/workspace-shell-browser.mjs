@@ -121,7 +121,7 @@ test('real workspace entry: two cards, isolated route navigation, direct legacy 
   await page.setViewportSize({width:320,height:800});
   await page.locator('#language').click();
   await page.locator('html[lang=bn]').waitFor();
-  const toggle=sidebar.locator('#workspaceMenuToggle');
+  const toggle=page.locator('#npMobileMore');
   await toggle.waitFor();
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   await meal.waitFor({state:'hidden'});
@@ -131,7 +131,7 @@ test('real workspace entry: two cards, isolated route navigation, direct legacy 
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'meal/mobile viewport overflow');
   await page.keyboard.press('Escape');await meal.waitFor({state:'hidden'});
   assert.equal(await toggle.evaluate(b=>document.activeElement===b),true);
-  await homeReturn.click();await home.getByRole('heading',{name:'হোম',exact:true}).waitFor();
+  await toggle.click();await homeReturn.click();await home.getByRole('heading',{name:'হোম',exact:true}).waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'home/mobile viewport overflow');
   await chooseChild.click();
   await page.locator('#childNutrition').getByRole('heading',{name:'শিশু পুষ্টি',exact:true}).waitFor();
@@ -189,6 +189,49 @@ test('Premium Green: desktop and Bengali phone layout, keyboard routes, dark mod
   await dash.locator('[data-dash-card=group] button').click();
   await p.locator('#childNutritionApp[data-child-mode=group]').waitFor();
   assert.ok(await fits(),'group route horizontally overflows');
+  assert.deepEqual(errors,[]);
+ }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
+});
+
+test('Mobile hybrid: isolated tabs, new meal workflow and persisted resume', {skip:!pw||!chrome,timeout:65000},async()=>{
+ const {chromium}=await import(pathToFileURL(pw).href),server=testServer();
+ await new Promise(r=>server.once('listening',r));
+ const url='http://127.0.0.1:'+server.address().port;
+ const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox']});
+ try{
+  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+  await context.addInitScript(()=>{if(!localStorage.getItem('np-language'))localStorage.setItem('np-language','en');});
+  const p=await context.newPage();p.setDefaultTimeout(10000);
+  const errors=[];p.on('pageerror',e=>errors.push(String(e)));p.on('dialog',d=>d.accept());
+  await p.goto(url);const nav=p.locator('#npMobileTabs');
+  await p.locator('#home [data-go=mealPlanner]').click();
+  assert.deepEqual(await nav.locator('button > span:nth-child(2)').allTextContents(),['Overview','Population','Recipes','More']);
+  await nav.getByRole('button',{name:'More'}).click();
+  await p.locator('#mealWorkspaceNav').waitFor({state:'visible'});
+  await p.locator('#childWorkspaceNav').waitFor({state:'hidden'});
+  await p.keyboard.press('Escape');
+  await p.locator('#workspaceSidebar').waitFor({state:'hidden'});
+  await p.getByRole('button',{name:'New plan',exact:true}).click();
+  assert.match(await p.locator('.np-mobile-meal-step strong').innerText(),/Step 1\/7/);
+  await p.locator('#wizName').fill('Synthetic school meal');
+  await p.locator('#wizDays').fill('3');
+  await p.locator('#wizStart').click();
+  assert.match(await p.locator('.np-mobile-meal-step strong').innerText(),/Step 2\/7/);
+  await p.locator('.np-mobile-meal-step').getByRole('button',{name:'Save draft'}).click();
+  await nav.getByRole('button',{name:'More'}).click();
+  await p.locator('#workspaceHome').click();
+  await p.locator('#npMobileResume').waitFor();
+  await p.reload();
+  await p.locator('#npMobileResume').click();
+  await p.locator('#population').waitFor();
+  assert.match(await p.locator('.np-mobile-meal-step strong').innerText(),/Step 2\/7/);
+  assert.equal(await p.locator('#wizName').inputValue(),'Synthetic school meal');
+  await nav.getByRole('button',{name:'More'}).click();await p.locator('#workspaceHome').click();
+  await p.locator('#home [data-go=childDashboard]').click();
+  assert.deepEqual(await nav.locator('button > span:nth-child(2)').allTextContents(),['Dashboard','Individual','Group','More']);
+  await nav.getByRole('button',{name:'Group',exact:true}).click();
+  await p.locator('#childNutrition [data-child-mode="group"], #childNutrition[data-child-mode="group"]').waitFor();
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   assert.deepEqual(errors,[]);
  }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 });
