@@ -16,7 +16,7 @@ const reasons={
   'breastfeeding-scope-not-supported':['The verified infant schedule covers breastfed children. Ask a health worker for a suitable non-breastfed plan.','যাচাই করা এই পরিপূরক মেনু বুকের দুধ খাওয়া শিশুর জন্য। বুকের দুধ না খেলে উপযুক্ত পরিকল্পনার জন্য স্বাস্থ্যকর্মীর সঙ্গে কথা বলুন।'],
  'stage-crossing':['This week crosses an age-group boundary. Choose the one-day chart and reassess the new stage separately.','এই সপ্তাহে বয়সের ধাপ বদলাচ্ছে। এক দিনের চার্ট বেছে পরের ধাপ আলাদা করে দেখুন।']
 };
-export function mountChildProtocolMenu(host,{lang='bn',initial,getFresh,onReferral,onProfile,onReport}={}){
+export function mountChildProtocolMenu(host,{lang='bn',initial,getFresh,onReferral,onProfile,onReport,onCurrentPreview}={}){
  const doc=host.ownerDocument,t=(en,bn)=>lang==='bn'?bn:en;
  const tx=v=>typeof v==='string'?v:v?.[lang]??v?.en??'';
  const n=(tag,text)=>{const e=doc.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
@@ -150,6 +150,12 @@ export function mountChildProtocolMenu(host,{lang='bn',initial,getFresh,onReferr
     const b=win.document.createElement('button');b.textContent=t('Print','প্রিন্ট');b.onclick=()=>win.print();win.document.body.append(b);
    }else{
     current=data;picks.clear();out.replaceChildren(render(data));status.textContent=t('New chart generated. Change a meal below if needed.','নতুন চার্ট তৈরি হয়েছে। নিচে চাইলে খাবার বদলাতে পারবেন।');print.hidden=false;
+    onCurrentPreview?.(async()=>{
+     const cached=current;
+     if(!cached)return null;
+     const freshData=create(await getFresh());
+     return current===cached&&JSON.stringify(freshData)===JSON.stringify(cached)?render(freshData,false):null;
+    });
    }
   }catch(e){win?.close();status.textContent=e.message;}
   finally{generate.disabled=false;}

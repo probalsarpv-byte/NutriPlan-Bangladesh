@@ -1,4 +1,12 @@
-# NutriPlan Bangladesh v0.8.6 — User Manual / ব্যবহারবিধি
+# NutriPlan Bangladesh — User Manual / ব্যবহারবিধি
+
+## Individual child visit · v0.10.13 / একক শিশুর সাক্ষাৎ
+
+Open Child Nutrition → Individual. Select an existing Child ID or add a new child. Start a new visit, enter measurements, save or resume its draft, view growth trends and answer the age-applicable feeding questions. Record the previous-day food and recipe amounts in Dietary Analysis, distinguishing offered from consumed grams; a saved recipe uses its calculated cooked yield and constituent nutrients, and estimates are labelled. Review the integrated report before opening the age-based chart. For babies younger than six completed months the output is feeding support, not a complementary-food chart. Urgent or unresolved screening routes to referral; set the next follow-up in the same child record. The report review is not clinical clearance and must be renewed after a relevant change. All source links are in Home → References. Export a backup before upgrade; after saving a new routine follow-up, do not open that registry in v0.10.12. Use v0.10.13 or later to recover the latest history.
+
+শিশু পুষ্টি → একক শিশুর নথি থেকে নতুন শিশু যোগ করুন বা বিদ্যমান আইডি বাছুন। নতুন সাক্ষাৎ খুলে মাপ দিন, খসড়া সেভ করুন, বৃদ্ধির ধারা দেখুন এবং প্রযোজ্য খাওয়ানোর প্রশ্ন পূরণ করুন। খাদ্য বিশ্লেষণে আগের দিনের খাবার বা রেসিপি বাছুন এবং পরিবেশিত ও সত্যি খাওয়া গ্রাম আলাদা রাখুন। রান্না করা রেসিপির মোট ওজন থেকে খাওয়া অংশের পুষ্টিমান হিসাব হয়; আনুমানিক তথ্য আলাদা দেখানো হয়। সমন্বিত রিপোর্ট দেখে পর্যালোচনা সম্পন্ন করে বয়সভিত্তিক চার্ট খুলুন। ছয় মাস পূর্ণ না হলে পরিপূরক খাবার নয়, বুকের দুধ সংক্রান্ত সহায়তা থাকবে। জরুরি বা অমীমাংসিত স্ক্রিনিং হলে রেফারাল দেখুন। পরবর্তী সাক্ষাতের তারিখ একই শিশু রেকর্ডে রাখুন। এটি চিকিৎসার ছাড়পত্র নয়; তথ্য বদলালে আবার রিপোর্ট দেখুন। বৈজ্ঞানিক উৎস হোম → রেফারেন্সে।
+
+On narrow screens, bottom tabs switch workspaces and the visit steps guide new work. On desktop use the sidebar and the same visit controls. / ছোট পর্দায় নিচের ট্যাব ও ধাপে ধাপে কাজ; ডেস্কটপে সাইডবার ও একই সাক্ষাৎ নিয়ন্ত্রণ।
 
 
 ## Quick start / দ্রুত শুরু

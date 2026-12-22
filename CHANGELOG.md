@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.13 · Individual child visit workflow and mobile navigation
+
+- Guides the same child and visit from records through growth, feeding, measured intake, integrated report, review, age-based guidance and referral/follow-up. Urgent referrals remain separate; previous visits and locally stored data are not replaced.
+- Adds searchable food and recipe intake with separate served/consumed amounts, age-appropriate eating occasions, cooked-yield scaling and transparent incomplete data.
+- Shows under-six-month breastfeeding support instead of complementary-food charts; keeps reviewed age-specific chart eligibility for 6–59 completed months.
+- Improves Individual dashboard visual hierarchy, forms, local-care summaries, responsive bottom tabs and step-by-step navigation. Scientific sources remain in Home → References.
+- A report approval is a review acknowledgement in the current tab, not clinical authorization. No therapeutic diets, prescription guidance or new clinical certification are introduced.
+
 ## 0.10.12 · Premium Green and preschool planning
 
 - Adds the 3–5 completed-years preset to Meal Planner Population Planner. Child Nutrition and its under-five-specific controls are unchanged; general planning is not an age-specific texture assessment. Existing legacy archives remain accessible.

@@ -5,9 +5,10 @@ import {
 import {openChildDietStore} from './child-diet-store.js';
 import {childAge,childToday} from './child-age-core.js';
 import {bnOf,nameOf} from './core.js';
+import {findRecallSources,summarizeRecallMeals,recallGuidelineRecipes} from './child-recall-source-core.js';
 
 const C={
- breakfast:'সকাল',lunch:'দুপুর',dinner:'রাত',snack:'নাশতা',drink:'পানীয়',night:'রাতের মাঝখানে',other:'অন্য',
+ breakfast:'সকাল', 'mid-morning':'মধ্যসকাল',lunch:'দুপুর',afternoon:'বিকেল',dinner:'রাত',snack:'নাশতা',drink:'পানীয়',night:'রাতের মাঝখানে',other:'অন্য',
  yes:'হ্যাঁ',no:'না',unknown:'অজানা',measured:'মাপা',estimated:'আনুমানিক',household:'ঘরোয়া একক',
  'as-listed':'উৎসের প্রস্তুতির সঙ্গে হুবহু মেলে',boiled:'সিদ্ধ',steamed:'ভাপে',stewed:'ঝোল / স্টু',fried:'ভাজা',baked:'বেক করা',mixed:'মেশানো',
  none:'কিছু নেই','included-in-recipe':'রেসিপির মধ্যে আছে','separately-recorded':'আলাদা সারিতে লেখা হয়েছে',unrecorded:'লেখা হয়নি',
@@ -34,7 +35,7 @@ const C={
  energy_kcal:'শক্তি',protein_g:'প্রোটিন',fat_g:'চর্বি',carb_g:'কার্বোহাইড্রেট',fibre_g:'খাদ্য আঁশ',calcium_mg:'ক্যালসিয়াম',iron_mg:'আয়রন',zinc_mg:'জিঙ্ক',sodium_mg:'সোডিয়াম',
  vitamin_c_mg:'ভিটামিন সি',vitamin_a_mcg:'ভিটামিন এ',vitamin_b12_mcg:'ভিটামিন বি১২',vitamin_d_mcg:'ভিটামিন ডি',folate_mcg:'ফোলেট'
 };
-const english={poorAppetite:'Poor appetite',lowVariety:'Low variety',chewingDifficulty:'Chewing difficulty',swallowingConcern:'Swallowing concern',feedingAssistance:'Feeding assistance',
+const english={breakfast:'Morning', 'mid-morning':'Midmorning', afternoon:'Afternoon', dinner:'Evening',poorAppetite:'Poor appetite',lowVariety:'Low variety',chewingDifficulty:'Chewing difficulty',swallowingConcern:'Swallowing concern',feedingAssistance:'Feeding assistance',
  textureConcern:'Texture concern',allergy:'Reported allergy',intolerance:'Reported intolerance',foodAccess:'Food access difficulty',pressureToEat:'Pressure to eat',preparationConcern:'Preparation concern',
  safeWaterConcern:'Safe water concern',handwashingConcern:'Handwashing concern',sanitationConcern:'Sanitation concern',hygieneConcern:'Food hygiene concern',
  'urgent-referral':'Urgent: seek in-person care now. Do not use this planner.', 'review-needed':'A current screening and confirmed referral status are required.',
@@ -94,10 +95,13 @@ export async function mountChildDietWorkspace(host,options={}){
  const age=childAge(assessment);
  if(age.status!=='exact'||age.completedMonths<6||age.completedMonths>59){panel.append(n('p',l('unknown-or-outside-age')));return;}
  const status=n('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
- panel.append(n('p',t('Only record what was reported for the previous day and night. Separately record salt, oil, sugar and drinks if not in the selected recipe. Do not guess breastmilk or supplement amounts.','আগের দিন ও রাতে যা খাওয়া হয়েছে বলে জানা গেছে, শুধু তা লিখুন। রেসিপিতে না থাকলে লবণ, তেল, চিনি ও পানীয় আলাদা লিখুন। বুকের দুধ বা সাপ্লিমেন্টের পরিমাণ অনুমান করবেন না।')),
+ panel.append(n('p',t('Only record what was reported for the previous day and night. Do not enter recipe ingredients again. Record only additions outside that recipe separately, such as extra salt, oil, sugar or drinks. Do not guess breastmilk or supplement amounts.','আগের দিন ও রাতে যা খাওয়া হয়েছে বলে জানা গেছে, শুধু তা লিখুন। রেসিপির উপকরণ দ্বিতীয়বার লিখবেন না। শুধু রেসিপির বাইরে যোগ করা লবণ, তেল, চিনি বা পানীয় আলাদা লিখুন। বুকের দুধ বা সাপ্লিমেন্টের পরিমাণ অনুমান করবেন না।')),
   n('p',t('Previous-day recall, weekly habits, and WHO/UNICEF feeding indicators are separate. See Sources and references for methodology.','আগের দিনের খাওয়া, সাপ্তাহিক অভ্যাস এবং WHO/UNICEF খাওয়ানোর সূচক আলাদা। পদ্ধতির তথ্য উৎস ও রেফারেন্সে দেখুন।')),status);
- const sourceItems=[...(state?.foods??[]).map(x=>['food|'+x.code,(lang==='bn'&&bnOf(x)||nameOf(x))+' · '+x.code]),...recipes.map(x=>['recipe|'+x.id,t('Recipe: ','রেসিপি: ')+x.recipe.name+' · '+x.id])].sort((a,b)=>a[1].localeCompare(b[1],lang));
- const lookup=new Map(sourceItems);
+ const sourceItems=[...(state?.foods??[]).map(x=>['food|'+x.code,(lang==='bn'&&bnOf(x)||nameOf(x))+' · '+x.code,(bnOf(x)??'')+' '+nameOf(x)+' '+(x.bengali_roman??'')]),...recipes.filter(x=>!x.id.startsWith('guideline:')).map(x=>['recipe|'+x.id,t('Recipe: ','রেসিপি: ')+x.recipe.name+' · '+x.id])].sort((a,b)=>a[1].localeCompare(b[1],lang));
+ // Immutable reference dishes are available for observed recall even if no
+ // one has saved a local copy. The individual planner's options are unchanged.
+ const recallSources=[...sourceItems,...recallGuidelineRecipes(state,profiles,lang).map(x=>['recipe|'+x.id,t('Standard recipe estimate: ','মানক রেসিপির অনুমান: ')+x.recipe.name,x.aliases])];
+ const lookup=new Map(recallSources);
  let book={revision:0,records:[],previousPlans:[]};
  let planDraft=null,planInputSnapshot=null;
  const withStore=async fn=>{if(demo||typeof getFreshAssessment!=='function')throw Error(t('Sample or local storage unavailable; nothing was saved.','নমুনা বা স্থানীয় সেভ সম্ভব নয়; কিছু সেভ হয়নি।'));const db=await openChildDietStore();try{return await fn(db);}finally{db.close();}};
@@ -129,7 +133,18 @@ export async function mountChildDietWorkspace(host,options={}){
   field(t('Unusual day or illness affected normal intake','দিনটি অস্বাভাবিক ছিল বা অসুস্থতায় খাবার বদলেছিল'),atypical),completeLabel,actualLabel);
  function rowEditor(value={},unmappedOnly=false){
   const wrap=group(t('Actual food, drink or unmatched item','প্রকৃত খাবার, পানীয় বা উৎস না মেলা খাবার'));
-  const pick=selectItem(sourceItems,sourceValue(value),t('Choose exact food/recipe or leave unmapped','সঠিক খাবার/রেসিপি বাছুন, না মিললে ফাঁকা রাখুন'));
+  const prompt=t('Choose exact food/recipe or leave unmapped','সঠিক খাবার/রেসিপি বাছুন, না মিললে ফাঁকা রাখুন');
+  const pick=selectItem(recallSources,sourceValue(value),prompt);
+  const query=input('search');query.placeholder=t('Cooked food, recipe or ID','রান্না করা খাবার, রেসিপি বা ID');
+  const resultsNote=n('p');resultsNote.setAttribute('role','status');
+  query.addEventListener('input',e=>{
+   e.stopPropagation(); // Filtering is not an edit to the recalled intake.
+   const selected=pick.value,list=findRecallSources(recallSources,query.value,{selected});
+   pick.replaceChildren(...selectItem(list,selected,prompt).options);
+   pick.value=selected;
+   resultsNote.textContent=query.value.trim()?t('Choose the exact preparation from the matches.','মেলা ফল থেকে সঠিক প্রস্তুতি বাছুন।'):'';
+   if(!list.some(([id])=>id!==selected)&&query.value.trim())resultsNote.textContent=t('No other matching food or recipe. Try a shorter name or exact ID.','অন্য কোনো খাবার বা রেসিপি মেলেনি। ছোট নাম বা সঠিক ID দিয়ে খুঁজুন।');
+  });
   if(unmappedOnly)pick.disabled=true;
   const occasion=sel(DIET_OCCASIONS,value.occasion??'breakfast'),time=input('time',value.time),offered=quant(value.offered),consumed=quant(value.consumed),leftover=quant(value.leftover),method=sel(['unknown','measured','estimated'],value.method??'unknown'),unit=sel(['g','household'],value.unit??'g'),
     weight=quant(value.convertedGramPerUnit),conv=sel(['weighed-household-unit','documented-recipe-unit','labelled-user-estimate'],value.conversionSource,t('Unknown conversion','এককের ওজন অজানা')),
@@ -170,12 +185,12 @@ export async function mountChildDietWorkspace(host,options={}){
   for(const changed of [prep,additions])changed.addEventListener('change',()=>{match.checked=false;notifyEdit();});
   toggle();
   const itemField=field(t('Food or recipe','খাবার বা রেসিপি'),pick);
-  wrap.append(add(grid(),...(unmappedOnly?[]:[itemField]),field(t('Occasion','বেলা'),occasion),field(t('Approximate time','আনুমানিক সময়'),time),
+  wrap.append(add(grid(),...(unmappedOnly?[]:[field(t('Search food or recipe','খাবার বা রেসিপি খুঁজুন'),query),itemField,resultsNote]),field(t('Occasion','বেলা'),occasion),field(t('Approximate time','আনুমানিক সময়'),time),
    field(t('Preparation','প্রস্তুতি'),prep),field(t('Additions','অতিরিক্ত উপকরণ'),additions),matchLabel),unmatched,amounts,conversions,
    button(t('Remove item','খাবার সরান'),()=>{const i=inputs.indexOf(id);if(i>=0)inputs.splice(i,1);wrap.remove();syncRows();notifyEdit();}));
-  obsRows.append(wrap);inputs.push(id);syncRows();return unmappedOnly?occasion:pick;
+  obsRows.append(wrap);inputs.push(id);syncRows();return unmappedOnly?occasion:query;
  }
- (previous?.entries??[]).forEach(rowEditor);syncRows();
+ (previous?.entries??[]).forEach(value=>rowEditor(value));syncRows();
  const quick=group(t('1. Which foods were eaten the previous day or night?','১. আগের দিন বা রাতে কোন খাবারগুলো খেয়েছে?'));
  const quickRows=grid(),quickChecks=[];
  const quickOccasion=sel(DIET_OCCASIONS,'breakfast');
@@ -247,21 +262,33 @@ export async function mountChildDietWorkspace(host,options={}){
   const week=Object.entries(data?.ffq??{}).filter(([,v])=>v!=='unknown');
   if(week.length)p.append(n('h2',t('Reported weekly habits only','জানানো সাপ্তাহিক অভ্যাস')),n('p',t('These frequencies are not added to the previous-day nutrient totals.','এই খাওয়ার হার আগের দিনের পুষ্টির মোটে যোগ করা হয়নি।')),
    table([t('Food group','খাদ্যগোষ্ঠী'),t('Reported frequency','জানানো হার')],week.map(([key,val])=>[l(key),l(val)])));
+  const recipeBasis=x=>{
+   if(!x.recipeYield)return x.sourceType==='food'?t('Food composition per 100 g','প্রতি ১০০ গ্রামে খাবারের পুষ্টি'):'—';
+   const labels={measured:t('Measured cooked batch','মাপা রান্না-করা ব্যাচ'),'guideline-estimate':t('Guideline recipe yield estimate','নির্দেশিকার রান্নার ফলন অনুমান'),'kitchen-estimate':t('Same-kitchen yield estimate','একই রান্নাঘরের ফলন অনুমান'),'fct-estimate':t('FCT yield estimate','FCT ফলন অনুমান'),'edible-assembly':t('Edible weight, no further cooking','রান্না ছাড়াই ভোজ্য ওজন')};
+   return x.recipeYield.grams===null?t('Unresolved yield; no recipe subtotal','ফলন নিশ্চিত নয়; রেসিপির উপমোট নেই'):labels[x.recipeYield.kind]+' · '+fmt(x.recipeYield.grams)+' g';
+  };
   const gr=r.findings.growth;
   p.append(n('h2',t('Growth screening and missing data','বৃদ্ধি স্ক্রিনিং ও অনুপস্থিত তথ্য')),table(['HAZ','WHZ/WLZ','WAZ','BAZ'],[[fmt(gr.haz.z),fmt(gr.wflz.z),fmt(gr.waz.z),fmt(gr.baz.z)]]),
    n('p',t('Unresolved amounts / unmapped items: ','অজানা পরিমাণ / উৎস না মেলা খাবার: ')+fmt(r.findings.missing.unknownAmounts)+' / '+fmt(r.findings.missing.unmappedFoods)+(r.findings.missing.incompleteRecall?t(' · Recall incomplete',' · তথ্য অসম্পূর্ণ'):'')));
   if(r.findings.iycf)p.append(n('p',t('Separate observed WHO/UNICEF feeding indicators are available in the IYCF panel.','প্রকৃত WHO/UNICEF খাওয়ানোর সূচক আলাদা IYCF অংশে আছে।')));
   p.append(n('h2',t('Reported feeding and household context','খাওয়ানো ও পরিবারের জানানো তথ্য')),
     n('p',Object.entries(r.findings.context).filter(([,v])=>v==='yes').map(([k])=>l(k)).join(', ')||t('No positive observation entered; this does not mean all risks are absent.','ইতিবাচক পর্যবেক্ষণ লেখা হয়নি; তাই বলে সব ঝুঁকি নেই বলা যায় না।')),
-    n('h2',t('Recorded portions','লেখা পরিমাণ')),table([t('Meal/time','বেলা/সময়'),t('Food or drink','খাবার বা পানীয়'),t('Offered / consumed / leftover','দেওয়া / খাওয়া / অবশিষ্ট'),t('Usable consumed g','ব্যবহারযোগ্য খাওয়ার ওজন (গ্রাম)'),t('Amount basis','পরিমাণের ভিত্তি')],r.rows.map(x=>[
+    n('h2',t('Recorded portions','লেখা পরিমাণ')),table([t('Meal/time','বেলা/সময়'),t('Food or drink','খাবার বা পানীয়'),t('Offered / consumed / leftover','দেওয়া / খাওয়া / অবশিষ্ট'),t('Usable consumed g','ব্যবহারযোগ্য খাওয়ার ওজন (গ্রাম)'),t('Amount basis','পরিমাণের ভিত্তি'),t('Nutrient basis / cooked batch','পুষ্টির ভিত্তি / রান্না-করা ব্যাচ')],r.rows.map(x=>[
      l(x.occasion)+(x.time?' '+x.time:''),lang==='bn'&&x.bn||x.label||t('Unmapped food','উৎস না মেলা খাবার'),
-     [x.offered,x.consumed,x.leftover].map(fmt).join(' / ')+' '+x.unit,fmt(x.grams),x.grams===null?t('Unknown','অজানা'):(x.estimated?t('Estimated','আনুমানিক'):t('Measured','মাপা'))+(x.derived?t(' (offered − leftover)',' (দেওয়া − অবশিষ্ট)'):'')
+     [x.offered,x.consumed,x.leftover].map(fmt).join(' / ')+' '+x.unit,fmt(x.grams),x.grams===null?t('Unknown','অজানা'):(x.estimated?t('Estimated','আনুমানিক'):t('Measured','মাপা'))+(x.derived?t(' (offered − leftover)',' (দেওয়া − অবশিষ্ট)'):''),recipeBasis(x)
     ])),n('h2',t('Estimated amounts and reference comparison','আনুমানিক পরিমাণ ও রেফারেন্স তুলনা')),
     table([t('Nutrient','পুষ্টি উপাদান'),t('Known subtotal','জানা উপমোট'),t('Unresolved rows','অনির্ধারিত সারি'),t('Reference','রেফারেন্স'),t('Status','অবস্থা'),t('Difference / %','পার্থক্য / %')],Object.entries(r.summary).map(([k,v])=>{
      const c=r.comparison[k],reference=c?.reference;
      return [l(k),fmt(v.subtotal)+' '+v.unit,fmt(v.missing),reference?reference.range.join('–')+' '+reference.unit:'—',c?l(c.status):'—',
       c&&'difference'in c?fmt(c.difference)+' '+v.unit+(c.percent!==null?' / '+fmt(c.percent)+'%':''):'—'];
     })));
+  const mealKeys=['energy_kcal','protein_g','fat_g','carb_g'].filter(k=>r.summary[k]);
+  const mealBreakdown=summarizeRecallMeals(r.rows,DIET_OCCASIONS,mealKeys);
+  if(mealBreakdown.length&&mealKeys.length)p.append(n('h2',t('Known amounts by meal','বেলা অনুযায়ী জানা পরিমাণ')),
+   n('p',t('Already included in the daily totals. Partial means one or more rows have no resolved value.','দৈনিক মোটে আগেই ধরা হয়েছে। আংশিক মানে এক বা একাধিক সারির মান অজানা।')),
+   table([t('Meal','বেলা'),...mealKeys.map(k=>l(k)+' ('+r.summary[k].unit+')')],mealBreakdown.map(({occasion,nutrients})=>[
+    l(occasion),...mealKeys.map(k=>fmt(nutrients[k].subtotal)+(nutrients[k].subtotal!==null&&nutrients[k].missing?t(' (partial)',' (আংশিক)'):''))
+   ])));
   report.replaceChildren(p,...(saveButton?[saveButton]:[]),button(t('Print professional dietary assessment','পেশাজীবীর খাওয়ার মূল্যায়ন প্রিন্ট'),()=>print(p)));
  }
  const savedViewLabel=t('Saved recall recalculated with current sources. The original local record is unchanged.','সেভ করা খাবারের তথ্য বর্তমান উৎস দিয়ে হিসাব করা হয়েছে। মূল স্থানীয় রেকর্ড বদলায়নি।');
@@ -290,6 +317,9 @@ export async function mountChildDietWorkspace(host,options={}){
   status.textContent=t('Calculation ready. Nothing stored unless you choose Save.','হিসাব প্রস্তুত। সেভ না করলে কিছু সংরক্ষণ হবে না।');updateEligibility();
  }
  quantity.append(amountTitle,n('p',t('Use the edible or cooked amount as eaten. A blank amount is unknown, not zero.','যেভাবে খেয়েছে সেই ভোজ্য বা রান্না-করা ওজন দিন। ফাঁকা পরিমাণ অজানা, শূন্য নয়।')),emptyRows,obsRows,
+  add(grid(),...DIET_OCCASIONS.slice(0,5).map(occasion=>button(t('Add for ','যোগ করুন: ')+l(occasion),()=>{
+   if(inputs.length<80){const pick=rowEditor({occasion});notifyEdit();pick.focus();}
+  }))),
   button(t('Add food or drink','খাবার বা পানীয় যোগ করুন'),()=>{if(inputs.length<80){const pick=rowEditor();notifyEdit();pick.focus();}}),
   button(t('Record a food not in the list','তালিকায় নেই এমন খাবার নথিভুক্ত করুন'),()=>{if(inputs.length<80){const pick=rowEditor({},true);notifyEdit();pick.focus();}}));
  observe.append(quick,quantity,controls,ffq,ctx,ad,button(t('Calculate actual recall preview','প্রকৃত খাওয়ার হিসাব দেখুন'),busy(()=>runObserved())));

@@ -117,3 +117,70 @@
     #childNutritionApp[data-child-mode="individual"] .cn-table :is(th,td) { padding: .55rem; }
   }
 }
+/* Individual dashboard composition; existing semantic safety styles stay intact. */
+@media screen {
+ #childNutritionApp[data-child-mode="individual"] .cn-individual-hero:not(.cn-visit-progress) {
+  display:grid; gap:.45rem; background:linear-gradient(120deg,#123d32,#205c48 72%,#2a6c54);
+  color:#f7fff8; padding:clamp(1rem,3.5vw,2rem); border:1px solid #ffffff30;
+  border-radius:1.125rem; box-shadow:var(--ci-depth); margin-block:0 1rem;
+ }
+ #childNutritionApp[data-child-mode="individual"] .cn-individual-hero :is(h2,p) {
+  color:inherit; margin:0; max-inline-size:65ch;
+ }
+ #childNutritionApp[data-child-mode="individual"] .cn-individual-hero h2 {
+  font-size:clamp(1.45rem,4vw,2.2rem); line-height:1.18;
+ }
+ #childNutritionApp[data-child-mode="individual"] .cn-individual-kpis {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.7rem; margin-block:1rem;
+ }
+ #childNutritionApp[data-child-mode="individual"] .cn-individual-kpis > * {
+  background:var(--ci-tint); color:var(--ci-title); border:1px solid var(--ci-line);
+  display:flex; flex-direction:column; gap:.35rem; border-radius:.85rem; padding:.85rem;
+  margin:0; min-inline-size:0; overflow-wrap:anywhere;
+ }
+ #childNutritionApp[data-child-mode="individual"] .cn-individual-kpis strong {
+  font-size:clamp(1.3rem,3vw,1.85rem); font-variant-numeric:tabular-nums; line-height:1.12;
+ }
+ #childNutritionApp[data-child-mode="individual"] .cn-individual-actions {
+  display:flex; flex-wrap:wrap; gap:.6rem; margin-block:.85rem; min-inline-size:0;
+ }
+ #childNutritionApp[data-child-mode="individual"] .cn-individual-actions > button {
+  min-block-size:2.75rem; max-inline-size:100%; white-space:normal;
+ }
+ #childNutritionApp[data-child-mode="individual"] :is(button,a,input,select,summary):focus-visible {
+  outline:2px solid var(--ci-accent); outline-offset:3px;
+ }
+ #childNutritionApp[data-child-mode="individual"] .cn-scroll {
+  overflow-x:auto; max-inline-size:100%;
+ }
+ #childNutritionApp[data-child-mode="individual"] .cn-individual-hero.cn-visit-progress {
+  background:var(--ci-tint); color:var(--ci-title); border:1px solid var(--ci-line);
+  border-radius:.8rem; padding:.65rem .85rem; box-shadow:none;
+ }
+ @media(max-width:850px) {
+  #childNutritionApp[data-child-mode="individual"] .cn-individual-kpis {grid-template-columns:repeat(2,minmax(0,1fr))}
+ }
+ @media(max-width:480px) {
+  #childNutritionApp[data-child-mode="individual"] .cn-individual-actions {display:grid;grid-template-columns:minmax(0,1fr)}
+  #childNutritionApp[data-child-mode="individual"] .cn-individual-actions > button {inline-size:100%}
+ }
+}
+
+@media screen {
+ #childNutritionApp[data-child-mode="individual"] .cn-banner.cn-individual-hero {
+  background:radial-gradient(ellipse at 92% 0%,#c3f1cc24 0 13%,transparent 49%),linear-gradient(120deg,#123d32,#205c48 72%,#2a6c54);
+  padding:clamp(.75rem,2vw,1.2rem); gap:.28rem; margin-block-end:.60rem;
+ }
+ #childNutritionApp[data-child-mode="individual"] .cn-individual-hero.cn-visit-progress {
+  margin-block:.45rem; padding:.45rem .7rem;
+ }
+ #childNutritionApp[data-child-mode="individual"] .cn-individual-privacy {
+  color:var(--ci-copy); font-size:.875rem; margin-block:.3rem .65rem;
+ }
+ #childNutritionApp[data-child-mode="individual"] .cn-individual-actions > .primary {
+  color:#fff; border-color:#12634e; background:#12634e;
+ }
+ #childNutritionApp[data-child-mode="individual"] .cn-individual-actions > .primary:hover {
+  background:#0d5140;
+ }
+}

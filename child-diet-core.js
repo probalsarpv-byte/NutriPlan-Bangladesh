@@ -5,9 +5,10 @@ import {bnOf,cellSource,declaredFctIdentity,nameOf} from './core.js';
 import {analyzeRecipe} from './recipe-core.js';
 import {foodState} from './smart-recipe-core.js';
 import {comparisonIssue,DIRECT_TAGS} from './compatibility-core.js';
+import {recallRecipeYield,recallGuidelineRecipe} from './child-recall-source-core.js';
 
 const DAY=86400000, MAX_GRAMS=5000;
-export const DIET_OCCASIONS=['breakfast','lunch','dinner','snack','drink','night','other'];
+export const DIET_OCCASIONS=['breakfast','mid-morning','lunch','afternoon','dinner','night','snack','drink','other'];
 export const DIET_PLAN_SAFETY_FIELDS=['chewingDifficulty','swallowingConcern','textureConcern','allergy','intolerance','vomiting','diarrhoea','illness'];
 export const DIET_CONTEXT=['poorAppetite','refusal','lowVariety','chewingDifficulty','swallowingConcern','feedingAssistance','textureConcern','allergy','intolerance','vomiting','constipation','diarrhoea','illness','foodAccess','pressureToEat','preparationConcern','safeWaterConcern','handwashingConcern','sanitationConcern','hygieneConcern'];
 export const DIET_PREPARATIONS=['as-listed','boiled','steamed','stewed','fried','baked','mixed','other','unknown'];
@@ -124,17 +125,17 @@ function catalog(state,recipes,profiles){
    }}:null;
   }
   if(type==='recipe'){
-   const rec=r.get(id);
+   const rec=String(id).startsWith('guideline:')?recallGuidelineRecipe(state,id,profiles)?.recipe:r.get(id);
    if(!rec)return null;
    if(!cache.has(id)){
     let a=null;
     try{a=analyzeRecipe(state,rec,profiles??[]);}catch{}
-    cache.set(id,new Map((a?.rows??[]).map(x=>[x.key,x])));
+    cache.set(id,{rows:new Map((a?.rows??[]).map(x=>[x.key,x])),basis:recallRecipeYield(state,rec,profiles,a)});
    }
    const result=cache.get(id);
-   return {label:rec.name,bn:'',direct:false,blockedPlan:rec.ingredients.some(i=>{const f0=f.get(i.code);return !f0||excludedMilk(nameOf(f0))||rawAnimalOrDryStaple(f0)&&i.mode==='as_is';}),honey:honey(rec.name)||rec.ingredients.some(i=>{const f0=f.get(i.code);return !!f0&&honey(nameOf(f0)+' '+bnOf(f0));}),get:k=>{
+   return {label:rec.name,bn:'',direct:false,recipeYield:result.basis,blockedPlan:rec.ingredients.some(i=>{const f0=f.get(i.code);return !f0||excludedMilk(nameOf(f0))||rawAnimalOrDryStaple(f0)&&i.mode==='as_is';}),honey:honey(rec.name)||rec.ingredients.some(i=>{const f0=f.get(i.code);return !!f0&&honey(nameOf(f0)+' '+bnOf(f0));}),get:k=>{
     if(rec.ingredients.some(x=>humanMilk(nameOf(f.get(x.code)??{}))))return {value:null,comparison:false,quality:'breastmilk-not-estimated'};
-    const v=result.get(k),q=v?.cooked;
+    const v=result.rows.get(k),q=v?.cooked;
     if(q?.status!=='complete'||!Number.isFinite(v?.per100Cooked))return {value:null,comparison:false,quality:q?.status??'yield-or-source-unresolved'};
     const assumed=v.contributions.some(c=>c.assumed),issue=comparisonIssue(k,v,v.unit);
     return {value:v.per100Cooked,comparison:!issue&&!assumed,quality:assumed?'retention-assumed':issue?'definition-review':'source-matched',pages:v.contributions.map(c=>({code:c.code,page:c.source_page,retention:c.factor}))};
@@ -150,19 +151,19 @@ function sumRows(lines,sourceData,{kind}) {
  const rows=lines.map(({sourceType,sourceId,...x})=>{
   const p=kind==='planned'?{grams:x.grams,estimated:null,derived:false}:portion(x);
   const source=sourceData.lookup(sourceType,sourceId);
-  const match=kind==='planned'||x.matchConfirmed&&preparationMatches(source,x.preparation)&&!['unrecorded','unknown'].includes(x.additions)&&(x.additions!=='included-in-recipe'||sourceType==='recipe');
+  const match=kind==='planned'||(!source?.recipeYield||source.recipeYield.grams!==null)&&x.matchConfirmed&&preparationMatches(source,x.preparation)&&!['unrecorded','unknown'].includes(x.additions)&&(x.additions!=='included-in-recipe'||sourceType==='recipe');
   const parts=Object.create(null);
   for(const k of nutrients){
    const summaryRow=summary[k];
    // A reported/measured zero is not the same as a missing portion even for unmapped foods.
    const cell=p.grams===0?{value:0,comparison:true,quality:'explicit-zero'}:match&&source&&p.grams!==null?source.get(k):null;
    const n=Number.isFinite(cell?.value)?cell.value*p.grams/100:null;
-   parts[k]={amount:n,quality:cell?.quality??'unresolved',page:cell?.page??null,pages:cell?.pages??null};
+   parts[k]={amount:n,quality:cell?.quality??(source?.recipeYield?.grams===null?'yield-or-source-unresolved':'unresolved'),page:cell?.page??null,pages:cell?.pages??null};
    if(n===null){summaryRow.missing++;if(cell?.quality==='trace')summaryRow.trace++;}
    else{summaryRow.subtotal=(summaryRow.subtotal??0)+n;summaryRow.known++;}
    if(n===null||!cell?.comparison)summaryRow.comparisonComplete=false;
   }
-  return {...x,sourceType,sourceId,label:source?.label??null,bn:source?.bn??null,grams:p.grams,estimated:p.estimated,derived:p.derived,nutrients:parts};
+  return {...x,sourceType,sourceId,label:source?.label??null,bn:source?.bn??null,grams:p.grams,estimated:p.estimated,derived:p.derived,recipeYield:source?.recipeYield??null,nutrients:parts};
  });
  return {summary,rows};
 }

@@ -1,4 +1,9 @@
-# NutriPlan Bangladesh — Phase 01.1 (v0.1.1)
+# NutriPlan Bangladesh
+
+## v0.10.13 candidate — Individual child care and mobile navigation
+This update preserves the existing Child Nutrition and Meal Planner calculation engines. Follow the visit-linked Individual workflow, age-gated feeding and dietary assessment, integrated report review, and age-specific chart/referral. See USER-MANUAL.md and CHANGELOG.md. Save work and export important local backups before any upgrade; local browser records are not encrypted medical storage. Before upgrade export a pre-upgrade child-registry backup. An older v0.10.12 app cannot read a registry or backup containing a new routine follow-up. Do not clear or strip browser data to downgrade; reopen v0.10.13 to recover latest records, or restore the pre-upgrade backup only into a separate old-version test environment.
+
+## Historical Phase 01.1 (v0.1.1)
 
 ## Install on GitHub Pages (no build)
 1. Extract the release ZIP. Upload the root files into `probalsarpv-byte/NutriPlan-Bangladesh` on `main`, keeping the repository's LICENSE.
