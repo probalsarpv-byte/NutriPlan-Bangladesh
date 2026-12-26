@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const pw=process.env.PLAYWRIGHT_MODULE, chrome=process.env.CHROMIUM;
+if(!pw||!chrome)throw Error('Set PLAYWRIGHT_MODULE and CHROMIUM to run this browser test');
+const {chromium}=await import(pathToFileURL(pw).href);
+const root=resolve(process.env.NP_APP??fileURLToPath(new URL('..',import.meta.url))), content={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml'};
+const svr=createServer(async(req,res)=>{
+ try{
+  const slug=new URL(req.url,'http://127.0.0.1').pathname;
+  const p=resolve(root,'.'+(slug==='/'?'/index.html':slug));
+  if(!p.startsWith(root+sep))throw Error('outside');
+  res.writeHead(200,{'Content-Type':content[extname(p)]??'application/octet-stream'}).end(await readFile(p));
+ }catch{res.writeHead(404).end();}
+}).listen(0,'127.0.0.1');
+await new Promise(ok=>svr.on('listening',ok));
+const b=await chromium.launch({headless:true,executablePath:chrome,args:['--no-sandbox']});
+try{
+ const p=await b.newPage({viewport:{width:360,height:810},reducedMotion:'reduce',serviceWorkers:'block'});
+ p.setDefaultTimeout(12000);
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.addInitScript(()=>{if(!localStorage.getItem('np-language'))localStorage.setItem('np-language','en');});
+ await p.goto('http://127.0.0.1:'+svr.address().port+'/#child-nutrition-group');
+ const group=p.locator('[data-child-group-menu]');
+ const stage=async (step,num)=>{
+  const mark=p.locator(`[data-child-group-mobile-progress=${step}]`);
+  await mark.waitFor();
+  assert.equal(await mark.locator('progress').getAttribute('value'),String(num));
+  assert.equal(await mark.locator('progress').getAttribute('max'),'6');
+ };
+ const next=(step)=>p.locator(`[data-child-group-mobile-next=${step}]`);
+ const back=(step)=>p.locator(`[data-child-group-mobile-back=${step}]`);
+ await stage('groups',1);
+ assert.equal(await next('recipes').isDisabled(),true);
+ assert.equal(await group.locator('[data-child-group-go=recipes]').isVisible(),false);
+ await group.getByLabel('Age band',{exact:true}).selectOption('24-35');
+ await group.getByLabel('Number of children',{exact:true}).fill('12');
+ await group.getByRole('button',{name:'Add group',exact:true}).click();
+ await next('recipes').click();
+ await stage('recipes',2);
+ await p.locator('#childRecipeCalculator #recipeStudioPanel').waitFor();
+ await back('groups').click();
+ await stage('groups',1);
+ assert.equal(await group.getByRole('cell',{name:'12',exact:true}).isVisible(),true);
+ await next('recipes').click();
+ await next('menu').click();
+ await stage('menu',3);
+ await next('batch').click();
+ await group.getByRole('status').getByText(/Confirm the group counts/).waitFor();
+ assert.equal(await group.getByRole('status').evaluate(el=>document.activeElement===el),true);
+ await group.getByLabel('Group',{exact:true}).selectOption('group_1');
+ await group.getByLabel('Food or saved recipe',{exact:true}).selectOption('food:01_0037');
+ await group.getByLabel('Edible final grams per child',{exact:true}).fill('50');
+ await group.getByLabel('Reviewed texture',{exact:true}).selectOption('modified-family');
+ await group.getByRole('checkbox',{name:/^I checked this exact portion/}).check();
+ await group.getByRole('button',{name:'Add food to menu',exact:true}).click();
+ await group.getByRole('checkbox',{name:/^I checked distinct counts/}).check();
+ await next('batch').click();
+ await stage('batch',4);
+ await group.getByRole('cell',{name:'600',exact:true}).first().waitFor();
+ await next('cooking').click();
+ await stage('cooking',5);
+ await next('procurement').click();
+ await stage('procurement',6);
+ await group.getByRole('heading',{name:'Calendar procurement and budget',exact:true}).waitFor();
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+ await p.setViewportSize({width:1240,height:860});
+ assert.equal(await p.locator('[data-child-group-mobile-progress=procurement]').isVisible(),false);
+ assert.equal(await p.locator('[data-child-group-mobile-back=cooking]').isVisible(),false);
+ assert.deepEqual(errors,[]);
+ console.log('PASS child group mobile six-step flow, draft travel, gates, focus, calculations, responsive desktop parity');
+}finally{await b.close();svr.closeAllConnections();svr.close();}
