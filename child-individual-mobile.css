@@ -1,0 +1,86 @@
+/* Mobile presentation for the existing Individual child workflow. */
+#childNutritionApp :where(.cn-individual-journey,.cn-flow-mobile) { display: none; }
+
+@media (max-width: 800px) {
+  #childNutritionApp .cn-individual-journey {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+    gap: .25rem;
+    padding: 0;
+    margin: .35rem 0 .85rem;
+    list-style: none;
+  }
+  .cn-individual-journey li {
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .25rem;
+    padding: .35rem .14rem;
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    color: var(--ink);
+    background: var(--surface);
+    text-align: center;
+  }
+  .cn-individual-journey li[aria-current="step"] {
+    color: var(--ink);
+    background: var(--soft);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .cn-individual-journey li span {
+    inline-size: 1.25rem;
+    min-block-size: 1.25rem;
+    border-radius: 50%;
+    background: var(--soft);
+    font-size: .75rem;
+    line-height: 1.25rem;
+  }
+  .cn-individual-journey li[aria-current="step"] span {
+    color: var(--accent-ink);
+    background: var(--accent);
+  }
+  .cn-individual-journey li small {
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+    font-size: .72rem;
+  }
+  #childNutritionApp .cn-flow-desktop { display: none; }
+  #childNutritionApp .cn-flow-mobile {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 44px;
+    margin-block-start: .8rem;
+  }
+  #childNutritionApp [data-child-care] .cn-actions > button {
+    min-block-size: 44px;
+  }
+}
+
+@media print {
+  #childNutritionApp :where(.cn-individual-journey,.cn-flow-mobile) { display: none !important; }
+}
+
+/* One record-linked progress state across desktop and mobile. */
+#childNutritionApp .cn-visit-progress {
+ display:grid;
+ gap:.4rem;
+ padding:.7rem .8rem;
+ margin-block:.55rem .85rem;
+}
+#childNutritionApp .cn-visit-progress progress {
+ display:block;
+ width:100%;
+ height:.7rem;
+ accent-color:var(--accent);
+}
+@media (max-width:800px) {
+ #childNutritionApp .cn-individual-actions {
+   display:grid;
+   grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));
+   gap:.45rem;
+ }
+ #childNutritionApp .cn-individual-actions button {min-height:44px;}
+}

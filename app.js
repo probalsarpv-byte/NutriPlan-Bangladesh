@@ -39,6 +39,8 @@ function showWorkspaceMenu(){
  const narrow=workspaceMedia.matches;
  $('workspaceMenuToggle').hidden=!narrow;
  $('workspaceMenuToggle').setAttribute('aria-expanded',String(narrow&&workspaceMenuOpen));
+ $('npMobileMore')?.setAttribute('aria-expanded',String(narrow&&workspaceMenuOpen));
+ $('workspaceSidebar').toggleAttribute('data-mobile-open',narrow&&workspaceMenuOpen);
  $('workspaceMenus').hidden=narrow&&!workspaceMenuOpen;
 }
 function hideWorkspaceMenu(){
@@ -62,13 +64,50 @@ function updateWorkspace(route){
   }
  }
 }
+const tabRoot=$('npMobileTabs');
+const tabs={
+ child:[['childDashboard','Dashboard','ড্যাশবোর্ড','▦'],['childNutrition','Individual','একক শিশু','♙'],['childGroup','Group','দলগত','▤']],
+ meal:[['mealPlanner','Overview','ড্যাশবোর্ড','▦'],['population','Population','জনগোষ্ঠী','♙'],['recipe','Recipes','রেসিপি','▤']]
+};
+const mobileText=(en,bn)=>document.documentElement.lang==='bn'?bn:en;
+function paintMobileTabs(){
+ const group=$('workspaceShell').dataset.workspace;
+ tabRoot.hidden=!workspaceMedia.matches||!tabs[group];
+ if(tabRoot.hidden){tabRoot.replaceChildren();return;}
+ tabRoot.setAttribute('aria-label',mobileText('Workspace tabs','কর্মক্ষেত্রের ট্যাব'));
+ const groupTabs=tabs[group];
+ const isPrimary=groupTabs.some(([route])=>route===activeRoute)||(group==='meal'&&activeRoute==='recipeBatch');
+ const button=(label,glyph,id)=>{
+  const b=document.createElement('button'), icon=document.createElement('span'),name=document.createElement('span');
+  b.type='button';if(id)b.id=id;icon.className='np-tab-icon';icon.setAttribute('aria-hidden','true');icon.textContent=glyph;name.textContent=label;b.append(icon,name);return b;
+ };
+ const nodes=groupTabs.map(([route,en,bn,glyph])=>{
+  const b=button(mobileText(en,bn),glyph);
+  b.dataset.view=route;
+  if(route===activeRoute||(route==='recipe'&&activeRoute==='recipeBatch'))b.setAttribute('aria-current','page');
+  return b;
+ });
+ const more=button(mobileText('More','আরও'),'•••','npMobileMore');
+ more.setAttribute('aria-controls','workspaceMenus');more.setAttribute('aria-expanded',String(workspaceMenuOpen));
+ if(!isPrimary)more.dataset.active='true';
+ more.onclick=()=>{
+  workspaceMenuOpen=!workspaceMenuOpen;showWorkspaceMenu();
+  if(workspaceMenuOpen)$('workspaceHome').focus();
+ };
+ nodes.push(more);
+ tabRoot.replaceChildren(...nodes);
+}
 const workspaceToggle=$('workspaceMenuToggle');
 workspaceToggle.addEventListener('click',()=>{workspaceMenuOpen=!workspaceMenuOpen;showWorkspaceMenu();});
-workspaceMedia.addEventListener('change',()=>{workspaceMenuOpen=false;showWorkspaceMenu();});
+workspaceMedia.addEventListener('change',()=>{workspaceMenuOpen=false;showWorkspaceMenu();paintMobileTabs();});
+document.addEventListener('nutriplan:language-changed',paintMobileTabs);
 document.addEventListener('nutriplan:workspace-section-changed',hideWorkspaceMenu);
+document.addEventListener('pointerdown',e=>{
+ if(workspaceMedia.matches&&workspaceMenuOpen&&!e.target.closest('#workspaceSidebar,#npMobileTabs'))hideWorkspaceMenu();
+});
 document.addEventListener('keydown',e=>{
- if(e.key!=='Escape'||!workspaceMedia.matches||!workspaceMenuOpen||!$('workspaceSidebar').contains(document.activeElement))return;
- hideWorkspaceMenu();workspaceToggle.focus();
+ if(e.key!=='Escape'||!workspaceMedia.matches||!workspaceMenuOpen)return;
+ hideWorkspaceMenu();($('npMobileMore')||workspaceToggle).focus();
 });
 showWorkspaceMenu();
 let activeRoute='home';
@@ -86,6 +125,7 @@ function go(route,recipeTab,writeHistory=true){
  activeRoute=route;
  setActiveRoute(route);
  updateWorkspace(route);
+ paintMobileTabs();
  if(writeHistory)setRouteHash(route);
  if(id==='foods')renderFoods();if(id==='registry'||id==='audit')renderAudit();
  $('main').focus({preventScroll:true});window.scrollTo(0,0);$('main').scrollTop=0;
@@ -96,7 +136,7 @@ function go(route,recipeTab,writeHistory=true){
 document.addEventListener('nutriplan:recipe-section-changed',e=>{
  if($('recipe').hidden||!['batch','studio'].includes(e.detail))return;
  const route=e.detail==='batch'?'recipeBatch':'recipe';
- activeRoute=route;setActiveRoute(route);setRouteHash(route);
+ activeRoute=route;setActiveRoute(route);setRouteHash(route);paintMobileTabs();
 });
 function goToLocation(){
  const hash=window.location.hash,sourceAnchor=hash==='#sourcePanel'||hash==='#recipeSourceReferences';

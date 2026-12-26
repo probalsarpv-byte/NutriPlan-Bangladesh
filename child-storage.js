@@ -13,7 +13,8 @@ export const CHILD_DATABASE='nutriplan-child-registry';
 export const CHILD_BACKUP_FORMAT='nutriplan-child-registry-backup';
 const COMPONENT='registry', KEY='current', LIMIT=10000, BYTES=8_000_000;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const arrays=['children','assessments','assessmentRevisions','referrals','referralRevisions'];
+const arrays=['children','assessments','assessmentRevisions','referrals','referralRevisions','routineFollowUps'];
+const followUpKeys=['id','childId','visitId','visitRevision','followUpDate','plannedOn','revision'];
 const binary=['yes','no','unknown'];
 const clinicalContext=['recentDiarrhoea','recentIllness','feedingDifficulty','dangerSigns','recentWeightLoss','failureToGain','visibleWasting','foodAccessConstraints','maternalNutritionContext','prematurityHistory','safeDrinkingWater','handwashing','sanitation','foodHygiene','healthServicesAccess','medicalComplication'];
 const assessKeys=['id','childId','assessmentDate','dateOfBirth','documentedAgeDays','documentedAgeSource','sex','weightKg','heightCm','position','muacMm','oedema','breastFeeding','complementaryFeeding','birthWeightKg','context','recall','revision'];
@@ -45,7 +46,7 @@ function latestById(records,v,label){const k=id(v);const r=records instanceof Ma
 function requiredEnum(v,allowed,label){const r=one(v,allowed,label);if(r===null)throw Error('Missing '+label);return r;}
 function reviseNo(n,newRev=1){return number(n,1,Number.MAX_SAFE_INTEGER,'record revision',true)??newRev;}
 function unique(xs,label){if(new Set(xs).size!==xs.length)throw Error('Duplicate '+label);}
-export function emptyChildRegistry(){return {version:CHILD_STORE_VERSION,revision:0,children:[],assessments:[],assessmentRevisions:[],referrals:[],referralRevisions:[]};}
+export function emptyChildRegistry(){return {version:CHILD_STORE_VERSION,revision:0,children:[],assessments:[],assessmentRevisions:[],referrals:[],referralRevisions:[],routineFollowUps:[]};}
 export function validateChildRecord(input){
  const o=fields(input,childKeys);
  return {id:id(o.id),sex:requiredEnum(o.sex,['m','f'],'growth reference sex'),dateOfBirth:date(o.dateOfBirth,'date of birth')};
@@ -125,12 +126,45 @@ function checkHistory(current,history,label){
  }
  if(versions.size)throw Error('Orphan '+label+' revision');
 }
+function normalizeRoutineFollowUps(records,assessments,assessmentRevisions,usedIds){
+ const encounters=new Map([...assessmentRevisions,...assessments].map(v=>[v.id+':'+v.revision,v]));
+ const byVisit=new Map(), identity=new Map();
+ const out=records.map(input=>{
+  const r=fields(input,followUpKeys);
+  const row={id:id(r.id),childId:id(r.childId),visitId:id(r.visitId),visitRevision:reviseNo(r.visitRevision,null),
+    followUpDate:date(r.followUpDate,'routine follow-up date',true),plannedOn:date(r.plannedOn,'planned date',true),revision:reviseNo(r.revision,null)};
+  const visit=encounters.get(row.visitId+':'+row.visitRevision);
+  if(!visit||visit.childId!==row.childId||row.revision===null||row.plannedOn<visit.assessmentDate||row.followUpDate<=row.plannedOn)
+   throw Error('Routine follow-up does not match the visit or date rules');
+  if(usedIds.has(row.id)||(identity.has(row.id)&&identity.get(row.id)!==row.visitId))throw Error('Duplicate local identifier');
+  identity.set(row.id,row.visitId);
+  if(!byVisit.has(row.visitId))byVisit.set(row.visitId,[]);
+  byVisit.get(row.visitId).push(row);
+  return row;
+ });
+ for(const history of byVisit.values()){
+  history.sort((a,b)=>a.revision-b.revision);
+  const first=history[0];
+  for(let i=0;i<history.length;i++){
+   const row=history[i],prior=history[i-1];
+   if(row.id!==first.id||row.revision!==i+1||prior&&(row.plannedOn<prior.plannedOn||row.visitRevision<prior.visitRevision))
+    throw Error('Invalid routine follow-up revision history');
+  }
+ }
+ return out;
+}
+function latestRoutineFollowUps(records){
+ const latest=new Map();
+ for(const r of records){const old=latest.get(r.visitId);if(!old||old.revision<r.revision)latest.set(r.visitId,r);}
+ return [...latest.values()];
+}
 export function validateChildRegistry(input){
  const o=fields(input,['version','revision',...arrays]);
  if(o.version!==CHILD_STORE_VERSION)throw Error('Unsupported child registry version');
  const revision=number(o.revision,0,Number.MAX_SAFE_INTEGER,'registry revision',true);
  if(revision===null)throw Error('Missing registry revision');
- for(const k of arrays)if(!Array.isArray(o[k])||o[k].length>LIMIT)throw Error('Invalid or oversized '+k);
+ const routineInput=Object.hasOwn(o,'routineFollowUps')?o.routineFollowUps:[];
+ for(const k of arrays){const rows=k==='routineFollowUps'?routineInput:o[k];if(!Array.isArray(rows)||rows.length>LIMIT)throw Error('Invalid or oversized '+k);}
  const children=o.children.map(validateChildRecord),m=new Map(children.map(x=>[x.id,x]));
  unique(children.map(r=>r.id),'child');
  const toA=x=>{const child=m.get(x?.childId);if(!child)throw Error('Assessment has no child');return validateChildAssessment(x,child);};
@@ -146,11 +180,19 @@ export function validateChildRegistry(input){
  checkHistory(referrals,referralRevisions,'referral');
  for(const r of assessmentRevisions){const a=aById.get(r.id);if(!a||a.childId!==r.childId||a.assessmentDate!==r.assessmentDate)throw Error('Assessment revision changes encounter identity');}
  for(const r of referralRevisions){const a=rById.get(r.id);if(!a||a.childId!==r.childId||a.assessmentId!==r.assessmentId||a.referralDate!==r.referralDate)throw Error('Referral revision changes record identity');}
- return {version:CHILD_STORE_VERSION,revision,children,assessments,assessmentRevisions,referrals,referralRevisions};
+ const routineFollowUps=normalizeRoutineFollowUps(routineInput,assessments,assessmentRevisions,new Set([...children,...assessments,...referrals].map(x=>x.id)));
+ return {version:CHILD_STORE_VERSION,revision,children,assessments,assessmentRevisions,referrals,referralRevisions,routineFollowUps};
+}
+// Version 0.10.12 strictly rejects unknown registry keys. Keep the optional
+// key absent in storage and backups until a routine follow-up is actually saved.
+// Never remove nonempty histories to make a downgrade possible.
+function persistedRegistry(snapshot){
+ if(snapshot.routineFollowUps.length)return snapshot;
+ const {routineFollowUps,...legacy}=snapshot;return legacy;
 }
 export function encodeChildBackup(snapshot,{consent=false}={}){
  if(consent!==true)throw Error('Explicit consent required to export child health information');
- const json=JSON.stringify({format:CHILD_BACKUP_FORMAT,snapshot:validateChildRegistry(snapshot)});
+ const json=JSON.stringify({format:CHILD_BACKUP_FORMAT,snapshot:persistedRegistry(validateChildRegistry(snapshot))});
  if(new TextEncoder().encode(json).length>BYTES)throw Error('Child backup too large');
  return json;
 }
@@ -190,8 +232,8 @@ export async function openChildStore({indexedDB=globalThis.indexedDB,name=CHILD_
      const createdId=update(s);
      s.revision++;
      const next=validateChildRegistry(s);
-     if(new TextEncoder().encode(JSON.stringify({format:CHILD_BACKUP_FORMAT,snapshot:next})).length>BYTES)throw Error('Registry too large; export a backup and reduce the local records');
-     store.put(next,KEY);
+     if(new TextEncoder().encode(JSON.stringify({format:CHILD_BACKUP_FORMAT,snapshot:persistedRegistry(next)})).length>BYTES)throw Error('Registry too large; export a backup and reduce the local records');
+     store.put(persistedRegistry(next),KEY);
      if(registerCareProfile!==undefined){
       const initial=appendCareProfile(null,createdId,registerCareProfile,date(today(),'current date',true),0,{registered:true});
       store.put(initial,careProfileKey(createdId));
@@ -227,7 +269,7 @@ export async function openChildStore({indexedDB=globalThis.indexedDB,name=CHILD_
  const read=()=>run();
  function checkDates(r){
   const t=date(today(),'current date',true);
-  for(const k of ['dateOfBirth','assessmentDate','referralDate','completionDate'])if(r[k]&&r[k]>t)throw Error('Future '+k+' is not allowed');
+  for(const k of ['dateOfBirth','assessmentDate','referralDate','completionDate','plannedOn'])if(r[k]&&r[k]>t)throw Error('Future '+k+' is not allowed');
   return r;
  }
  // Optional names/history are deliberately excluded from legacy registry and backup.
@@ -341,7 +383,7 @@ export async function openChildStore({indexedDB=globalThis.indexedDB,name=CHILD_
       if(s.assessments.some(a=>a.childId===childId&&a.assessmentDate===row.assessmentDate)&&cmd.allowSameDay!==true)throw Error('Another visit exists on that date. Confirm it is a separate encounter, or correct the earlier visit.');
       s.assessments.push(row);s.revision++;
       const next=validateChildRegistry(s);
-      if(new TextEncoder().encode(JSON.stringify({format:CHILD_BACKUP_FORMAT,snapshot:next})).length>BYTES)throw Error('Registry too large; export a backup and reduce the local records');
+      if(new TextEncoder().encode(JSON.stringify({format:CHILD_BACKUP_FORMAT,snapshot:persistedRegistry(next)})).length>BYTES)throw Error('Registry too large; export a backup and reduce the local records');
       const analysis=validateCareGrowth(cmd.analysis);
       if(analysis){
        const visits=[...next.assessments,...next.assessmentRevisions].filter(x=>x.childId===childId);
@@ -349,7 +391,7 @@ export async function openChildStore({indexedDB=globalThis.indexedDB,name=CHILD_
        const record={visitId:row.id,visitRevision:row.revision,mode:'original',savedOn:date(today(),'current date',true),analysis};
        st.put(validateCareAnalyses([...existing,record],visits),careAnalysesKey(childId));
       }
-      st.put(next,KEY);st.delete(key);result={...next,createdId:row.id};
+      st.put(persistedRegistry(next),KEY);st.delete(key);result={...next,createdId:row.id};
      }else throw Error('Unexpected child care draft command');
     }catch(e){error=e;tx.abort();}
    };
@@ -388,6 +430,15 @@ export async function openChildStore({indexedDB=globalThis.indexedDB,name=CHILD_
    const a=latestById(s.assessments,assessmentId,'assessment'),child=latestById(s.children,a.childId,'child');
    const r=checkDates(validateChildAssessment({...a,...changes,revision:a.revision+1},child));
    s.assessmentRevisions.push(a);s.assessments[s.assessments.indexOf(a)]=r;return r.id;
+  },expectedRevision),
+  listRoutineChildFollowUps:async()=>latestRoutineFollowUps((await read()).routineFollowUps),
+  saveRoutineChildFollowUp:(input,expectedRevision)=>run(s=>{
+   fields(input,['childId','visitId','visitRevision','followUpDate']);
+   const visit=latestById(s.assessments,input.visitId,'assessment');
+   if(visit.childId!==input.childId||visit.revision!==input.visitRevision)throw Error('The visit changed. Reload it before scheduling routine follow-up.');
+   const old=latestRoutineFollowUps(s.routineFollowUps).find(r=>r.visitId===visit.id);
+   const scheduled={...input,id:old?.id??idFactory(),revision:(old?.revision??0)+1,plannedOn:date(today(),'current date',true)};
+   s.routineFollowUps.push(scheduled);return scheduled.id;
   },expectedRevision),
   recordReferral:(input,expectedRevision)=>run(s=>{
    fields(input,referralKeys.filter(k=>!['id','revision','status','completionDate','reassessmentId','professionalReview'].includes(k)));
