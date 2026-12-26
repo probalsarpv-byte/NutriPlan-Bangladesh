@@ -4,7 +4,7 @@ import {maternalLinkPanel} from './child-maternal-link-ui.js';
 import {compareRecentChildMeasurements,childGrowthComparisonPanel} from './child-growth-comparison.js';
 import {findChildCareProfiles,childCareVisitHistory,buildChildCareFollowUps,getCareComparisonPair,CARE_ALLERGENS,CARE_FEEDING_HISTORY,CARE_PROFILE_STATUSES,childCareDuplicateWarnings,captureCareGrowth} from './child-care-core.js';
 
-export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedChildId='',selectedVisitId='',onOpenChild,onRegistryChanged,getDietHistory,demo=false,initialPage='dashboard',focusProfileEditor=false,embeddedInWorkspace=false,onSelectionChange,storeFactory=openChildStore}={}){
+export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedChildId='',selectedVisitId='',onOpenChild,onVisitFinalized,onRegistryChanged,getDietHistory,demo=false,initialPage='dashboard',focusProfileEditor=false,embeddedInWorkspace=false,onSelectionChange,focusSavedDrafts=false,storeFactory=openChildStore}={}){
  const t=(en,bn)=>language==='bn'?bn:en;
  const nf=new Intl.NumberFormat(language==='bn'?'bn-BD':'en',{maximumFractionDigits:2});
  const fmt=v=>v==null?'—':Number.isFinite(v)?nf.format(v):String(v);
@@ -106,19 +106,27 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
   }
   const activeChild=child();
   const summary=n('p',activeChild?t('Current local child ID: ','বর্তমান স্থানীয় শিশুর আইডি: ')+localCode(activeChild.id):t('No child selected.','কোনো শিশু বাছা হয়নি।'));
-  pane.replaceChildren(n('h2',t('Individual child care workspace','ব্যক্তিগত শিশু সেবা কর্মক্ষেত্র')),n('p',welcome),summary,nav,status,
+  const privacy=n('details',null,{class:'cn-individual-privacy'});
+  privacy.append(n('summary',t('Local privacy and safe use','স্থানীয় গোপনীয়তা ও নিরাপদ ব্যবহার')),n('p',welcome));
+  pane.replaceChildren(...(embeddedInWorkspace?[]:[n('h2',t('Individual child care workspace','ব্যক্তিগত শিশু সেবা কর্মক্ষেত্র'))]),privacy,summary,nav,status,
     ({dashboard,registry,visit,growth,analysis,follow,counselling,register:registerNew})[page]());
  }
  function dashboard(){
   const s=block(names.dashboard,n('p',screeningTip));
+  const indicators=n('div',null,{class:'cn-individual-kpis'});
+  s.append(indicators);
   const counts=buildChildCareFollowUps(snapshot,{asOf:date(),state:'open',max:500});
-  s.append(n('p',fmt(counts.filter(x=>x.status==='overdue').length)+' '+t('overdue follow-ups listed','বকেয়া ফলোআপ তালিকাভুক্ত')),n('p',fmt(counts.filter(x=>x.status==='today').length)+' '+t('due today','আজ নির্ধারিত')));
+  const kpi=(value,label)=>{const row=n('p');row.append(n('strong',fmt(value)),n('span',' '+label));return row;};
+  indicators.append(kpi(counts.filter(x=>x.status==='overdue').length,t('overdue follow-ups listed','বকেয়া ফলোআপ তালিকাভুক্ত')),kpi(counts.filter(x=>x.status==='today').length,t('due today','আজ নির্ধারিত')));
   const statuses=new Map(directory.map(x=>[x.id,x.status]));
   const registered=directory.filter(x=>x.status==='active').length;
   const unrecorded=directory.filter(x=>!x.status).length;
-  s.append(n('p',fmt(registered)+' '+t('active children','সক্রিয় শিশু')));
+  indicators.append(kpi(registered,t('active children','সক্রিয় শিশু')));
   if(unrecorded)s.append(n('p',fmt(unrecorded)+' '+t('profiles with no recorded status','অবস্থা লেখা নেই এমন প্রোফাইল')));
-  s.append(button(t('Add new child','নতুন শিশু যোগ করুন'),()=>navigate('register')));
+  const addChild=button(t('Add new child','নতুন শিশু যোগ করুন'),()=>navigate('register'));addChild.classList.add('primary');
+  const actions=n('div',null,{class:'cn-individual-actions'});
+  actions.append(addChild,button(t('Find an existing child','আগের শিশু খুঁজুন'),()=>navigate('registry')));
+  s.append(actions);
   const recents=[...snapshot.assessments].sort((a,b)=>b.assessmentDate.localeCompare(a.assessmentDate)||a.id.localeCompare(b.id)).slice(0,12);
   s.append(n('h3',t('Recent assessments','সাম্প্রতিক মূল্যায়ন')));
   if(recents.length)s.append(table([t('Child ID','শিশুর আইডি'),t('Last visit','সর্বশেষ মূল্যায়ন'),t('Profile status','প্রোফাইলের অবস্থা')],
@@ -126,7 +134,12 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
   else s.append(n('p',t('No finalized visits yet.','এখনও চূড়ান্ত মূল্যায়ন নেই।')));
   const draftList=n('div',t('Checking saved visit drafts…','সেভ করা খসড়া খোঁজা হচ্ছে…'));
   const candidates=snapshot.children.map(c=>c.id);
-  s.append(n('h3',t('Saved visit drafts','সেভ করা মূল্যায়নের খসড়া')),draftList);
+  const draftsHeading=n('h3',t('Saved visit drafts','সেভ করা মূল্যায়নের খসড়া'));
+  s.append(draftsHeading,draftList);
+  if(focusSavedDrafts){
+   focusSavedDrafts=false;draftsHeading.tabIndex=-1;
+   queueMicrotask(()=>{if(draftsHeading.isConnected){draftsHeading.focus({preventScroll:true});draftsHeading.scrollIntoView({block:'start'});}});
+  }
   queueMicrotask(async()=>{
    const found=[];let unavailable=0;
    for(let i=0;active&&draftList.isConnected&&i<candidates.length;i+=20){
@@ -140,8 +153,24 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
    if(found.length)draftList.append(table([t('Child ID','শিশুর আইডি'),t('Saved on','সেভ করার তারিখ')],found.slice(0,12).map(x=>[
     button(t('Resume draft: ','খসড়া চালিয়ে যান: ')+localCode(x.childId),()=>choose(x.childId,'visit')),x.savedOn])));
   });
-  s.append(button(t('Find or register a child','শিশু খুঁজুন বা নিবন্ধন করুন'),()=>navigate('registry')),
-   button(t('See follow-up queue','ফলোআপ তালিকা দেখুন'),()=>navigate('follow')));
+  const routine=n('div');
+  s.append(n('h3',t('Routine follow-ups','নিয়মিত ফলোআপ')),routine);
+  queueMicrotask(async()=>{
+   try{
+    const rows=await db.listRoutineChildFollowUps();
+    if(!active||!routine.isConnected)return;
+    const individual=snapshot.assessments;
+    const matching=rows.filter(x=>{
+     const origin=individual.find(v=>v.id===x.visitId&&v.childId===x.childId&&v.revision===x.visitRevision);
+     return origin&&!individual.some(v=>v.childId===x.childId&&v.id!==x.visitId&&v.assessmentDate>origin.assessmentDate);
+    });
+    if(!matching.length){routine.append(n('p',t('No current routine follow-up dates are saved.','বর্তমান নিয়মিত ফলোআপের তারিখ সেভ নেই।')));return;}
+    routine.append(table([t('Child ID','শিশুর আইডি'),t('Scheduled date','নির্ধারিত তারিখ'),t('Next visit','পরবর্তী সাক্ষাৎ')],
+     matching.sort((a,b)=>a.followUpDate.localeCompare(b.followUpDate)).slice(0,20).map(x=>[localCode(x.childId),x.followUpDate,
+      button(t('Open next visit','পরের সাক্ষাৎ খুলুন'),()=>choose(x.childId,'visit'))])));
+   }catch{if(active&&routine.isConnected)routine.append(n('p',t('Routine follow-up records unavailable.','নিয়মিত ফলোআপের নথি পাওয়া যায়নি।')));}
+  });
+  s.append(button(t('See follow-up queue','ফলোআপ তালিকা দেখুন'),()=>navigate('follow')));
   if(child()){
    s.append(button(draft?t('Resume saved visit draft','সেভ করা খসড়া চালিয়ে যান'):latest()?t('Start a subsequent visit','পরবর্তী মূল্যায়ন শুরু করুন'):t('Start first visit','প্রথম মূল্যায়ন শুরু করুন'),()=>navigate('visit')));
    if(embeddedInWorkspace&&latest())s.append(button(names.analysis,()=>navigate('analysis')),button(names.growth,()=>navigate('growth')),button(names.counselling,()=>navigate('counselling')));
@@ -303,6 +332,7 @@ export function mountChildCareWorkspace(host,{language='en',getAnthro,selectedCh
    const captured=typeof getAnthro==='function'?captureCareGrowth(getAnthro(draft.row)):null;
    const saved=await db.finalizeVisitDraft(childId,draftMatch(),fresh.revision,{confirm:true,allowSameDay,analysis:captured});
    visitId=saved.createdId;await load(childId);await onRegistryChanged?.();page='analysis';
+   if(onVisitFinalized?.({childId,assessmentId:visitId,assessment:snapshot.assessments.find(x=>x.id===visitId)})===true)return;
    say(t('Visit finalized with a separate ID. Earlier records are unchanged.','আলাদা আইডিতে মূল্যায়ন চূড়ান্ত হয়েছে। আগের রেকর্ড বদলায়নি।'));draw();
   }));
   f.addEventListener('input',()=>{dirty=true;checkSafety(f,safety);});

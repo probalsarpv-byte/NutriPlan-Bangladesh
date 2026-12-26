@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {buildChildDietAssessment,buildObservedDietChart,childDietEligibility,buildChildDietPlan,childDietPlanSnapshot,validateDietRecall,DIET_PLAN_SAFETY_FIELDS} from './child-diet-core.js';
+import {findRecallSources,summarizeRecallMeals} from './child-recall-source-core.js';
 import {removeChildDietRecords,validateChildDietRecords} from './child-diet-store.js';
 
 const state=JSON.parse(fs.readFileSync(new URL('./data/fct-2013.json',import.meta.url)));
@@ -115,4 +116,39 @@ test('automatic chart does not fill missing data, unsafe or unreviewed foods, or
   {...entry,sourceType:'recipe',sourceId:'unchecked'},{...entry,additions:'unknown'},{...entry,occasion:'drink'},{...entry,matchConfirmed:false}]){
   assert.equal(buildObservedDietChart({...o,recall:{...recall,entries:[x]}}).status,'need-matching-foods');
  }
+});
+
+
+test('food and recipe share the same meal subtotal based on consumed grams and verified cooked yield',()=>{
+ const recipe={id:'simple-rice',recipe:{name:'Prepared rice assembly',ingredients:[{code:food.code,grams:200,basis:'edible',mode:'as_is'}],yieldMode:'measured',cookedWeight:200}};
+ const recipeRow={...entry,occasion:'mid-morning',sourceType:'recipe',sourceId:recipe.id,offered:65,consumed:null,leftover:15,additions:'included-in-recipe'};
+ const foodRow={...entry,occasion:'afternoon',offered:120,consumed:30,leftover:90};
+ const r=buildChildDietAssessment({...context,recipes:[recipe],recall:{...recall,entries:[recipeRow,foodRow]}});
+ assert.deepEqual(r.rows[0].recipeYield,{kind:'measured',grams:200});assert.equal(r.rows[0].grams,50);
+ assert.equal(r.summary.energy_kcal.subtotal,87.2);
+ const meal=summarizeRecallMeals(r.rows,['mid-morning','afternoon'],['energy_kcal']);
+ assert.equal(meal[0].nutrients.energy_kcal.subtotal,54.5);assert.equal(meal[1].nutrients.energy_kcal.subtotal,32.7);
+ const undocumented={...recipe,recipe:{...recipe.recipe,yieldMode:'factor',yieldFactor:1,yieldSource:'custom, no verified provenance'}};
+ const withheld=buildChildDietAssessment({...context,recipes:[undocumented],recall:{...recall,entries:[recipeRow,foodRow]}});
+ assert.equal(withheld.rows[0].nutrients.energy_kcal.amount,null);assert.equal(withheld.summary.energy_kcal.subtotal,32.7);
+ assert.equal(withheld.comparison.energy_kcal.status,'comparison-withheld');
+});
+
+test('search uses Bengali, English, ID and alternate names without changing an exact selected source',()=>{
+ const list=[['food|01_0037','সিদ্ধ চাল','boiled rice'],['recipe|khichuri','ডিম খিচুড়ি','egg khichuri']];
+ assert.deepEqual(findRecallSources(list,'BOILED 01_0037'),[list[0]]);
+ assert.deepEqual(findRecallSources(list,'খিচুড়ি',{selected:list[0][0]}),list);
+ assert.deepEqual(findRecallSources(list,'unmatched'),[]);
+});
+
+
+test('a fully mapped canonical standard can be recalled without a saved copy, conflicting or missing bases cannot',()=>{
+ const profiles=JSON.parse(fs.readFileSync(new URL('./data/retention-factors.json',import.meta.url)));
+ const ref={...entry,sourceType:'recipe',sourceId:'guideline:egg-suji',additions:'included-in-recipe'};
+ const run=entry=>buildChildDietAssessment({...context,profiles,recall:{...recall,entries:[entry]}});
+ const r=run(ref);
+ assert.deepEqual(r.rows[0].recipeYield,{kind:'guideline-estimate',grams:180});
+ assert.equal(r.rows[0].grams,100);
+ const blocked=run({...ref,sourceId:'guideline:egg-khichuri'});
+ assert.equal(blocked.rows[0].label,null);assert.equal(blocked.summary.energy_kcal.subtotal,null);
 });

@@ -26,5 +26,57 @@ $('language').addEventListener('click',()=>{lang=lang==='bn'?'en':'bn';language(
 // Keep editor snapshots on navigation; capture only when stale/empty, not after optimization transfer.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-view]');if(!b)return;const v=b.dataset.go||b.dataset.view;if(v==='procurement'&&!hasProcurementSnapshot())$('bulkCapture').click();if(v==='optimization'&&!hasOptimizationSnapshot())$('optCapture').click();});
 const media=matchMedia('(prefers-color-scheme: dark)');function system(){document.documentElement.dataset.theme=media.matches?'dark':'light';try{localStorage.setItem('nutriplan-theme',document.documentElement.dataset.theme);localStorage.setItem('np-auto-theme','1')}catch{}}$('systemTheme').addEventListener('click',system);$('theme').addEventListener('click',()=>{try{localStorage.removeItem('np-auto-theme')}catch{}});media.addEventListener('change',()=>{if(localStorage.getItem('np-auto-theme')==='1')system()});if(localStorage.getItem('np-auto-theme')==='1')system();
-async function checkUpdate(){try{const r=await fetch('./version.json?ts='+Date.now(),{cache:'no-store'});if(r.ok){const target=(await r.json()).version, current=document.querySelector('.version')?.textContent?.trim().replace(/^v/,'');
- if(/^\d+\.\d+\.\d+$/.test(target??'')&&current)$('updateNow').hidden=target===current;}const reg=await navigator.serviceWorker?.getRegistration();await reg?.update()}catch{}}$('updateNow').addEventListener('click',()=>{alert(lang==='bn'?'অসমাপ্ত কাজ সংরক্ষণ করুন। আপডেট চালু করতে NutriPlan-এর সব ট্যাব ও ইনস্টল করা অ্যাপ বন্ধ করে আবার খুলুন।':'Save unfinished work. To activate the update, close every NutriPlan tab and the installed app, then reopen.')});checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+// Do not forcibly activate a new build mid-visit. Keep working drafts intact.
+const releaseButton=$('updateNow');
+releaseButton.setAttribute('data-no-translate','');
+let releaseState='none',checking=false;
+function showRelease(state){
+ releaseState=state;
+ const captions={
+  ready:['Update ready','আপডেট প্রস্তুত'],
+  fetching:['Updating…','আপডেট নামছে…'],
+  retry:['Retry update','আপডেট আবার চেষ্টা করুন'],
+  manual:['Update instructions','আপডেটের নির্দেশনা']
+ };
+ releaseButton.hidden=state==='none';
+ releaseButton.disabled=state==='fetching';
+ if(captions[state])releaseButton.textContent=captions[state][lang==='bn'?1:0];
+}
+const tracked=new WeakSet();
+function watchWorker(worker,registration){
+ if(!worker||tracked.has(worker))return;
+ tracked.add(worker);
+ function changed(){
+  if(worker.state==='installed'&&registration.active)showRelease('ready');
+  if(worker.state==='redundant'&&registration.active&&!registration.waiting)showRelease('retry');
+ }
+ worker.addEventListener('statechange',changed);
+ changed();
+}
+async function checkUpdate(){
+ if(checking)return;
+ checking=true;
+ try{
+  const registration=await navigator.serviceWorker?.getRegistration('./');
+  if(registration?.waiting){showRelease('ready');return;}
+  const r=await fetch('./version.json?ts='+Date.now(),{cache:'no-store'});
+  if(!r.ok)return;
+  const target=(await r.json()).version,current=document.querySelector('.version')?.textContent.trim().replace(/^v/,'');
+  if(!/^\d+\.\d+\.\d+$/.test(target??'')||!current)return;
+  if(target===current){showRelease('none');return;}
+  if(!registration){showRelease('manual');return;}
+  showRelease('fetching');
+  if(!registration.installing)await registration.update();
+  if(registration.waiting)showRelease('ready');
+  else if(registration.installing)watchWorker(registration.installing,registration);
+  else showRelease('retry');
+ }catch{if(releaseState==='fetching')showRelease('retry');}
+ finally{checking=false;}
+}
+releaseButton.addEventListener('click',()=>{
+ if(releaseState==='retry'){checkUpdate();return;}
+ alert(lang==='bn'?'অসমাপ্ত কাজ সেভ করুন। NutriPlan-এর সব ট্যাব ও অ্যাপ বন্ধ করে আবার খুলুন। সাইটের ডেটা মুছবেন না।':'Save your work. Close all NutriPlan tabs and the installed app, then reopen. Do not clear site data.');
+});
+document.addEventListener('nutriplan:language-changed',()=>showRelease(releaseState));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+checkUpdate();

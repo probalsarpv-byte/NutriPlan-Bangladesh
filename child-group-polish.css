@@ -255,3 +255,69 @@ html[data-theme="dark"] [data-child-group-menu] {
   [data-child-group-menu] table { min-inline-size: 0; overflow-wrap: anywhere; }
   [data-child-group-menu] tr { break-inside: avoid; }
 }
+
+/* Mobile-only sequence. Desktop retains the existing sidebar and controls. */
+.child-group-mobile-progress,
+.child-group-mobile-controls { display: none; }
+
+@media (max-width: 800px) {
+  [data-mobile-group-flow] [data-child-group-legacy-step-action] { display: none !important; }
+
+  .child-group-mobile-progress {
+    display: grid;
+    gap: .25rem;
+    margin: 0 0 .85rem;
+    padding: .78rem .85rem;
+    border: 1px solid var(--cg-edge, var(--line));
+    border-radius: .85rem;
+    background: var(--cg-tint, var(--soft));
+    color: var(--cg-ink, var(--ink));
+  }
+
+  [data-child-group-menu] .child-group-mobile-progress p,
+  .child-group-mobile-progress p { margin: 0; }
+
+  .child-group-mobile-count {
+    font-size: .78rem;
+    color: var(--cg-muted, var(--ink));
+    font-weight: 650;
+  }
+
+  .child-group-mobile-step-name {
+    font-weight: 750;
+    line-height: 1.4;
+  }
+
+  .child-group-mobile-progress progress {
+    accent-color: var(--cg-accent, var(--accent));
+    margin-top: .18rem;
+    width: 100%;
+    block-size: .5rem;
+  }
+
+  .child-group-mobile-step-name:focus-visible {
+    outline: 2px solid var(--cg-focus, var(--accent));
+    outline-offset: .16rem;
+    border-radius: .2rem;
+  }
+
+  .child-group-mobile-controls:not(:empty) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    align-items: stretch;
+    gap: .52rem;
+    margin-top: .85rem;
+  }
+
+  [data-child-group-menu] .child-group-mobile-controls button,
+  .child-group-mobile-controls button {
+    margin: 0;
+    min-block-size: 48px;
+    white-space: normal;
+  }
+}
+
+@media print {
+  .child-group-mobile-progress,
+  .child-group-mobile-controls { display: none !important; }
+}

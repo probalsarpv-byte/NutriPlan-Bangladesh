@@ -153,6 +153,33 @@ export async function authorizeExactChildGroupOperations(scenario,authorize){
  return {input:{kind:'child',plan:supplied.plan,reviewed:supplied.reviewed,source:supplied.source,foodState:exact.foodState,profiles:exact.profiles},verifyCurrent:supplied.verifyCurrent};
 }
 
+const CHILD_GROUP_MOBILE_STEPS=Object.freeze([
+ ['groups','Create age groups','বয়স অনুযায়ী শিশু দল'],
+ ['recipes','Choose or create recipes','রেসিপি বাছুন বা তৈরি করুন'],
+ ['menu','Plan group meals','দলগত খাবার পরিকল্পনা'],
+ ['batch','Batch & Serving','ব্যাচ ও পরিবেশন'],
+ ['cooking','Cooking & Serving','রান্না ও পরিবেশন'],
+ ['procurement','Calendar procurement & budget','ক্যালেন্ডারভিত্তিক ক্রয় ও বাজেট']
+]);
+
+// The recipe step reuses Recipe Studio and can show this same progress UI.
+export function createChildGroupMobileProgress(doc,step,{language='en'}={}){
+ const index=CHILD_GROUP_MOBILE_STEPS.findIndex(([id])=>id===step);
+ if(index<0)throw new RangeError('Unknown child group step');
+ const bn=language==='bn',number=new Intl.NumberFormat(bn?'bn-BD':'en');
+ const el=(tag,text,cls)=>{const node=doc.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node;};
+ const count=bn?`${number.format(index+1)} / ${number.format(CHILD_GROUP_MOBILE_STEPS.length)} ধাপ`:`Step ${index+1} of ${CHILD_GROUP_MOBILE_STEPS.length}`;
+ const title=CHILD_GROUP_MOBILE_STEPS[index][bn?2:1];
+ const section=el('section',null,'child-group-mobile-progress cn-no-print');
+ section.dataset.childGroupMobileProgress=step;
+ section.setAttribute('aria-label',bn?'দলগত পরিকল্পনার ধাপ':'Group planning progress');
+ const name=el('p',title,'child-group-mobile-step-name');name.tabIndex=-1;
+ const bar=el('progress');bar.value=index+1;bar.max=CHILD_GROUP_MOBILE_STEPS.length;
+ bar.setAttribute('aria-label',count);
+ section.append(el('p',count,'child-group-mobile-count'),name,bar);
+ return section;
+}
+
 export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,getRecipeLibrary=()=>[],getRecipeProfiles=()=>[],authorizeOperations=null,initialStep='groups',onStep=null}={}){
  const bn=language==='bn',t=(a,b)=>bn?b:a,l=k=>NAME[k]?.[bn?1:0]??k;
  const d=host.ownerDocument,n=(tag,text)=>{const e=d.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
@@ -168,6 +195,10 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
  const fmt=x=>x===null? t('Unknown','অজানা'):figure.format(x);
  const status=n('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.dataset.childGroupStatus='';
  const panel=n('section'),report=n('div'),cohortList=n('div'),rowList=n('div');panel.className='cn-box';panel.setAttribute('data-child-group-menu','');report.dataset.childGroupStepReport='';
+ const guided=typeof onStep==='function';
+ const mobileProgress=n('div'),mobileControls=n('div');
+ mobileControls.className='child-group-mobile-controls cn-no-print';
+ if(guided)panel.dataset.mobileGroupFlow='';
  const grid=()=>{const e=n('div');e.className='cn-fields';return e;};
  const box=(title)=>add(n('fieldset'),n('legend',title));
  const table=(heads,rows)=>{
@@ -255,7 +286,7 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
   exampleMenus.replaceChildren();
   const old=choice.value;
   options(choice,[['',t('Choose group','দল বাছুন')],...groups.map(g=>[g.id,g.label])],old);syncTexture();
-  if(!groups.length){nextRecipe.disabled=nextMenu.disabled=true;cohortList.replaceChildren(n('p',t('No groups added.','কোনো দল যোগ হয়নি।')));return;}
+  if(!groups.length){nextRecipe.disabled=nextMenu.disabled=true;syncMobileControls();cohortList.replaceChildren(n('p',t('No groups added.','কোনো দল যোগ হয়নি।')));return;}
   cohortList.replaceChildren(table([t('Group','দল'),t('Children','শিশু'),t('Feeding status','খাওয়ানোর অবস্থা'),t('Action','কাজ')],groups.map(g=>[g.label,fmt(g.count),l(g.breastfeeding),
    button(t('Remove group','দল সরান'),()=>{groups.splice(groups.indexOf(g),1);for(let i=rows.length-1;i>=0;i--)if(rows[i].cohortId===g.id)rows.splice(i,1);syncGroups();syncRows();invalidate(true);foodChecked.checked=false;})])));
  }
@@ -279,7 +310,7 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
    if(feeding==='')fail('breastfeeding');
    const seq=nextCohort++;
    groups.push({id:'group_'+seq,label:t('Group ','দল ')+fmt(seq)+' · '+ageLabel(band.value),band:band.value,count:number,breastfeeding:feeding});
-   count.value='';syncGroups();invalidate(true);status.textContent='';choice.value='group_'+seq;syncTexture();syncFoods();foodChecked.checked=false;nextRecipe.disabled=nextMenu.disabled=false;
+   count.value='';syncGroups();invalidate(true);status.textContent='';choice.value='group_'+seq;syncTexture();syncFoods();foodChecked.checked=false;nextRecipe.disabled=nextMenu.disabled=false;syncMobileControls();
   })),cohortList,button(t('Show example menus by age group','বয়সদল অনুযায়ী উদাহরণ মেনু দেখুন'),()=>{
    exampleMenus.replaceChildren(n('p',t('Bangladesh guideline examples by age group. These ideas do not assume each child tolerates a food and are not quantities, orders or approved menu allocations.','বাংলাদেশি নির্দেশিকা অনুযায়ী বয়সদলের উদাহরণ। কোনো শিশু খাবারটি সহ্য করে ধরে নেওয়া হয়নি; এগুলো পরিমাণ, কেনাকাটার আদেশ বা অনুমোদিত মেনু নয়।')));
    if(!groups.length){exampleMenus.append(n('p',t('Add a group first.','আগে একটি দল যোগ করুন।')));return;}
@@ -297,7 +328,7 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
   if(groups.length&&typeof onStep==='function')onStep('recipes');
  });
  const nextMenu=button(t('Use a recipe in the group menu','দলের মেনুতে রেসিপি দিন'),()=>go('menu'));
- nextRecipe.dataset.childGroupGo='recipes';nextMenu.dataset.childGroupGo='menu';
+ nextRecipe.dataset.childGroupGo='recipes';nextMenu.dataset.childGroupGo='menu';nextRecipe.dataset.childGroupLegacyStepAction='';nextMenu.dataset.childGroupLegacyStepAction='';
  nextRecipe.disabled=nextMenu.disabled=true;
  if(typeof onStep==='function')groupsBox.append(nextRecipe);
  groupsBox.append(nextMenu);
@@ -432,23 +463,52 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
     n('p',t('Only the meals and amounts entered are included. This is planned food, not intake, a complete diet, or clinical clearance.','শুধু লেখা বেলা ও পরিমাণ ধরা হয়েছে। এটি পরিকল্পিত খাবার, খাওয়ার মাপ, পূর্ণ খাদ্যতালিকা বা ক্লিনিক্যাল ছাড়পত্র নয়।')),
     drawPreviews(result,currentStep));
   if(currentStep==='cooking')report.append(checkedReview(result));
-  if(next){const nextBtn=button(t('Next: ','পরের ধাপ: ')+stepLabels[next][0],()=>go(next));nextBtn.dataset.childGroupGo=next;report.append(nextBtn);}
+  if(next){const nextBtn=button(t('Next: ','পরের ধাপ: ')+stepLabels[next][0],()=>go(next));nextBtn.dataset.childGroupGo=next;nextBtn.dataset.childGroupLegacyStepAction='';report.append(nextBtn);}
+ }
+ function syncMobileControls(){
+  if(!guided||!currentStep)return;
+  const labels=Object.fromEntries(CHILD_GROUP_MOBILE_STEPS.map(([id,en,b])=>[id,t(en,b)]));
+  const back={menu:'recipes',batch:'menu',cooking:'batch',procurement:'cooking'}[currentStep];
+  const forward={groups:'recipes',menu:'batch',batch:'cooking',cooking:'procurement'}[currentStep];
+  const navigate=dst=>{if(dst==='recipes')onStep(dst);else go(dst);};
+  mobileControls.replaceChildren();
+  if(back){
+   const b=button(t('Back: ','আগের ধাপ: ')+labels[back],()=>navigate(back));
+   b.dataset.childGroupMobileBack=back;mobileControls.append(b);
+  }
+  if(forward){
+   const b=button(currentStep==='menu'?t('Calculate & continue','হিসাব করে এগিয়ে যান'):t('Next: ','পরের ধাপ: ')+labels[forward],()=>{
+    if(currentStep==='menu'){
+     calc.click();
+     if(currentStep==='menu'){status.tabIndex=-1;status.focus();}
+    }else navigate(forward);
+   });
+   b.dataset.childGroupPrimary='';b.dataset.childGroupMobileNext=forward;
+   b.disabled=currentStep==='groups'?!groups.length:previewSteps.includes(currentStep)&&(!activeScenario||!sameCurrentScenario(activeScenario));
+   mobileControls.append(b);
+  }
  }
  function showStep(step){
   if(disposed||!['groups','menu',...previewSteps].includes(step))return false;
   if(step==='menu')syncFoods();
   if(step==='cooking')refreshSaved();
-  if(step===currentStep){if(previewSteps.includes(step)&&activeScenario&&!sameCurrentScenario(activeScenario))renderStepResult();return true;}
+  if(step===currentStep){if(previewSteps.includes(step)&&activeScenario&&!sameCurrentScenario(activeScenario)){renderStepResult();syncMobileControls();}return true;}
   currentStep=step;
   panel.dataset.childGroupStep=step;
   groupsBox.hidden=step!=='groups';menu.hidden=step!=='menu';
   archive.hidden=step!=='cooking';report.hidden=!previewSteps.includes(step);
   if(step==='menu')foodChecked.checked=false;
   renderStepResult();
+  if(guided){mobileProgress.replaceChildren(createChildGroupMobileProgress(d,step,{language}));syncMobileControls();}
   return true;
  }
  function go(step){
-  if(showStep(step)){onStep?.(step);report.querySelector('h3')?.focus();}
+  if(showStep(step)){
+   onStep?.(step);
+   const mobile=d.defaultView.matchMedia('(max-width: 800px)').matches;
+   if(mobile&&guided)mobileProgress.querySelector('.child-group-mobile-step-name')?.focus();
+   else report.querySelector('h3')?.focus();
+  }
  }
  const calc=button(t('Calculate group meal plan','দলের খাবারের পরিকল্পনা হিসাব করুন'),action(()=>{
   const foodState=getFoodState();
@@ -458,11 +518,11 @@ export function mountChildGroupMenu(host,{language='bn',getFoodState=()=>null,ge
   go('batch');
   status.textContent=t('Preview calculated. Nothing was saved.','প্রিভিউ হিসাব হয়েছে। কিছু সেভ হয়নি।');
  }));
- calc.dataset.childGroupPrimary='';
+ calc.dataset.childGroupPrimary='';calc.dataset.childGroupLegacyStepAction='';
  menu.append(field(t('I checked distinct counts and the groups remain in the selected age bands and preventive screening scope on these dates.','একই শিশুকে একাধিকবার গোনা হয়নি এবং এসব তারিখে দলের বয়সের ধাপ ও প্রতিরোধমূলক স্ক্রিনিংয়ের পরিধি মিলেছে, তা যাচাই করেছি।'),confirmed),calc);
- panel.append(heading(t('Child group meal planner','শিশুদের দলভিত্তিক খাবার পরিকল্পনা')),
+ panel.append(mobileProgress,heading(t('Child group meal planner','শিশুদের দলভিত্তিক খাবার পরিকল্পনা')),
   n('p',t('Anonymous planning for groups aged 6–59 completed months. Previewing does not save a plan or post stock. Not for therapeutic diets or children needing individual clinical assessment.','৬–৫৯ পূর্ণ মাসের শিশুদের জন্য নাম ছাড়া দলভিত্তিক পরিকল্পনা। প্রিভিউ করলে পরিকল্পনা সেভ বা মজুত পোস্ট হয় না। চিকিৎসামূলক খাবার বা ব্যক্তিগত মূল্যায়ন দরকার এমন শিশুর জন্য নয়।')),
-  groupsBox,menu,status,report,archive);
+  groupsBox,menu,status,report,archive,mobileControls);
  host.replaceChildren(panel);
  syncGroups();
  showStep(initialStep);
